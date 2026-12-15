@@ -1,0 +1,110 @@
+# Product design portfolio
+
+A small, light portfolio built with HTML and CSS. It starts with an introduction,
+two honest project placeholders, and a journal about building the site itself.
+
+This is also a learning project: the code should be understandable enough to
+change with confidence. There is no browser JavaScript and no framework in v1.
+
+## Start here
+
+1. Read [the code walkthrough](docs/code-walkthrough.md).
+2. Open `index.html` to see the content and `styles.css` to see the visual rules.
+3. Run a local preview, make one small change, then refresh your browser.
+4. Review the change with `git diff` before committing it.
+
+## Preview on your computer
+
+You need Python 3. From this repository's directory:
+
+```sh
+python3 -m http.server 5173 --bind 127.0.0.1
+```
+
+Open <http://127.0.0.1:5173>. Save edits and refresh to see them. Press `Ctrl+C`
+in the terminal to stop the server. You can also open `index.html` directly in a
+browser for a quick look.
+
+With Node.js 20 or later, `npm run dev` is a shortcut for that same Python
+command. There are no packages to install.
+
+## File map
+
+```text
+product-design-portfolio/
+├── index.html                 Homepage content and structure
+├── building.html              Public story of building this portfolio
+├── styles.css                 Shared design tokens, layout, and mobile rules
+├── assets/mark.svg            Placeholder personal mark and favicon
+├── docs/
+│   ├── code-walkthrough.md    How the code works, with small exercises
+│   └── design-decisions.md    Why the design and code look this way
+├── CHANGELOG.md               Notable changes, written for people
+├── package.json               Shortcuts for previewing and building
+├── scripts/build.mjs          Copies website files into dist/
+├── .openai/hosting.json       Site identity and hosting configuration
+└── .gitignore                Files Git should leave out
+```
+
+`dist/` is generated. Edit the root HTML and CSS, never the copies in `dist/`.
+All paths are relative, so the site can also live under a subdirectory.
+
+## Common edits
+
+| I want to… | Edit |
+| --- | --- |
+| Change my name, introduction, or links | `index.html` |
+| Change width, spacing, or colors | The `:root` variables in `styles.css` |
+| Rename or describe a project | A `.project-row` in `index.html` |
+| Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
+| Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
+| Explain an implementation decision | `docs/design-decisions.md` |
+
+The name and biography are starter copy, not final professional claims. The two
+case studies are placeholders and intentionally have no links. GitHub is the
+only supplied contact profile; add email and LinkedIn when their real URLs are
+available.
+
+## Build a deployable copy
+
+With Node.js 20 or later:
+
+```sh
+npm run build
+npm run preview
+```
+
+The build script copies only public HTML, styles, and assets to `dist/`. It does
+not bundle, compile, or transform them. The preview runs on
+<http://127.0.0.1:4173>. Hosting uses `dist/` as its public root.
+
+## Make an update you can explain
+
+```sh
+git switch -c codex/update-introduction
+# Edit, preview, and check phone-sized layouts.
+git diff
+git add index.html CHANGELOG.md
+git commit -m "Personalize the homepage introduction"
+git push -u origin codex/update-introduction
+```
+
+Open a draft pull request on GitHub to review the change before merging. A
+commit records a saved set of changes. A pull request gives those changes a
+place for discussion. The changelog explains notable changes to a reader.
+Neither GitHub commits nor pull requests automatically publish the website in
+this setup; deployment is a separate step.
+
+## Design and AI collaboration
+
+The owner selected Gavin Nelson and Bobby Giangeruso as references, chose a
+light direction, reviewed the homepage mockup, and requested a readable
+implementation. Codex assisted with reference review, mockup, implementation,
+and documentation. The [build journal](building.html) records this process.
+
+## Adding a real case study later
+
+Create a new HTML page, reuse the stylesheet, and replace that project's
+placeholder title with a link. Include context, your contribution, key decisions,
+relevant visuals, and evidence of the outcome. Add the new HTML file to
+`websiteFiles` in `scripts/build.mjs` so deployment includes it.

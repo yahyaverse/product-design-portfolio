@@ -1,0 +1,30 @@
+# Design decisions
+
+## December 15, 2026 — V1 foundation
+
+**Purpose:** establish a home for product design work before case studies are
+consolidated, and make the site itself a documented design project.
+
+**Direction:** a light background and a narrow reading column, inspired by the
+personal introductions and restrained structure of Gavin Nelson and Bobby
+Giangeruso. The owner selected this direction after reviewing a mockup.
+
+**Structure:** introduction, selected work, currently building, and a small footer.
+Two placeholders remain. A separate page documents the portfolio build.
+
+**Implementation:** plain HTML and one shared stylesheet keep content, layout,
+and responsive behavior visible while the owner learns the code. Evaluate a
+framework if repeated content or interactive behavior grows.
+
+**Tradeoff:** shared page structure is edited in two HTML files. At this size,
+that is manageable and easier to understand than a template system.
+
+**Content:** the name and introduction are starter copy. Contact links are added
+only when supplied. Empty project entries do not have misleading links.
+
+**AI contribution:** Codex assisted with research, mockup, code, and documentation.
+The owner supplied references, selected the direction, reviewed the mockup, and
+set the goal of learning and showing the implementation.
+
+**Updates:** use Git commits for exact changes, this document for reasons, and
+the public build journal for progress a visitor would find useful.

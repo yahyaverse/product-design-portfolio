@@ -1,0 +1,9 @@
+# Generated deployment files and local tools stay out of source history.
+dist/
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.openai/*.local.*

@@ -1,0 +1,93 @@
+/* 1. DESIGN TOKENS: shared decisions for both pages.
+   A rem follows the visitor's browser font size (normally 16px). */
+:root {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-text: #272727;
+  --color-secondary: #6b6b68;
+  --color-rule: #ececea;
+  --color-tile: #f5f5f3;
+  --color-icon: #8a8a83;
+  --color-focus: #506341;
+  --content-width: 35.5rem;
+  --section-space: 3.5rem;
+}
+
+/* 2. BASE STYLES: defaults for every page. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+a {
+  color: inherit;
+  text-decoration-color: #d8d8d4;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease;
+}
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 5px; border-radius: 2px; }
+
+/* 3. PAGE AND INTRODUCTION: one centered column, all text left-aligned. */
+.page {
+  width: min(var(--content-width), calc(100% - 3rem));
+  margin-inline: auto;
+  padding-block: 4.5rem 2.625rem;
+}
+.personal-mark { display: block; width: 2.625rem; height: 2.625rem; margin-bottom: 1.5625rem; }
+h1 { font-size: 1rem; font-weight: 550; letter-spacing: -0.0125em; line-height: 1.6; }
+.role { color: var(--color-secondary); }
+.intro { margin-top: 1.875rem; }
+.intro p + p { margin-top: 1rem; }
+.contact { display: flex; flex-wrap: wrap; gap: 0.625rem 1.375rem; margin-top: 1.3125rem; color: var(--color-secondary); font-size: 0.875rem; }
+
+/* 4. PROJECTS: Grid and Flexbox arrange the list visually. */
+section { margin-top: var(--section-space); }
+h2 { font-size: 0.875rem; font-weight: 400; color: var(--color-secondary); margin-bottom: 1.375rem; }
+.project-list { margin: 0; padding: 0; list-style: none; }
+.project-row { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1.125rem; padding-block: 1.375rem; border-top: 1px solid var(--color-rule); }
+.project-tile { width: 2.75rem; height: 2.75rem; background: var(--color-tile); border-radius: 0.625rem; display: grid; place-items: center; color: var(--color-icon); }
+.project-tile svg { width: 1.4375rem; height: 1.4375rem; }
+.project-top, .building-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 0.875rem; }
+h3 { font-size: 1rem; font-weight: 450; }
+.status { color: var(--color-secondary); font-size: 0.8125rem; }
+.project-description { font-size: 0.875rem; color: var(--color-secondary); margin-top: 0.1875rem; }
+.building { margin-top: 2.4375rem; }
+.building h2 { margin-bottom: 1rem; }
+.building p { margin-top: 0.4375rem; color: var(--color-secondary); font-size: 0.875rem; max-width: 30rem; }
+footer { margin-top: var(--section-space); border-top: 1px solid var(--color-rule); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.25rem; color: var(--color-secondary); font-size: 0.8125rem; }
+
+/* 5. BUILD JOURNAL: shared typography with article-specific rules. */
+.back-link { display: inline-block; margin-bottom: 2rem; color: var(--color-secondary); font-size: 0.875rem; }
+.journal h1 { font-size: 1.25rem; }
+.journal .lede { margin-top: 1rem; }
+.journal section p + p { margin-top: 1rem; }
+.journal section h2 { color: var(--color-text); font-size: 1rem; font-weight: 500; margin-bottom: 1rem; }
+.journal ul { padding-left: 1.25rem; }
+.journal li + li { margin-top: 0.625rem; }
+.journal time { color: var(--color-secondary); font-size: 0.875rem; }
+.journal .update-title { margin-block: 0.375rem 0.75rem; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.875em; overflow-wrap: anywhere; }
+
+/* 6. RESPONSIVE RULES: change arrangement when space gets tight. */
+@media (max-width: 30rem) {
+  .page { padding-block: 3rem 1.875rem; }
+  .project-row { gap: 0.875rem; }
+  .project-top { display: block; }
+  .project-top .status { display: block; margin-top: 0.125rem; }
+}
+@media (pointer: coarse) {
+  .contact a, .back-link { min-height: 44px; display: inline-flex; align-items: center; }
+  footer a, .building-head a { display: inline-block; padding-block: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a { transition: none; }
+}

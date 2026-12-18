@@ -60,7 +60,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 
-The name and biography are starter copy, not final professional claims. The two
+The biography is starter copy, not final professional claims. The two
 case studies are placeholders and intentionally have no links. GitHub is the
 only supplied contact profile; add email and LinkedIn when their real URLs are
 available.

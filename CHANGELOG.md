@@ -1,5 +1,10 @@
 # Changelog
 
+## Name personalization
+
+- Replaced “Your name” with “Yahya” in the homepage heading and browser-tab title.
+- Kept the existing heading styles and project placeholders.
+
 ## 0.1.0 — 2026-12-15
 
 - Turned the approved light mockup into a responsive HTML/CSS site.

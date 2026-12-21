@@ -1,5 +1,23 @@
 # Design decisions
 
+## December 22, 2026 — Homepage review
+
+**Priority:** show something visitors can explore before the upcoming case studies.
+The portfolio build now leads the project sections; the HTML order matches the
+visual reading order.
+
+**Copy:** the introduction focuses on design and code. Numbered case study
+placeholders and visitor-facing descriptions replace editing instructions,
+without implying that case studies are ready. Journal links name their destination.
+
+**Interaction:** retain the quiet underline transition, visible keyboard focus,
+and reduced-motion support. Gate hover styling behind `(hover: hover)` so touch
+devices do not inherit hover feedback.
+
+**Process:** Yahya approved the recommendations from a review using the installed
+interface and design engineering skills. Codex implemented the changes and
+documented how they map to the HTML and CSS.
+
 ## December 15, 2026 — V1 foundation
 
 **Purpose:** establish a home for product design work before case studies are

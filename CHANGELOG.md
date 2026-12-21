@@ -1,5 +1,14 @@
 # Changelog
 
+## Homepage review — 2026-12-22
+
+- Rewrote the introduction around design, code, and building in public.
+- Featured the portfolio build before the two upcoming case studies.
+- Replaced editing instructions with visitor-facing placeholder copy.
+- Clarified the build journal and site update link labels.
+- Limited hover feedback to hover-capable devices; retained keyboard focus and reduced-motion support.
+- Updated the public journal and code walkthrough to explain these changes.
+
 ## Name personalization
 
 - Replaced “Your name” with “Yahya” in the homepage heading and browser-tab title.

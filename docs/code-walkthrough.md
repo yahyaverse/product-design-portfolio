@@ -12,7 +12,7 @@ server, and no JavaScript is needed in the visitor's browser for this version.
 ## 2. HTML is the content and its meaning
 
 ```html
-<h1>Your name</h1>
+<h1>Yahya</h1>
 <p class="role">Product designer</p>
 ```
 
@@ -97,6 +97,27 @@ headings with `aria-labelledby`.
 
 **Try it:** press Tab to visit the links. The focus outline should be visible.
 Project placeholders should not take keyboard focus.
+
+### The homepage review changes
+
+The `.intro` paragraphs explain the connection between design and code. The
+`Currently building` section comes before `Selected work` in `index.html`, so
+both visual readers and screen readers encounter the working project first.
+Moving a whole `section` changes this order without needing a CSS positioning rule.
+
+The two case study placeholders stay as headings with a `Coming soon` label.
+Only the build journal and site updates have links, because those destinations
+exist. Link labels describe what visitors will find there.
+
+```css
+@media (hover: hover) {
+  a:hover { text-decoration-color: currentColor; }
+}
+```
+
+This media query asks whether the primary pointer can hover. It is separate
+from `:focus-visible`, which gives keyboard users a focus ring, and from
+`prefers-reduced-motion`, which removes the underline transition when requested.
 
 ## 6. The JavaScript is a build tool
 

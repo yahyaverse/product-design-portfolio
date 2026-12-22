@@ -2,7 +2,8 @@
 
 ## A locked case study — 2026-12-22
 
-- Added `neocb.html`, a case study that opens with a password. It isn't linked from the homepage yet.
+- Added `neocb.html`, a case study that opens with a password.
+- Replaced the second case study placeholder on the homepage with a link to it.
 - Added `scripts/lock.mjs`, which encrypts the readable version on my computer, so only the locked copy is in this repository.
 
 ## Cat favicon — 2026-12-22

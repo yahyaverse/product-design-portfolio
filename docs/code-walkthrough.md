@@ -7,8 +7,7 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server. One small JavaScript file, `snow-cat.js`, plays the animation at the bottom;
-everything else works without it.
+server, and the pages use no JavaScript.
 
 ## 2. HTML is the content and its meaning
 
@@ -164,18 +163,6 @@ of website files into it.
 `package.json` gives commands short names. `npm run build` means "run the command
 stored under scripts.build." There are no downloaded dependencies. `npm run dev`
 requires Python 3 because it starts Python's simple HTTP server.
-
-### The snow cat uses browser JavaScript
-
-`snow-cat.js` does run in the visitor's browser. HTML can show a video, but it cannot
-decide to play it only while it is on screen, so the script does three jobs:
-
-- `matchMedia` checks whether the visitor prefers reduced motion.
-- `IntersectionObserver` reports when the scene is near or on the screen.
-- A click on the button switches between `Pause` and `Play`.
-
-**Try it:** change `threshold: 0.3` to `0.9`. The cat now waits until almost all of
-the scene is visible.
 
 ## 7. Git records decisions over time
 

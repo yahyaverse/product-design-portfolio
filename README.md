@@ -4,8 +4,7 @@ A small, light portfolio built with HTML and CSS. It starts with an introduction
 two honest project placeholders, and a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
-change with confidence. There is no framework. The only browser JavaScript is
-`snow-cat.js`, which plays the animation at the bottom of each page.
+change with confidence. There is no framework and no browser JavaScript.
 
 ## Start here
 
@@ -36,18 +35,15 @@ product-design-portfolio/
 ├── index.html                 Homepage content and structure
 ├── building.html              Public story of building this portfolio
 ├── styles.css                 Shared design tokens, layout, and mobile rules
-├── snow-cat.js                Plays and pauses the footer animation
 ├── assets/
-│   ├── mark.svg               Placeholder personal mark and favicon
-│   ├── snow-cat.mp4           Footer animation (6 seconds, loops, no sound)
-│   └── snow-cat.png           Still picture shown when the video doesn't play
+│   └── mark.svg               Placeholder personal mark and favicon
 ├── docs/
 │   ├── code-walkthrough.md    How the code works, with small exercises
 │   └── design-decisions.md    Why the design and code look this way
 ├── CHANGELOG.md               Notable changes, written for people
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
-├── snow-cat/                  Scripts and drafts used to make the animation (not published)
+├── snow-cat/                  A saved footer animation, not on the site for now (not published)
 ├── design-tokens/preview.html Every design token on one page (not published)
 ├── vercel.json                Tells Vercel how to build the site and what to publish
 ├── .openai/hosting.json       ChatGPT Sites hosting configuration
@@ -66,7 +62,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
-| Change or remove the snow cat | The `.snow-cat` block in both HTML files, section 6 of `styles.css`, and `snow-cat.js` |
+| Bring back the snow cat | Follow the steps in `snow-cat/README.md` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 

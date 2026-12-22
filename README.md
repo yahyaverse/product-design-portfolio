@@ -5,9 +5,8 @@ a case study about designing a black cat, a placeholder for the next project, an
 a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
-change with confidence. There is no framework. The browser JavaScript is
-`snow-cat.js`, which plays the animation at the bottom of the homepage and the
-journal, and the files in `black-cat/`, which run the figures in that case study.
+change with confidence. There is no framework. The only browser
+JavaScript is in `black-cat/`, which runs the figures in that case study.
 
 ## Start here
 
@@ -38,11 +37,8 @@ product-design-portfolio/
 ├── index.html                 Homepage content and structure
 ├── building.html              Public story of building this portfolio
 ├── styles.css                 Shared design tokens, layout, and mobile rules
-├── snow-cat.js                Plays and pauses the footer animation
 ├── assets/
-│   ├── mark.svg               Placeholder personal mark and favicon
-│   ├── snow-cat.mp4           Footer animation (6 seconds, loops, no sound)
-│   └── snow-cat.png           Still picture shown when the video doesn't play
+│   └── mark.svg               Placeholder personal mark and favicon
 ├── black-cat.html             Case study: designing the black cat
 ├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
 ├── black-cat/                 The live cat, the case study's figures, and their still pictures
@@ -52,7 +48,7 @@ product-design-portfolio/
 ├── CHANGELOG.md               Notable changes, written for people
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
-├── snow-cat/                  Scripts and drafts used to make the animation (not published)
+├── snow-cat/                  A saved footer animation, not on the site for now (not published)
 ├── design-tokens/preview.html Every design token on one page (not published)
 ├── vercel.json                Tells Vercel how to build the site and what to publish
 ├── .openai/hosting.json       ChatGPT Sites hosting configuration
@@ -72,7 +68,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
 | Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
-| Change or remove the snow cat | The `.snow-cat` block in both HTML files, section 6 of `styles.css`, and `snow-cat.js` |
+| Bring back the snow cat | Follow the steps in `snow-cat/README.md` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 

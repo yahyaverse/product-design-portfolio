@@ -1,5 +1,10 @@
 # Changelog
 
+## Snow cat set aside — 2026-12-22
+
+- Took the snow cat animation off the homepage and the build journal while the site takes shape.
+- Kept everything it needs in `snow-cat/site/`, with steps for bringing it back in `snow-cat/README.md`.
+
 ## First case study: a black cat — 2026-12-22
 
 - Added `black-cat.html`, the story of designing the cat, with the live cat at the top and small figures to play with.

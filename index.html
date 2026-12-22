@@ -7,8 +7,15 @@
     <title>Yahya — Product designer</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
+    <script src="snow-cat.js" defer></script>
   </head>
   <body>
+    <!-- NAVIGATION: the same on both pages. aria-current marks the page you are on. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Work</a>
+      <a href="building.html">Journal</a>
+    </nav>
+
     <main class="page">
       <!-- INTRODUCTION: your name, role, and a short description of your work. -->
       <header>
@@ -28,19 +35,21 @@
       <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first. -->
       <section class="building" aria-labelledby="building-heading">
         <h2 id="building-heading">Currently building</h2>
-        <div class="building-head">
-          <h3>Designing and building this portfolio</h3>
-          <span class="status">In progress</span>
+        <div class="card">
+          <div class="building-head">
+            <h3>Designing and building this portfolio</h3>
+            <span class="status">In progress</span>
+          </div>
+          <p>My portfolio, from first sketch to working site. A place to share the design decisions, the code, and what changes along the way.</p>
+          <p><a href="building.html">Read the build journal</a></p>
         </div>
-        <p>My portfolio, from first sketch to working site. A place to share the design decisions, the code, and what changes along the way.</p>
-        <p><a href="building.html">Read the build journal</a></p>
       </section>
 
       <!-- SELECTED WORK: these are honest placeholders, not broken links. -->
       <section aria-labelledby="work-heading">
         <h2 id="work-heading">Selected work</h2>
         <ul class="project-list">
-          <li class="project-row">
+          <li class="card project-row">
             <div class="project-tile" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
                 <rect x="4" y="4" width="16" height="16" rx="3"/>
@@ -55,7 +64,7 @@
               <p class="project-description">I’m gathering the story, decisions, and outcomes for this project.</p>
             </div>
           </li>
-          <li class="project-row">
+          <li class="card project-row">
             <div class="project-tile" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
                 <rect x="6.5" y="3" width="11" height="18" rx="3"/>
@@ -78,5 +87,11 @@
         <a href="building.html#updates">View site updates</a>
       </footer>
     </main>
+
+    <!-- SNOW CAT: a decorative scene. snow-cat.js plays it and shows the button. -->
+    <div class="snow-cat">
+      <video src="assets/snow-cat.mp4" poster="assets/snow-cat.png" width="2520" height="840" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <button type="button" hidden>Pause</button>
+    </div>
   </body>
 </html>

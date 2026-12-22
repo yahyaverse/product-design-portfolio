@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow cat footer test</title>
+<style>
+  body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: #1b1920; background: #fff; }
+  main { min-height: 150vh; display: grid; place-items: center; }
+  footer { background: #f4f1ea; }
+  nav { max-width: 1200px; margin: auto; padding: 56px 24px 24px; display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  nav a { color: inherit; }
+</style>
+</head>
+<body>
+<main><p>Your page goes here. Scroll down.</p></main>
+<footer>
+<nav aria-label="Footer"><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a></nav>
+<!-- Snow cat footer: paste at the very bottom of your footer. Upload the .mp4 and .png next to the page, or change the two file addresses below. -->
+<style>
+  .snow-cat { position: relative; background: #f4f1ea; line-height: 0; overflow: hidden; }
+  .snow-cat video { display: block; width: 100%; height: max(260px, 33.334vw); object-fit: cover; object-position: 68% 100%;
+    -webkit-mask-image: linear-gradient(transparent, #000 4%); mask-image: linear-gradient(transparent, #000 4%); }
+  .snow-cat button { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    background: #1b1920; color: #f4f1ea; cursor: pointer; display: grid; place-items: center; }
+  .snow-cat button[hidden] { display: none; }
+  .snow-cat button:focus-visible { outline: 3px solid #1b1920; outline-offset: 3px; }
+  .snow-cat svg { width: 16px; height: 16px; fill: currentColor; }
+  .snow-cat .play, .snow-cat .paused .pause { display: none; }
+  .snow-cat .paused .play { display: block; }
+</style>
+<div class="snow-cat">
+  <video muted loop playsinline preload="none" width="2520" height="840" poster="snow-cat-footer.png" src="snow-cat-footer.mp4" aria-hidden="true" tabindex="-1"></video>
+  <button type="button" class="paused" aria-label="Play animation" hidden>
+    <svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
+    <svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+  </button>
+</div>
+<script>
+  document.querySelectorAll('.snow-cat').forEach(function (box) {
+    var video = box.querySelector('video'), button = box.querySelector('button'), visible = false, still = video.poster;
+    var wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;   // respects "reduce motion" settings
+    video.muted = true;
+    function update() {
+      if (!wanted || !visible) return video.pause();
+      video.play().catch(function (error) {                                 // e.g. a phone in low power mode: show the still picture
+        if (error.name === 'NotAllowedError') { wanted = false; video.poster = still; label(); }
+      });
+    }
+    function label() {
+      button.classList.toggle('paused', !wanted);
+      button.setAttribute('aria-label', wanted ? 'Pause animation' : 'Play animation');
+    }
+    button.addEventListener('click', function () {
+      wanted = video.paused; label(); update();
+    });
+    button.hidden = false; label();
+    var loader = new IntersectionObserver(function (entries) {              // loads shortly before you reach it
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      loader.disconnect();
+      if (wanted) { video.removeAttribute('poster'); video.preload = 'auto'; }
+    }, { rootMargin: '600px' });
+    loader.observe(box);
+    new IntersectionObserver(function (entries) {                           // plays only while it can be seen
+      visible = entries[entries.length - 1].isIntersecting; update();
+    }, { threshold: 0.3 }).observe(box);
+  });
+</script>
+</footer>
+</body>
+</html>

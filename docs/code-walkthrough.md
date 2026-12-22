@@ -7,7 +7,8 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server, and no JavaScript is needed in the visitor's browser for this version.
+server. One small JavaScript file, `snow-cat.js`, plays the animation at the bottom;
+everything else works without it.
 
 ## 2. HTML is the content and its meaning
 
@@ -53,6 +54,20 @@ design tool.
 --section-space: 3.5rem;
 ```
 
+Most colors come from one token, `--ink`, used at different strengths:
+
+```css
+--ink: 28 31 24;
+--color-text: rgb(var(--ink) / 0.88);
+--color-surface: rgb(var(--ink) / 0.04);
+```
+
+The three numbers are red, green, and blue. The number after the slash is opacity:
+`0.88` makes strong reading text and `0.04` makes a barely visible card. Open
+`design-tokens/preview.html` in the local preview to see every token.
+
+**Try it:** change `--ink` to `20 30 60`. Text, lines, and cards all turn slightly blue.
+
 At a 16px browser font size these are 568px and 56px. `rem` follows the visitor's
 browser settings, so the layout can grow with their preferred text size.
 
@@ -71,7 +86,8 @@ Use `git diff` to see the exact line you changed.
 The width is whichever is smaller: the preferred reading width or the available
 space minus side margins. Automatic inline margins center the column.
 
-Each project uses a two-column Grid:
+Each project sits in a `.card`, which supplies the background, rounded corners, and
+padding. Inside it, each case study uses a two-column Grid:
 
 ```css
 grid-template-columns: 2.75rem minmax(0, 1fr);
@@ -95,8 +111,28 @@ Decorative icons use `aria-hidden="true"`. The personal mark has an empty `alt`
 because it adds no information beyond the name. Section labels reference their
 headings with `aria-labelledby`.
 
+Only a card that contains a link reacts to the pointer. `.card:has(a):hover` means
+"a card that has a link inside, while hovered." The link's `::after` stretches to the
+card's edges, so the whole card is clickable while the HTML keeps one real link.
+
 **Try it:** press Tab to visit the links. The focus outline should be visible.
 Project placeholders should not take keyboard focus.
+
+### The navigation
+
+The same `nav` is at the top of both HTML files. `aria-current="page"` marks the page
+you are on. Screen readers announce it, and CSS uses it to draw the white pill:
+
+```css
+.site-nav a[aria-current] { background: var(--color-nav-current); }
+```
+
+`@view-transition` asks the browser to animate between the two pages. Both current
+links share the name `current-page`, so the browser moves the pill from one to the
+other. No JavaScript is involved, and browsers without the feature just open the page.
+
+To add a page, add its link to the `nav` in every HTML file and move `aria-current`
+to the matching link in each one.
 
 ### The homepage review changes
 
@@ -119,7 +155,7 @@ This media query asks whether the primary pointer can hover. It is separate
 from `:focus-visible`, which gives keyboard users a focus ring, and from
 `prefers-reduced-motion`, which removes the underline transition when requested.
 
-## 6. The JavaScript is a build tool
+## 6. The build script
 
 `scripts/build.mjs` runs in Node.js on your computer. It is not sent to visitors.
 It imports file tools supplied by Node, makes `dist/`, and copies a short list
@@ -129,8 +165,17 @@ of website files into it.
 stored under scripts.build." There are no downloaded dependencies. `npm run dev`
 requires Python 3 because it starts Python's simple HTTP server.
 
-Add browser JavaScript when the product needs behavior such as a filter or
-theme switch. For now, HTML and CSS provide the whole visitor experience.
+### The snow cat uses browser JavaScript
+
+`snow-cat.js` does run in the visitor's browser. HTML can show a video, but it cannot
+decide to play it only while it is on screen, so the script does three jobs:
+
+- `matchMedia` checks whether the visitor prefers reduced motion.
+- `IntersectionObserver` reports when the scene is near or on the screen.
+- A click on the button switches between `Pause` and `Play`.
+
+**Try it:** change `threshold: 0.3` to `0.9`. The cat now waits until almost all of
+the scene is visible.
 
 ## 7. Git records decisions over time
 

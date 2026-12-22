@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Design tokens</title>
+    <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+    <!-- The tokens come from the real stylesheet, so this page always matches the site. -->
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); border-top: 1px solid var(--color-rule); font-size: var(--text-small); }
+      .row code { flex: 1 0 12rem; }
+      .chip { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--color-rule); }
+      .note { color: var(--color-secondary); font-size: var(--text-caption); }
+      .bar { height: 0.5rem; background: var(--color-icon); }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <h1>Design tokens</h1>
+        <p class="role">Defined at the top of styles.css</p>
+      </header>
+      <section><h2>Color, with contrast against white</h2><div id="colors"></div></section>
+      <section><h2>Type</h2><div id="type"></div></section>
+      <section><h2>Space</h2><div id="space"></div></section>
+    </main>
+    <script>
+      const add = (list, html) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = html;
+        document.querySelector(list).append(row);
+        return row;
+      };
+
+      // The number is the contrast each color needs: 4.5 for text, 3 for icons.
+      const colors = { heading: 4.5, text: 4.5, secondary: 4.5, accent: 4.5, icon: 3, underline: 0, rule: 0, 'surface-hover': 0, surface: 0, nav: 0 };
+      const linear = (value) => {
+        const c = value / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      for (const [name, target] of Object.entries(colors)) {
+        const row = add('#colors', `<span class="chip" style="background: var(--color-${name})"></span><code>--color-${name}</code><span class="note"></span>`);
+        if (!target) continue;
+        const [r, g, b, a = 1] = getComputedStyle(row.firstChild).backgroundColor.match(/[\d.]+/g).map(Number);
+        const [R, G, B] = [r, g, b].map((v) => linear(v * a + 255 * (1 - a)));
+        const ratio = 1.05 / (0.2126 * R + 0.7152 * G + 0.0722 * B + 0.05);
+        row.lastChild.textContent = `${ratio.toFixed(1)}:1, ${ratio >= target ? 'passes' : 'fails'} ${target}:1`;
+      }
+      for (const name of ['title', 'body', 'small', 'caption']) {
+        add('#type', `<code>--text-${name}</code><span style="font-size: var(--text-${name})">Designing in the open</span>`);
+      }
+      for (const name of ['space-1', 'space-2', 'space-4', 'space-5', 'section-space']) {
+        add('#space', `<code>--${name}</code><span class="bar" style="width: var(--${name})"></span>`);
+      }
+    </script>
+  </body>
+</html>

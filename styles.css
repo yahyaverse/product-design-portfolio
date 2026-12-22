@@ -148,3 +148,26 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 @media (prefers-reduced-motion: reduce) {
   a, .card { transition: none; }
 }
+
+/* 8. THE CAT: on the homepage only. It sits on top of the cards and never blocks a click. */
+.home { position: relative; z-index: 0; }     /* Keeps the cat underneath the navigation. */
+body:has(.home) { overflow-x: clip; }         /* A stretch near the edge of a phone can't make the page scroll sideways. */
+.home .cat { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1; will-change: transform; }
+.home .letter { display: inline-block; white-space: pre; transform-origin: 50% 56%; }
+/* A stolen letter gets a thin white edge so it can still be read on top of the cat. */
+.home .loose { position: relative; z-index: 2; text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff; }
+.home footer { align-items: baseline; }
+footer button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-underline); text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) {
+  footer button:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+}
+@media (pointer: coarse) {
+  footer button { padding-block: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer button { transition: none; }
+}
+@media (max-width: 30rem) {
+  /* On a phone, this title wraps early so the cat's tail has somewhere to hang. */
+  .building h3 { padding-right: 3.5rem; text-wrap: balance; }
+}

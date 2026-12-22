@@ -1,5 +1,12 @@
 # Changelog
 
+## The cat moves in — 2026-12-22
+
+- Put the live black cat on the homepage. It rests on two of the cards, takes the last letter of a heading and puts it back, and leaps from card to card.
+- Added a “Let the cat sleep” button to the homepage footer. For visitors who prefer reduced motion, the cat starts asleep.
+- Added `black-cat/home-cat.js`, the homepage's first JavaScript. The page reads the same without it.
+- Updated the case study to say where the cat lives now.
+
 ## A locked case study — 2026-12-22
 
 - Added `neocb.html`, a case study that opens with a password.

@@ -17,7 +17,7 @@
       <a href="building.html">Journal</a>
     </nav>
 
-    <main class="page">
+    <main class="page home">
       <!-- INTRODUCTION: your name, role, and a short description of your work. -->
       <header>
         <img class="personal-mark" src="assets/mark.svg" width="42" height="42" alt="">
@@ -33,10 +33,11 @@
         </nav>
       </header>
 
-      <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first. -->
+      <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first.
+           data-ledge marks a card the cat can sit on. It can be on up to two cards. -->
       <section class="building" aria-labelledby="building-heading">
         <h2 id="building-heading">Currently building</h2>
-        <div class="card">
+        <div class="card" data-ledge>
           <div class="building-head">
             <h3>Designing and building this portfolio</h3>
             <span class="status">In progress</span>
@@ -50,7 +51,7 @@
       <section aria-labelledby="work-heading">
         <h2 id="work-heading">Selected work</h2>
         <ul class="project-list">
-          <li class="card project-row">
+          <li class="card project-row" data-ledge>
             <div class="project-tile" aria-hidden="true">
               <img src="black-cat/stills/icon.svg" width="32" height="32" alt="">
             </div>
@@ -82,8 +83,14 @@
 
       <footer>
         <span>Designed &amp; built with care.</span>
+        <!-- Hidden until the cat has loaded. -->
+        <button type="button" id="sleep" hidden>Let the cat sleep</button>
         <a href="building.html#updates">View site updates</a>
       </footer>
     </main>
+
+    <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
+    <script src="black-cat/cat-clips.js" defer></script>
+    <script src="black-cat/home-cat.js" defer></script>
   </body>
 </html>

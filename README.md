@@ -6,8 +6,8 @@ a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
 change with confidence. There is no framework. The only browser
-JavaScript is in `black-cat/`, which runs the figures in that case study, and in
-`neocb.html`, which unlocks a private case study.
+JavaScript is in `black-cat/`, which runs the cat on the homepage and the figures in
+its case study, and in `neocb.html`, which unlocks a private case study.
 
 ## Start here
 
@@ -73,6 +73,8 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
+| Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
+| Move the homepage cat to other cards | `data-ledge` in `index.html` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
 | Edit the private case study | `neocb-draft.html` and `neocb/`, then lock it again (see below) |
 | Change the homepage mark | `assets/mark.svg` |

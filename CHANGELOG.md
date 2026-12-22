@@ -1,5 +1,10 @@
 # Changelog
 
+## A locked case study — 2026-12-22
+
+- Added `neocb.html`, a case study that opens with a password. It isn't linked from the homepage yet.
+- Added `scripts/lock.mjs`, which encrypts the readable version on my computer, so only the locked copy is in this repository.
+
 ## Cat favicon — 2026-12-22
 
 - Replaced the placeholder tab icon with the black cat's head and curious face, on a light tile so it shows on dark tabs.

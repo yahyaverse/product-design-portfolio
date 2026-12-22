@@ -6,7 +6,8 @@ a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
 change with confidence. There is no framework. The only browser
-JavaScript is in `black-cat/`, which runs the figures in that case study.
+JavaScript is in `black-cat/`, which runs the figures in that case study, and in
+`neocb.html`, which unlocks a private case study.
 
 ## Start here
 
@@ -45,12 +46,15 @@ product-design-portfolio/
 ├── black-cat.html             Case study: designing the black cat
 ├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
 ├── black-cat/                 The live cat, the case study's figures, and their still pictures
+├── neocb.html                 Private case study, locked with a password
 ├── docs/
 │   ├── code-walkthrough.md    How the code works, with small exercises
 │   └── design-decisions.md    Why the design and code look this way
 ├── CHANGELOG.md               Notable changes, written for people
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
+├── scripts/lock.mjs           Locks the private case study into neocb.html
+├── scripts/locked-page.html   The page that asks for the password
 ├── snow-cat/                  A saved footer animation, not on the site for now (not published)
 ├── design-tokens/preview.html Every design token on one page (not published)
 ├── vercel.json                Tells Vercel how to build the site and what to publish
@@ -70,6 +74,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
+| Edit the private case study | `neocb-draft.html` and `neocb/`, then lock it again (see below) |
 | Change the homepage mark | `assets/mark.svg` |
 | Change the tab icon | `assets/favicon.svg`, then re-export the `.ico` and `.png` beside it |
 | Bring back the snow cat | Follow the steps in `snow-cat/README.md` |
@@ -93,6 +98,20 @@ npm run preview
 The build script copies only public HTML, styles, browser JavaScript, and assets to `dist/`. It does
 not bundle, compile, or transform them. The preview runs on
 <http://127.0.0.1:4173>. Hosting uses `dist/` as its public root.
+
+## The locked case study
+
+This repository is public, so the readable version of the NeoCB case study is never
+committed. `neocb-draft.html` and `neocb/` exist only on my computer, and Git ignores
+them. After editing them, lock the page again:
+
+```sh
+npm run lock -- path/to/password.txt
+```
+
+That encrypts the words, pictures, and code into `neocb.html`, which is safe to commit.
+Use a long random password, because anyone can download the locked page and try to
+guess. Changing the password doesn't lock older copies in the Git history again.
 
 ## Publish with Vercel
 

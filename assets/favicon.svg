@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The black cat's head with its curious face. Same drawing units as black-cat/draw.js; the light tile keeps it visible on dark tabs. -->
+  <rect width="64" height="64" rx="14" fill="#f4f4f0"/>
+  <g transform="translate(-41.5 -7.4) scale(.66)">
+    <path fill="#0b0b0b" d="M83.4 21.5C89.2 21 93.2 33 97 36.5C98.8 38.2 101 38.4 105 38.4H117C121 38.4 123.2 38.2 125 36.4C128.8 32.6 132.8 21 138.6 21.5C142 21.8 142.4 29 143.4 36.5C145.6 53 149.5 66 149.5 79C149.5 91.5 141.5 98 129 98H94C81.5 98 73.2 91.5 73.2 79C73.2 66 76.9 50 79 34C80 27 80.2 21.8 83.4 21.5Z"/>
+    <g fill="#fff" transform="translate(111 64) scale(1.06)">
+      <path d="M-7.4 0C-7.4-16.8 7.4-16.8 7.4 0C7.4 15.46-7.4 15.46-7.4 0Z" transform="translate(-16.5) scale(-.72 .84) rotate(-5)"/>
+      <path d="M-7.4 0C-7.4-16.8 7.4-16.8 7.4 0C7.4 15.46-7.4 15.46-7.4 0Z" transform="translate(8.7) scale(1.16) rotate(-5)"/>
+    </g>
+  </g>
+</svg>

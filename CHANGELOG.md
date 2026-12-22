@@ -1,5 +1,11 @@
 # Changelog
 
+## Cat favicon — 2026-12-22
+
+- Replaced the placeholder tab icon with the black cat's head and curious face, on a light tile so it shows on dark tabs.
+- Added an `.ico` version and a home-screen icon.
+- Replaced the placeholder mark at the top of the homepage with a plain black circle.
+
 ## Snow cat set aside — 2026-12-22
 
 - Took the snow cat animation off the homepage and the build journal while the site takes shape.

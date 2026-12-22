@@ -15,7 +15,7 @@
   const FIRST_NAP = 5;             // how long it sleeps after rising from the puddle
   const THIEF_REST = 180;          // seconds before it may steal again by itself
   const ROOM = 24;                 // facing right on the heading, it sits this much further along so its tail clears the letters
-  const TAIL_ROOM = 96;            // asleep, its tail hangs over the line. This keeps it clear of what the next row has on the right
+  const TAIL_ROOM = 104;           // asleep, its tail hangs over the line. This keeps it clear of what the next row has on the right
   const STROLL = .95, HURRY = 2.7;     // walking speeds, in strides a second (a stride is 38px)
   const leaps = { gravity: DATA.gravity, clear: DATA.clear };      // px per second squared, and px of air over the line
   const MOODS = {                  // relative odds in each of its two spots

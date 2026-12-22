@@ -28,9 +28,9 @@
 
   // ---- From puddle to cat: a slider through one clip ----
   {
-    const figure = find('puddle'), draw = canvas(figure, '-34 28 320 200'), slider = figure.querySelector('input');
+    const figure = find('puddle'), draw = canvas(figure, '-58 -2 368 230'), slider = figure.querySelector('input');
     slider.max = clips.rise.frames;
-    const show = () => draw(`<path d="M-34 200.5H286" stroke="${LINE}" stroke-width="1.4"/>${cat('rise', +slider.value)}`);
+    const show = () => draw(`<path d="M-58 200.5H310" stroke="${LINE}" stroke-width="1.6"/>${cat('rise', +slider.value)}`);
     slider.addEventListener('input', show); show();
   }
 
@@ -118,8 +118,8 @@
 
   // ---- Falling asleep: the tail slips off the line ----
   {
-    const figure = find('tail'), draw = canvas(figure, '-34 36 320 248'), button = figure.querySelector('button');
-    const line = `<path d="M-34 200.5H286" stroke="${LINE}" stroke-width="1.4"/>`, steps = ['sit', 'doze', 'sleep'], lengths = [.8, clips.doze.length, clips.sleep.length];
+    const figure = find('tail'), draw = canvas(figure, '-58 0 368 285.2'), button = figure.querySelector('button');
+    const line = `<path d="M-58 200.5H310" stroke="${LINE}" stroke-width="1.6"/>`, steps = ['sit', 'doze', 'sleep'], lengths = [.8, clips.doze.length, clips.sleep.length];
     let stop = null;
     const play = () => {
       let i = 0, t = 0; stop?.();

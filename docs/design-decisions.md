@@ -23,6 +23,9 @@ reference, proposed the tokens, and wrote the code.
 
 ## Snow cat footer
 
+**Status:** set aside on December 22, 2026, while the rest of the site takes shape. It
+is saved in `snow-cat/`. The notes below describe how it worked on the site.
+
 **Purpose:** end each page with something personal, without competing with the work above it.
 
 **Look:** the scene uses the page's white background and quiet gray dots, so the cat

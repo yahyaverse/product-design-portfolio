@@ -1,5 +1,10 @@
 # Changelog
 
+## Snow cat set aside — 2026-12-22
+
+- Took the snow cat animation off the homepage and the build journal while the site takes shape.
+- Kept everything it needs in `snow-cat/site/`, with steps for bringing it back in `snow-cat/README.md`.
+
 ## Design tokens, cards, and navigation — 2026-12-22
 
 - Rebuilt the colors from one ink at different strengths, with moss green for focus and link hover.

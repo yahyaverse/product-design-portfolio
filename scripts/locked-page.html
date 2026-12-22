@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <!-- Made by scripts/lock.mjs. Don't edit neocb.html by hand: change scripts/locked-page.html, then run npm run lock. -->
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>NeoCB — Yahya</title>
+    <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="case-study.css">
+    <style>
+      .lock h1 + p { margin-top: 0.75rem; }
+      .lock form { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 24rem; margin-top: var(--space-5); }
+      .lock form[hidden] { display: none; }
+      .lock label { width: 100%; color: var(--color-secondary); font-size: var(--text-small); }
+      .lock input { flex: 1 1 12rem; min-width: 0; min-height: 44px; padding: 0 0.875rem; border: 1px solid rgb(var(--ink) / 0.5); border-radius: var(--radius-card); background: var(--color-background); color: var(--color-heading); font: inherit; }
+      .lock input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+      .lock button { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: var(--radius-card); background: var(--color-heading); color: var(--color-background); font: inherit; cursor: pointer; }
+      .lock button:focus-visible { outline-offset: 2px; border-radius: var(--radius-card); }
+      .lock [role="alert"] { min-height: 1.5em; margin-top: 0.75rem; color: #9b2c2c; font-size: var(--text-small); }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="true">Work</a>
+      <a href="building.html">Journal</a>
+    </nav>
+
+    <main class="page lock">
+      <h1>NeoCB</h1>
+      <p>This case study is private. If I’ve sent you the password, enter it here.</p>
+      <noscript><p>Opening it needs JavaScript, because the page is unlocked in your browser.</p></noscript>
+      <form hidden>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required aria-describedby="problem">
+        <button type="submit">Open</button>
+      </form>
+      <p id="problem" role="alert"></p>
+    </main>
+
+    <script type="application/json" id="locked">LOCKED_BUNDLE</script>
+    <script>
+      // The case study above is scrambled. The right password unscrambles it here, in the browser.
+      (() => {
+        const form = document.querySelector('form'), input = form.password, button = form.querySelector('button');
+        const problem = document.getElementById('problem');
+        const locked = JSON.parse(document.getElementById('locked').textContent);
+        const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+        // Remembers the key in this tab, so a reload doesn't ask again.
+        const memory = 'neocb-key';
+        const remember = { get: () => { try { return sessionStorage.getItem(memory); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem(memory, v) : sessionStorage.removeItem(memory); } catch {} } };
+
+        const keyFrom = async (password) => {
+          const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+          return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(locked.salt), iterations: locked.rounds }, secret, 256));
+        };
+        const unlock = async (raw) => {
+          const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+          const open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(locked.iv) }, key, bytes(locked.data));
+          return JSON.parse(new TextDecoder().decode(open));
+        };
+        const show = ({ html, css, js }) => {
+          document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+          document.querySelector('main').remove();
+          document.querySelector('.site-nav').insertAdjacentHTML('afterend', html);
+          document.body.append(Object.assign(document.createElement('script'), { textContent: js }));
+          const part = location.hash && document.getElementById(location.hash.slice(1));
+          if (part) part.scrollIntoView();
+        };
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          problem.textContent = '';
+          button.disabled = true;
+          button.textContent = 'Opening…';
+          try {
+            const raw = await keyFrom(input.value.trim());
+            const page = await unlock(raw);
+            remember.set(btoa(String.fromCharCode(...raw)));
+            show(page);
+            const title = document.querySelector('h1');
+            title.tabIndex = -1;
+            title.style.outline = 'none';
+            title.focus({ preventScroll: true });
+          } catch {
+            problem.textContent = 'That password didn’t work. Check it and try again.';
+            button.disabled = false;
+            button.textContent = 'Open';
+            input.select();
+          }
+        });
+
+        const saved = remember.get();
+        if (saved) unlock(bytes(saved)).then(show, () => { remember.set(null); form.hidden = false; });
+        else form.hidden = false;
+      })();
+    </script>
+  </body>
+</html>

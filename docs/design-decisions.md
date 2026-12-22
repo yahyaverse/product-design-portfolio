@@ -1,5 +1,16 @@
 # Design decisions
 
+## December 22, 2026 — A locked case study
+
+**Choice:** encrypt the private case study before it is committed, and unlock it in the
+visitor's browser.
+
+**Why:** this repository is public. A password screen in front of a readable page would
+hide nothing, because the page could be read on GitHub.
+
+**Tradeoff:** the locked page needs JavaScript, and a password can't be taken back for a
+version that is already in the Git history.
+
 ## December 22, 2026 — The black cat case study
 
 **Purpose:** show how a character develops, using the actual rounds and the reasons each one changed.

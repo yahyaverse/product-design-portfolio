@@ -1,7 +1,7 @@
 # Product design portfolio
 
 A small, light portfolio built with HTML and CSS. It starts with an introduction,
-a case study about designing a black cat, a placeholder for the next project, and
+a case study about designing a black cat, a private case study, and
 a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
@@ -81,8 +81,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 
-The biography is starter copy, not final professional claims. The second
-case study is a placeholder and intentionally has no link. GitHub is the
+The biography is starter copy, not final professional claims. GitHub is the
 only supplied contact profile; add email and LinkedIn when their real URLs are
 available.
 

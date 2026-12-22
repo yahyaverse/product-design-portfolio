@@ -38,7 +38,10 @@ product-design-portfolio/
 ├── building.html              Public story of building this portfolio
 ├── styles.css                 Shared design tokens, layout, and mobile rules
 ├── assets/
-│   └── mark.svg               Placeholder personal mark and favicon
+│   ├── favicon.svg            Browser tab icon: the black cat's curious face
+│   ├── favicon.ico            The same icon for browsers that can't use SVG
+│   ├── apple-touch-icon.png   The same icon for phone home screens
+│   └── mark.svg               Homepage mark: a black circle
 ├── black-cat.html             Case study: designing the black cat
 ├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
 ├── black-cat/                 The live cat, the case study's figures, and their still pictures
@@ -67,7 +70,8 @@ All paths are relative, so the site can also live under a subdirectory.
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
-| Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
+| Change the homepage mark | `assets/mark.svg` |
+| Change the tab icon | `assets/favicon.svg`, then re-export the `.ico` and `.png` beside it |
 | Bring back the snow cat | Follow the steps in `snow-cat/README.md` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |

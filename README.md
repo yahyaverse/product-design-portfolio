@@ -48,6 +48,7 @@ product-design-portfolio/
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
 ├── snow-cat/                  Scripts and drafts used to make the animation (not published)
+├── design-tokens/preview.html Every design token on one page (not published)
 ├── vercel.json                Tells Vercel how to build the site and what to publish
 ├── .openai/hosting.json       ChatGPT Sites hosting configuration
 └── .gitignore                Files Git should leave out
@@ -62,6 +63,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | --- | --- |
 | Change my name, introduction, or links | `index.html` |
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
+| Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
 | Change or remove the snow cat | The `.snow-cat` block in both HTML files, section 6 of `styles.css`, and `snow-cat.js` |

@@ -1,5 +1,26 @@
 # Design decisions
 
+## December 22, 2026 — Tokens, cards, and navigation
+
+**Purpose:** give the site a consistent visual system before real case studies arrive.
+
+**Reference:** Yahya chose [Brandon Wan's portfolio](https://www.brandonwan.ca/) for its
+restrained color and navigation. The ideas borrowed are ink at different strengths,
+flat tinted cards, and a frosted bar with a white pill.
+
+**What differs:** the ink leans toward the site's existing moss green. Secondary text
+stays above the 4.5:1 contrast minimum, where the reference goes lighter. The system
+font and type sizes are unchanged.
+
+**Cards:** only a card with a link reacts to the pointer, so placeholders do not look
+clickable.
+
+**Navigation:** two real links, repeated in both HTML files. The browser animates the
+pill between pages, which avoids adding JavaScript.
+
+**AI contribution:** Yahya chose the reference and the scope. Claude analyzed the
+reference, proposed the tokens, and wrote the code.
+
 ## Snow cat footer
 
 **Purpose:** end each page with something personal, without competing with the work above it.

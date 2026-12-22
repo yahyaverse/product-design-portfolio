@@ -1,5 +1,13 @@
 # Changelog
 
+## Design tokens, cards, and navigation — 2026-12-22
+
+- Rebuilt the colors from one ink at different strengths, with moss green for focus and link hover.
+- Named the type sizes, spacing, corners, and motion as tokens in `styles.css`.
+- Moved the portfolio build and both case study placeholders into cards.
+- Added a navigation bar to both pages. It replaces the journal's “Back to home” link.
+- Added `design-tokens/preview.html` as a reference for the tokens.
+
 ## Vercel hosting setup
 
 - Added `vercel.json` so Vercel can build the site and publish `dist/`.

@@ -1,5 +1,24 @@
 # Design decisions
 
+## December 22, 2026 — The cat on the homepage
+
+**Purpose:** give the homepage some life without asking anything of the visitor. The cat
+doesn't speak, guide, or react to the mouse.
+
+**Placement:** the cards already have a clear top edge and empty space on the right, so they
+became its ledges. Nothing in the layout moved to make room, except that one title wraps
+onto two lines on phones.
+
+**Behavior:** it rises from a puddle and takes a letter within the first half minute, because
+many visits are short. After that it mostly sleeps. Coming back from another page finds it
+already there, since the puddle should only happen once.
+
+**Tradeoff:** the homepage now loads about 180 KB of compressed JavaScript. It loads after the
+content, and the case study reuses most of it.
+
+**AI contribution:** Yahya directed the character and approved the placement after trying a
+working version. Claude suggested the placement and wrote the code.
+
 ## December 22, 2026 — A locked case study
 
 **Choice:** encrypt the private case study before it is committed, and unlock it in the

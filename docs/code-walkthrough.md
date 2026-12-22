@@ -7,8 +7,8 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server. The homepage and the journal use no JavaScript. Only the black cat case study
-does, for its figures.
+server. The journal uses no JavaScript. The homepage uses it for the cat, and the black cat
+case study uses it for its figures.
 
 ## 2. HTML is the content and its meaning
 
@@ -154,6 +154,20 @@ exist. Link labels describe what visitors will find there.
 This media query asks whether the primary pointer can hover. It is separate
 from `:focus-visible`, which gives keyboard users a focus ring, and from
 `prefers-reduced-motion`, which removes the underline transition when requested.
+
+### The homepage cat
+
+Two cards in `index.html` have a `data-ledge` attribute. It changes nothing by itself. It
+is a label that `black-cat/home-cat.js` looks for to know where the cat can sit.
+
+The script measures each card's top edge, the end of the heading above it, and where the
+card's words are. It then picks a sleeping spot where the tail won't cover any text, and
+measures again when the page changes size.
+
+The cat is a decoration, so it is hidden from screen readers and lets clicks through to the
+links underneath. If the script doesn't load, the page is complete without it.
+
+**Try it:** change `STROLL` near the top of the script and watch the cat walk.
 
 ## 6. The build script
 

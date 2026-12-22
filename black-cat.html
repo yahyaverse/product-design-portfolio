@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How I designed a small, sleepy black cat for my homepage: the outline, the puddle, the bear that taught it about weight, and the eyes that carry its moods.">
+    <title>A black cat — Yahya</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="case-study.css">
+    <!-- The cat's motion, the cat itself, then the smaller figures. Each figure is a still picture until these load. -->
+    <script src="black-cat/cat-clips.js" defer></script>
+    <script src="black-cat/cat.js" defer></script>
+    <script src="black-cat/draw.js" defer></script>
+    <script src="black-cat/old-walk.js" defer></script>
+    <script src="black-cat/figures.js" defer></script>
+  </head>
+  <body>
+    <!-- NAVIGATION: the same on every page. This page belongs to Work. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="true">Work</a>
+      <a href="building.html">Journal</a>
+    </nav>
+
+    <!-- SIDE LIST: figures.js marks the section you are reading. -->
+    <nav class="contents" aria-label="On this page">
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#start">Starting point</a></li>
+        <li><a href="#outline">The outline</a></li>
+        <li><a href="#morph">The puddle</a></li>
+        <li><a href="#bear">The bear</a></li>
+        <li><a href="#back">The back</a></li>
+        <li><a href="#eyes">The eyes</a></li>
+        <li><a href="#life">Life on the page</a></li>
+        <li><a href="#lessons">Takeaways</a></li>
+      </ol>
+    </nav>
+
+    <main class="page case">
+      <header id="overview">
+        <h1>A black cat</h1>
+        <p class="lede">A small, sleepy character for my homepage. It doesn’t talk or show anyone around. It naps, wakes up curious, and sometimes steals a letter.</p>
+
+        <!-- THE LIVE CAT: cat.js looks for the ids page, shelf, floor and sleep.
+             Keep the heading short: on a phone the cat needs room beside it to jump up. -->
+        <figure class="figure">
+          <div class="stage home-corner" role="img" aria-label="A small black cat living on two lines of a homepage. It sleeps on the lower line, and sometimes jumps up to steal the last letter of the heading.">
+            <div class="corner" id="page">
+              <div class="shelf" id="shelf">Projects</div>
+              <div class="row" id="floor"><i style="width: 24%"></i><i style="width: 38%"></i></div>
+              <div class="row"><i style="width: 30%"></i><i style="width: 44%"></i></div>
+              <noscript><img class="asleep" src="black-cat/stills/asleep.svg" width="109" height="73" alt=""></noscript>
+            </div>
+          </div>
+          <div class="controls" id="hero-controls" hidden>
+            <button type="button" id="steal">Steal the letter</button>
+            <button type="button" id="sleep">Let the cat sleep</button>
+          </div>
+          <figcaption>The cat as it is today. Left alone, it wakes up every so often and decides what to do.</figcaption>
+        </figure>
+
+        <dl class="facts">
+          <div><dt>Timeline</dt><dd>December 2026</dd></div>
+          <div><dt>Role</dt><dd>Character design and direction</dd></div>
+          <div><dt>Made with</dt><dd>Claude, for drawing, animation and code</dd></div>
+          <div><dt>Status</dt><dd>In progress, not on my homepage yet</dd></div>
+        </dl>
+      </header>
+
+      <section id="start" aria-labelledby="start-heading">
+        <h2 id="start-heading"><span class="label">Starting point</span>A character that just hangs out</h2>
+        <p>I wanted a character on my portfolio. My first thought was a helper that moved around the site or reacted to the mouse. Once I wrote down what it should be like, there wasn’t much helping left. It hangs out, stretches, and maybe jumps on something or plays with the text.</p>
+        <p>So the brief was short: a black cat, about three lines of text tall. Sleepy, then curious when it wakes up. No talking, no guiding, and no mouse interactions to start.</p>
+      </section>
+
+      <section id="outline" aria-labelledby="outline-heading">
+        <h2 id="outline-heading"><span class="label">The outline</span>Everything has to read as a silhouette</h2>
+        <p>I wanted the cat fully black, with no shading, so it could melt into a simple shape and back again. That leaves the outline to do all the work. When a leg crosses the body, it disappears.</p>
+        <p>The first round had three styles. I picked Round, with Block’s heavy eyelids, so it looks half asleep even when it’s up.</p>
+        <figure class="figure">
+          <ul class="set four">
+            <li><div class="stage"><img src="black-cat/stills/style-round.svg" width="300" height="230" alt="A sitting cat with a big round head, a curled tail and wide yellow eyes."></div>Round</li>
+            <li><div class="stage"><img src="black-cat/stills/style-block.svg" width="300" height="230" alt="A sitting cat with a squared head, a straight tail and half-closed eyes."></div>Block</li>
+            <li><div class="stage"><img src="black-cat/stills/style-long.svg" width="300" height="230" alt="A sitting cat with a small head, a long neck and plain yellow eyes."></div>Long</li>
+            <li class="chosen"><div class="stage"><img src="black-cat/stills/style-pick.svg" width="300" height="230" alt="The round cat with half-closed yellow eyes."></div>Round, sleepy lids</li>
+          </ul>
+        </figure>
+      </section>
+
+      <section id="morph" aria-labelledby="morph-heading">
+        <h2 id="morph-heading"><span class="label">The puddle</span>One shape, from puddle to cat</h2>
+        <p>Every pose is built from the same parts, fused into one outline. The puddle doesn’t fade out and get swapped for a cat. It’s the same shape the whole way up.</p>
+        <figure class="figure" id="puddle">
+          <div class="stage"><img src="black-cat/stills/puddle.svg" width="320" height="200" alt="A black puddle rising into a sitting cat, eyes first, then ears."></div>
+          <div class="controls" hidden>
+            <label class="slide"><span>Puddle</span><input type="range" min="0" max="330" value="186" aria-label="From puddle to cat"><span>Cat</span></label>
+          </div>
+          <figcaption>Drag to bring it up. The eyes come first, then the ears.</figcaption>
+        </figure>
+        <p>In early versions it kept melting and reappearing. When I saw that on a page, I didn’t want it. Now it rises from the puddle once, when the page opens, and after that it stays a cat.</p>
+      </section>
+
+      <section id="bear" aria-labelledby="bear-heading">
+        <h2 id="bear-heading"><span class="label">The bear</span>Cats are light, bears are not</h2>
+        <p>Before tuning the motion, I wanted to study the bear on <a href="https://www.lovefrom.com/">LoveFrom’s site</a>: its gravity, its speed, how much detail it has. Claude recorded its whole visit and measured it. It’s a solid black silhouette too, and about the same height as my cat.</p>
+        <p>What makes it feel alive is weight and hesitation. Letters sink under it. It climbs paws first. It dawdles, stops, then hurries. So the next round borrowed all of that: jointed legs with real paws, a slow climb instead of a jump, and a line that sagged under the cat.</p>
+        <figure class="figure">
+          <ul class="set four">
+            <li><div class="stage"><img src="black-cat/stills/climb-1.svg" width="330" height="420" alt="The cat stands on the lower line and looks up."></div>Looks up</li>
+            <li><div class="stage"><img src="black-cat/stills/climb-2.svg" width="330" height="420" alt="The cat hangs from the upper line by its front paws, eyes closed."></div>Hangs</li>
+            <li><div class="stage"><img src="black-cat/stills/climb-3.svg" width="330" height="420" alt="The cat hauls its belly over the upper line."></div>Heaves</li>
+            <li><div class="stage"><img src="black-cat/stills/climb-4.svg" width="330" height="420" alt="The cat stands on the upper line."></div>Settles</li>
+          </ul>
+          <figcaption>Round five, climbing like a bear.</figcaption>
+        </figure>
+        <p>I liked the new walk, but the paws looked weird and I missed the softer, simpler shapes. I also preferred the jump. And the line didn’t need to sag, because a cat doesn’t weigh what a bear weighs.</p>
+        <p>I kept the rhythm of the walk and dropped the rest. The jump came back with better physics: once the feet leave the line, the cat follows a true gravity curve.</p>
+        <figure class="figure" id="jump">
+          <div class="stage"><img src="black-cat/stills/jump.svg" width="280" height="214" alt="The cat jumping between two lines, with dots tracing its path through the air."></div>
+          <div class="controls" hidden>
+            <button type="button">Jump up</button>
+            <label class="slide"><span>Floaty</span><input type="range" min="600" max="2400" step="50" value="1300" aria-label="Gravity"><span>Heavy</span></label>
+          </div>
+          <figcaption>The dots mark equal steps in time. They bunch up at the top, where the cat slows before it drops.</figcaption>
+        </figure>
+      </section>
+
+      <section id="back" aria-labelledby="back-heading">
+        <h2 id="back-heading"><span class="label">The back</span>Fixing an awkward walk</h2>
+        <p>Some of the shapes still looked awkward to me, especially the back when it walked. The hips, back and shoulders were separate pieces, so the back sagged in the middle and then rose to a hump over the hips.</p>
+        <p>I went back to references and found ink drawings closer to the cat I had in my head, with full, rounded bodies. The cat was redrawn from them with one spine from neck to tail.</p>
+        <figure class="figure" id="walk">
+          <ul class="set two">
+            <li><div class="stage"><img src="black-cat/stills/walk-old.svg" width="270" height="226" alt="The old cat walking. Its back dips in the middle."></div>Round six</li>
+            <li class="chosen"><div class="stage"><img src="black-cat/stills/walk-new.svg" width="270" height="226" alt="The new cat walking. Its back is one soft arch that runs into the tail."></div>Round seven</li>
+          </ul>
+          <div class="controls" hidden><button type="button">Pause</button></div>
+        </figure>
+        <p>Before redrawing every move, I compared it with seven variations, each changing one thing. I kept it as it was.</p>
+        <figure class="figure">
+          <ul class="set four">
+            <li class="chosen"><div class="stage"><img src="black-cat/stills/shape-1.svg" width="270" height="236" loading="lazy" alt="The redrawn cat."></div>As it was</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-2.svg" width="270" height="236" loading="lazy" alt="The cat with a smaller head."></div>Smaller head</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-3.svg" width="270" height="236" loading="lazy" alt="The cat with a bigger head."></div>Bigger head</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-4.svg" width="270" height="236" loading="lazy" alt="The cat with longer legs."></div>Longer legs</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-5.svg" width="270" height="236" loading="lazy" alt="The cat with a thinner tail."></div>Thinner tail</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-6.svg" width="270" height="236" loading="lazy" alt="The cat with a thicker tail."></div>Thicker tail</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-7.svg" width="270" height="236" loading="lazy" alt="The cat with a slimmer body."></div>Slimmer body</li>
+            <li><div class="stage"><img src="black-cat/stills/shape-8.svg" width="270" height="236" loading="lazy" alt="The cat with a rounder body."></div>Rounder body</li>
+          </ul>
+        </figure>
+      </section>
+
+      <section id="eyes" aria-labelledby="eyes-heading">
+        <h2 id="eyes-heading"><span class="label">The eyes</span>Mood without pupils</h2>
+        <p>For six rounds the cat had yellow eyes with pupils. I wanted to try plain white ones that change shape instead. With nothing inside them, the outline of the eye has to say everything, just like the rest of the cat.</p>
+        <figure class="figure" id="moods">
+          <div class="stage"><img src="black-cat/stills/moods.svg" width="160" height="104" alt="A close-up of the cat’s face. Its plain white eyes change shape with its mood."></div>
+          <div class="controls" hidden>
+            <button type="button" data-face="curious" aria-pressed="true">Curious</button>
+            <button type="button" data-face="awake" aria-pressed="false">Awake</button>
+            <button type="button" data-face="sleepy" aria-pressed="false">Sleepy</button>
+            <button type="button" data-face="drowsy" aria-pressed="false">Drowsy</button>
+            <button type="button" data-face="asleep" aria-pressed="false">Asleep</button>
+            <button type="button" data-face="content" aria-pressed="false">Content</button>
+            <button type="button" data-face="startled" aria-pressed="false">Startled</button>
+            <button type="button" data-face="focused" aria-pressed="false">Focused</button>
+            <button type="button" data-face="calm" aria-pressed="false">Calm</button>
+            <button type="button" data-face="unamused" aria-pressed="false">Not amused</button>
+          </div>
+        </figure>
+      </section>
+
+      <section id="life" aria-labelledby="life-heading">
+        <h2 id="life-heading"><span class="label">Life on the page</span>Stealing a letter, then a nap</h2>
+        <p>The cat plays with the page by stealing the last letter of a heading. The eyes tell most of that story. Later it puts the letter back, and it isn’t happy about it.</p>
+        <figure class="figure">
+          <ol class="set three">
+            <li><div class="stage"><img src="black-cat/stills/theft-1.svg" width="300" height="226" loading="lazy" alt="The cat stares at the last letter of a word."></div>What is that?</li>
+            <li><div class="stage"><img src="black-cat/stills/theft-2.svg" width="300" height="226" loading="lazy" alt="It taps the letter, eyes narrowed."></div>Taps it</li>
+            <li><div class="stage"><img src="black-cat/stills/theft-3.svg" width="300" height="226" loading="lazy" alt="It hooks the letter with its paw."></div>Hooks it</li>
+            <li><div class="stage"><img src="black-cat/stills/theft-4.svg" width="300" height="226" loading="lazy" alt="The letter comes off and the cat’s eyes go round."></div>It came off</li>
+            <li><div class="stage"><img src="black-cat/stills/theft-5.svg" width="300" height="226" loading="lazy" alt="It inspects the letter lying on the line."></div>Inspects it</li>
+            <li><div class="stage"><img src="black-cat/stills/theft-6.svg" width="300" height="226" loading="lazy" alt="It closes its eyes, pleased."></div>Pleased</li>
+          </ol>
+        </figure>
+        <p>Now I’m on the small things. The latest one: when it falls asleep, its tail slips below the line and hangs off the edge.</p>
+        <figure class="figure" id="tail">
+          <div class="stage"><img src="black-cat/stills/tail.svg" width="320" height="248" alt="The cat asleep on a line, with its tail hanging over the edge."></div>
+          <div class="controls" hidden><button type="button">Play again</button></div>
+        </figure>
+      </section>
+
+      <section id="lessons" aria-labelledby="lessons-heading">
+        <h2 id="lessons-heading"><span class="label">Takeaways</span>Borrow the reason, not the result</h2>
+        <p>The bear showed me why weight and pauses make a flat black shape feel alive. Copying how it showed its weight gave me a heavy cat. The part worth keeping was the hesitation.</p>
+        <h3>How we worked</h3>
+        <p>I set the brief, chose the references, and decided what to keep and what to throw away. Claude drew the cat, animated it and wrote the code. Most of my direction was short reactions to something moving on a page, and those were more useful than anything I could have specified up front.</p>
+        <h3>What’s next</h3>
+        <p>The shape is settled. I’m still tuning the small movements, and when they feel right, the cat moves in.</p>
+      </section>
+
+      <footer><a href="index.html">Home</a><a href="building.html">Build journal</a></footer>
+    </main>
+  </body>
+</html>

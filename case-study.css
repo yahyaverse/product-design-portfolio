@@ -1,0 +1,84 @@
+/* CASE STUDIES: adds to styles.css, and uses its tokens. */
+
+/* 1. TITLE AND FACTS */
+.case h1 { font-size: var(--text-title); }
+.case .lede { margin-top: 1rem; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin: var(--section-space) 0 0; font-size: var(--text-small); }
+.facts dt { color: var(--color-secondary); }
+.facts dd { margin: 0; }
+
+/* 2. SECTIONS: a quiet label above each heading. The label matches the side list. */
+.case section { margin-top: 6rem; }
+.case section h2 { margin-bottom: 1rem; color: var(--color-heading); font-size: var(--text-body); font-weight: 500; }
+.case .label { display: block; margin-bottom: 0.375rem; color: var(--color-secondary); font-size: var(--text-small); font-weight: 400; }
+.case p { text-wrap: pretty; }
+.case section p + p { margin-top: 1rem; }
+.case section h3 { margin-top: 2rem; margin-bottom: 0.375rem; font-weight: 500; }
+
+/* 3. FIGURES: a tinted stage, then controls, then a caption. */
+.figure { margin: 2rem 0 0; }
+.figure + p { margin-top: 2rem; }
+.stage { overflow: hidden; border-radius: var(--radius-card); background: var(--color-surface); }
+.stage img, .stage svg { display: block; width: 100%; height: auto; }
+.figure figcaption { margin-top: 0.75rem; color: var(--color-secondary); font-size: var(--text-caption); line-height: 1.55; text-wrap: pretty; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: 0.75rem; }
+.controls[hidden] { display: none; }
+.controls button { min-height: 2rem; padding: 0 0.875rem; border: 1px solid rgb(var(--ink) / 0.14); border-radius: 1rem; background: var(--color-background); color: var(--color-secondary); font: inherit; font-size: var(--text-caption); cursor: pointer; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.controls button:active { transform: scale(0.97); }
+.controls button[aria-pressed="true"] { border-color: transparent; background: var(--color-heading); color: var(--color-background); }
+@media (hover: hover) {
+  .controls button:not([aria-pressed="true"]):hover { color: var(--color-heading); background: var(--color-surface); }
+}
+.slide { flex: 1 1 14rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; color: var(--color-secondary); font-size: var(--text-caption); }
+.slide input { width: 100%; height: 2rem; margin: 0; accent-color: var(--color-heading); cursor: pointer; }
+.slide input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Several small pictures in one figure */
+.set { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.set li { color: var(--color-secondary); font-size: var(--text-caption); line-height: 1.4; }
+.set li .stage { margin-bottom: 0.375rem; }
+.four, .three { row-gap: 0.875rem; }
+.set .chosen { color: var(--color-heading); font-weight: 500; }
+
+/* 4. THE LIVE CAT: a corner of a homepage. cat.js measures these elements to know where to sit and jump. */
+.home-corner { position: relative; padding: 5.5rem 1.5rem 0; }
+.corner { position: relative; height: 15.5rem; color: #0b0b0b; }
+.corner .shelf { padding-bottom: 5px; border-bottom: 1px solid #c9cac7; font-size: 22px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+.corner .shelf span { display: inline-block; white-space: pre; transform-origin: 50% 59%; }
+.corner .shelf .loose { position: relative; z-index: 2; text-shadow: 1px 0 #f6f6f6, -1px 0 #f6f6f6, 0 1px #f6f6f6, 0 -1px #f6f6f6, .7px .7px #f6f6f6, -.7px .7px #f6f6f6, .7px -.7px #f6f6f6, -.7px -.7px #f6f6f6; }
+.corner .row { display: grid; align-content: center; gap: 0.625rem; height: 96px; border-bottom: 1px solid #c9cac7; }
+.corner i { display: block; height: 8px; border-radius: 4px; background: rgb(var(--ink) / 0.12); }
+.corner i + i { background: rgb(var(--ink) / 0.07); }
+.cat { position: absolute; left: 0; top: 0; z-index: 1; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
+.home-corner svg.cat { width: 1px; height: 1px; }
+
+/* Shown only without JavaScript: the cat asleep on the lower line. */
+.corner .asleep { position: absolute; top: 79px; right: 2rem; }
+
+/* 5. SIDE LIST: shown only when there is room beside the column. */
+.contents { display: none; }
+@media (min-width: 72rem) {
+  .contents { position: fixed; top: 8rem; left: calc(50% - var(--content-width) / 2 - 14rem); display: block; width: 11rem; font-size: var(--text-small); }
+  .contents ol { margin: 0; padding: 0; list-style: none; }
+  .contents a { position: relative; display: block; padding: 0.25rem 0 0.25rem 0.875rem; color: var(--color-secondary); text-decoration: none; }
+  .contents a::before { content: ""; position: absolute; left: 0; top: 0.5rem; bottom: 0.5rem; width: 2px; border-radius: 1px; background: var(--color-heading); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
+  .contents a[aria-current] { color: var(--color-heading); }
+  .contents a[aria-current]::before { opacity: 1; }
+}
+
+/* 6. RESPONSIVE RULES */
+@media (max-width: 30rem) {
+  .case section { margin-top: 4.5rem; }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) {
+  .controls button { min-height: 44px; border-radius: 22px; }
+  .slide input { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls button, .contents a::before { transition: none; }
+}

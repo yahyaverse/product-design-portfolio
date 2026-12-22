@@ -1,11 +1,13 @@
 # Product design portfolio
 
 A small, light portfolio built with HTML and CSS. It starts with an introduction,
-two honest project placeholders, and a journal about building the site itself.
+a case study about designing a black cat, a placeholder for the next project, and
+a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
-change with confidence. There is no framework. The only browser JavaScript is
-`snow-cat.js`, which plays the animation at the bottom of each page.
+change with confidence. There is no framework. The browser JavaScript is
+`snow-cat.js`, which plays the animation at the bottom of the homepage and the
+journal, and the files in `black-cat/`, which run the figures in that case study.
 
 ## Start here
 
@@ -41,6 +43,9 @@ product-design-portfolio/
 │   ├── mark.svg               Placeholder personal mark and favicon
 │   ├── snow-cat.mp4           Footer animation (6 seconds, loops, no sound)
 │   └── snow-cat.png           Still picture shown when the video doesn't play
+├── black-cat.html             Case study: designing the black cat
+├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
+├── black-cat/                 The live cat, the case study's figures, and their still pictures
 ├── docs/
 │   ├── code-walkthrough.md    How the code works, with small exercises
 │   └── design-decisions.md    Why the design and code look this way
@@ -65,13 +70,14 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a project | A `.project-row` in `index.html` |
+| Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
 | Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
 | Change or remove the snow cat | The `.snow-cat` block in both HTML files, section 6 of `styles.css`, and `snow-cat.js` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 
-The biography is starter copy, not final professional claims. The two
-case studies are placeholders and intentionally have no links. GitHub is the
+The biography is starter copy, not final professional claims. The second
+case study is a placeholder and intentionally has no link. GitHub is the
 only supplied contact profile; add email and LinkedIn when their real URLs are
 available.
 

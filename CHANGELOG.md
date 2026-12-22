@@ -5,6 +5,13 @@
 - Took the snow cat animation off the homepage and the build journal while the site takes shape.
 - Kept everything it needs in `snow-cat/site/`, with steps for bringing it back in `snow-cat/README.md`.
 
+## First case study: a black cat — 2026-12-22
+
+- Added `black-cat.html`, the story of designing the cat, with the live cat at the top and small figures to play with.
+- Replaced the first case study placeholder on the homepage with a link to it.
+- Added `case-study.css` for case study pages, and `black-cat/` for the cat and its figures.
+- Every figure has a still picture for visitors without JavaScript, and nothing plays by itself for visitors who prefer reduced motion.
+
 ## Design tokens, cards, and navigation — 2026-12-22
 
 - Rebuilt the colors from one ink at different strengths, with moss green for focus and link hover.

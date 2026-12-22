@@ -7,7 +7,8 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server, and the pages use no JavaScript.
+server. The homepage and the journal use no JavaScript. Only the black cat case study
+does, for its figures.
 
 ## 2. HTML is the content and its meaning
 

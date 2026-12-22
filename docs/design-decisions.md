@@ -1,5 +1,22 @@
 # Design decisions
 
+## December 22, 2026 — The black cat case study
+
+**Purpose:** show how a character develops, using the actual rounds and the reasons each one changed.
+
+**References:** Yahya chose [Stageshow](https://benji.org/stageshow) by Benji Taylor and
+[Veritas](https://www.brandonwan.ca/veritas) by Brandon Wan. From the first: the result comes
+first, then one problem per section with one small figure. From the second: a side list of
+sections, a short block of facts, and a closing takeaway.
+
+**Figures:** the early cats are drawn again by each round's own scripts, so the comparisons are
+real. Anything that loops can be paused, and everything has a still picture.
+
+**Tradeoff:** the live cat adds about 200 KB of compressed JavaScript to this page only.
+
+**AI contribution:** Yahya directed the character and made the choices the page describes.
+Claude drew and animated the cat, built the page, and drafted the text from their conversations.
+
 ## December 22, 2026 — Tokens, cards, and navigation
 
 **Purpose:** give the site a consistent visual system before real case studies arrive.

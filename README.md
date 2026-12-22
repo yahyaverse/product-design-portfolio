@@ -4,7 +4,8 @@ A small, light portfolio built with HTML and CSS. It starts with an introduction
 two honest project placeholders, and a journal about building the site itself.
 
 This is also a learning project: the code should be understandable enough to
-change with confidence. There is no browser JavaScript and no framework in v1.
+change with confidence. There is no framework. The only browser JavaScript is
+`snow-cat.js`, which plays the animation at the bottom of each page.
 
 ## Start here
 
@@ -35,14 +36,20 @@ product-design-portfolio/
 ├── index.html                 Homepage content and structure
 ├── building.html              Public story of building this portfolio
 ├── styles.css                 Shared design tokens, layout, and mobile rules
-├── assets/mark.svg            Placeholder personal mark and favicon
+├── snow-cat.js                Plays and pauses the footer animation
+├── assets/
+│   ├── mark.svg               Placeholder personal mark and favicon
+│   ├── snow-cat.mp4           Footer animation (6 seconds, loops, no sound)
+│   └── snow-cat.png           Still picture shown when the video doesn't play
 ├── docs/
 │   ├── code-walkthrough.md    How the code works, with small exercises
 │   └── design-decisions.md    Why the design and code look this way
 ├── CHANGELOG.md               Notable changes, written for people
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
-├── .openai/hosting.json       Site identity and hosting configuration
+├── snow-cat/                  Scripts and drafts used to make the animation (not published)
+├── vercel.json                Tells Vercel how to build the site and what to publish
+├── .openai/hosting.json       ChatGPT Sites hosting configuration
 └── .gitignore                Files Git should leave out
 ```
 
@@ -57,6 +64,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Rename or describe a project | A `.project-row` in `index.html` |
 | Replace the placeholder mark | `assets/mark.svg` and the image in `index.html` |
+| Change or remove the snow cat | The `.snow-cat` block in both HTML files, section 6 of `styles.css`, and `snow-cat.js` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |
 | Explain an implementation decision | `docs/design-decisions.md` |
 
@@ -74,9 +82,22 @@ npm run build
 npm run preview
 ```
 
-The build script copies only public HTML, styles, and assets to `dist/`. It does
+The build script copies only public HTML, styles, browser JavaScript, and assets to `dist/`. It does
 not bundle, compile, or transform them. The preview runs on
 <http://127.0.0.1:4173>. Hosting uses `dist/` as its public root.
+
+## Publish with Vercel
+
+`vercel.json` tells Vercel to run `npm run build` and publish `dist/`. To connect
+the site the first time:
+
+1. Sign in to [Vercel](https://vercel.com) with GitHub and import this repository.
+2. Keep the settings it reads from `vercel.json`, then deploy.
+3. Open the link Vercel gives you and check both pages.
+
+After that, pushing to `main` publishes the site. Pushing another branch creates
+a separate preview link. ChatGPT Sites is still deployed separately and does not
+update from GitHub.
 
 ## Make an update you can explain
 
@@ -92,8 +113,7 @@ git push -u origin codex/update-introduction
 Open a draft pull request on GitHub to review the change before merging. A
 commit records a saved set of changes. A pull request gives those changes a
 place for discussion. The changelog explains notable changes to a reader.
-Neither GitHub commits nor pull requests automatically publish the website in
-this setup; deployment is a separate step.
+Once Vercel is connected, merging a pull request into `main` publishes the website.
 
 ## Design and AI collaboration
 

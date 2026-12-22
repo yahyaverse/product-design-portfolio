@@ -1,5 +1,16 @@
 # Changelog
 
+## Vercel hosting setup
+
+- Added `vercel.json` so Vercel can build the site and publish `dist/`.
+- Added publishing steps to the README.
+
+## Snow cat footer
+
+- Added a looping pixel-art animation at the bottom of both pages: a black cat riding a cardboard box through the snow.
+- Added `snow-cat.js`, the site's first browser JavaScript, to play it only while it is visible and to provide a pause button.
+- Visitors who prefer reduced motion, or have JavaScript turned off, see a still picture.
+
 ## Homepage review — 2026-12-22
 
 - Rewrote the introduction around design, code, and building in public.

@@ -1,5 +1,23 @@
 # Design decisions
 
+## Snow cat footer
+
+**Purpose:** end each page with something personal, without competing with the work above it.
+
+**Look:** the scene uses the page's white background and quiet gray dots, so the cat
+is the only strong color. It sits below the footer text and fades out at the sides on
+very wide screens.
+
+**Motion:** the video loads shortly before it comes into view and plays only while it
+is visible. It has a pause button because it loops, and starts as a still picture for
+visitors who prefer reduced motion.
+
+**Tradeoff:** this adds the first browser JavaScript and a video of about 450 KB, which
+downloads only when a visitor gets near the bottom of the page.
+
+**AI contribution:** Yahya chose the character and references. Claude created the
+animation and the code.
+
 ## December 22, 2026 — Homepage review
 
 **Priority:** show something visitors can explore before the upcoming case studies.

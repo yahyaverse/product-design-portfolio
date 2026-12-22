@@ -7,7 +7,8 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server, and no JavaScript is needed in the visitor's browser for this version.
+server. One small JavaScript file, `snow-cat.js`, plays the animation at the bottom;
+everything else works without it.
 
 ## 2. HTML is the content and its meaning
 
@@ -119,7 +120,7 @@ This media query asks whether the primary pointer can hover. It is separate
 from `:focus-visible`, which gives keyboard users a focus ring, and from
 `prefers-reduced-motion`, which removes the underline transition when requested.
 
-## 6. The JavaScript is a build tool
+## 6. The build script
 
 `scripts/build.mjs` runs in Node.js on your computer. It is not sent to visitors.
 It imports file tools supplied by Node, makes `dist/`, and copies a short list
@@ -129,8 +130,17 @@ of website files into it.
 stored under scripts.build." There are no downloaded dependencies. `npm run dev`
 requires Python 3 because it starts Python's simple HTTP server.
 
-Add browser JavaScript when the product needs behavior such as a filter or
-theme switch. For now, HTML and CSS provide the whole visitor experience.
+### The snow cat uses browser JavaScript
+
+`snow-cat.js` does run in the visitor's browser. HTML can show a video, but it cannot
+decide to play it only while it is on screen, so the script does three jobs:
+
+- `matchMedia` checks whether the visitor prefers reduced motion.
+- `IntersectionObserver` reports when the scene is near or on the screen.
+- A click on the button switches between `Pause` and `Play`.
+
+**Try it:** change `threshold: 0.3` to `0.9`. The cat now waits until almost all of
+the scene is visible.
 
 ## 7. Git records decisions over time
 

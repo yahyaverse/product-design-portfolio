@@ -1,5 +1,12 @@
 # Changelog
 
+## Smoother navigation — 2026-12-22
+
+- The white pill now slides between Work and Journal while the words stay sharp.
+- The links respond to a press, and the other page starts loading as you reach for its link.
+- Fixed the animation being skipped on some visits to the homepage.
+- With reduced motion, the pages fade but nothing slides.
+
 ## A new introduction — 2026-12-22
 
 - Rewrote the homepage introduction to say where I’m based, what I do, and what I’m working on.

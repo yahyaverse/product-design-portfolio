@@ -124,15 +124,25 @@ The same `nav` is at the top of both HTML files. `aria-current="page"` marks the
 you are on. Screen readers announce it, and CSS uses it to draw the white pill:
 
 ```css
-.site-nav a[aria-current] { background: var(--color-nav-current); }
+.site-nav a[aria-current]::before { background: var(--color-nav-current); }
 ```
 
-`@view-transition` asks the browser to animate between the two pages. Both current
-links share the name `current-page`, so the browser moves the pill from one to the
-other. No JavaScript is involved, and browsers without the feature just open the page.
+`::before` draws the pill as its own shape, behind the word. `@view-transition` asks the
+browser to animate between the two pages, and `view-transition-name` tells it which parts
+to follow. The pill has a name, so it slides. The words have names too, so they stay put
+and only change color. No JavaScript is involved, and browsers without the feature just
+open the page.
+
+The `speculationrules` block in each `head` lets the browser fetch the other page while
+someone reaches for its link. The `@view-transition` rule is in each `head` too, not in
+`styles.css`: Chrome sometimes showed the homepage before it had read the rule there, and
+skipped the animation.
 
 To add a page, add its link to the `nav` in every HTML file and move `aria-current`
-to the matching link in each one.
+to the matching link in each one. Then give the link its own `view-transition-name`.
+
+**Try it:** change `--duration-slide` in `styles.css` to `2000ms` and switch pages to
+watch the pill move slowly.
 
 ### The homepage review changes
 

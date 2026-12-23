@@ -4,11 +4,10 @@ Start with the homepage, then change one visual rule and see what happens.
 
 ## 1. What the browser does
 
-The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
-image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
-applies the CSS rules, and paints the page. There is no database or application
-server. The journal uses no JavaScript. The homepage uses it for the cat, and the black cat
-case study uses it for its figures.
+The browser reads `index.html`, and its stylesheet link loads `styles.css`. The browser
+builds a document from the HTML, applies the CSS rules, and paints the page. There is no database or application
+server. Every page uses a little JavaScript to fade between pages. The homepage also uses
+it for the cat and the clock, and the black cat case study for its figures.
 
 ## 2. HTML is the content and its meaning
 
@@ -109,9 +108,8 @@ without changing the HTML order.
 An `a` element with an `href` is a real link. Case study titles are plain headings
 because no destination exists yet. They should not pretend to be clickable.
 
-Decorative icons use `aria-hidden="true"`. The personal mark has an empty `alt`
-because it adds no information beyond the name. Section labels reference their
-headings with `aria-labelledby`.
+Decorative icons use `aria-hidden="true"`. Section labels reference their headings with
+`aria-labelledby`.
 
 Only a card that contains a link reacts to the pointer. `.card:has(a):hover` means
 "a card that has a link inside, while hovered." The link's `::after` stretches to the
@@ -129,19 +127,19 @@ you are on. Screen readers announce it, and CSS uses it to draw the white pill:
 .site-nav a[aria-current]::before { background: var(--color-nav-current); }
 ```
 
-`::before` draws the pill as its own shape, behind the word. `@view-transition` asks the
-browser to animate between the two pages, and `view-transition-name` tells it which parts
-to follow. The pill has a name, so it slides. The words have names too, so they stay put
-and only change color. No JavaScript is involved, and browsers without the feature just
-open the page.
+`::before` draws the pill as its own shape, behind the word.
+
+`page-fade.js` handles the switch between pages. When you press a link, it waits a moment
+before opening it. In that time the pill slides to the link, and the class `leaving` clears
+the rest of the page to white. The next page gets the class `arriving`, which fades it in. The
+navigation is the same on both pages, so it seems to stay put. Links to other sites, new tabs
+and email open as usual.
 
 The `speculationrules` block in each `head` lets the browser fetch the other page while
-someone reaches for its link. The `@view-transition` rule is in each `head` too, not in
-`styles.css`: Chrome sometimes showed the homepage before it had read the rule there, and
-skipped the animation.
+someone reaches for its link.
 
 To add a page, add its link to the `nav` in every HTML file and move `aria-current`
-to the matching link in each one. Then give the link its own `view-transition-name`.
+to the matching link in each one. Load `page-fade.js` in the new page's `head` too.
 
 **Try it:** change `--duration-slide` in `styles.css` to `2000ms` and switch pages to
 watch the pill move slowly.
@@ -233,5 +231,5 @@ The build journal explains why; the commit shows how it was implemented.
 6. Read `git diff`; undo anything you do not understand yet.
 7. Commit the small change with a specific message.
 
-Later sessions can turn a placeholder into a case study, replace the mark, or
+Later sessions can turn a placeholder into a case study, or
 introduce a small interactive feature. Each is a separate, understandable step.

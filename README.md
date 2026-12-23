@@ -7,8 +7,9 @@ a journal about building the site itself.
 This is also a learning project: the code should be understandable enough to
 change with confidence. There is no framework. The only browser
 JavaScript is in `black-cat/`, which runs the cat on the homepage and the figures in
-its case study, in `moving-letters.js`, which animates words that change, in the clock
-in `index.html`, and in `neocb.html`, which unlocks a private case study.
+its case study, in `moving-letters.js`, which animates words that change, in
+`page-fade.js`, which fades between pages, in the clock in `index.html`, and in
+`neocb.html`, which unlocks a private case study.
 
 ## Start here
 
@@ -39,12 +40,12 @@ product-design-portfolio/
 ├── index.html                 Homepage content and structure
 ├── building.html              Public story of building this portfolio
 ├── styles.css                 Shared design tokens, layout, and mobile rules
+├── page-fade.js               Slides the navigation pill and fades between pages
 ├── moving-letters.js          Slides letters into place when a button or the clock changes
 ├── assets/
 │   ├── favicon.svg            Browser tab icon: the black cat's curious face
 │   ├── favicon.ico            The same icon for browsers that can't use SVG
-│   ├── apple-touch-icon.png   The same icon for phone home screens
-│   └── mark.svg               Homepage mark: a black circle
+│   └── apple-touch-icon.png   The same icon for phone home screens
 ├── black-cat.html             Case study: designing the black cat
 ├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
 ├── black-cat/                 The live cat, the case study's figures, and their still pictures
@@ -81,7 +82,7 @@ All paths are relative, so the site can also live under a subdirectory.
 | Animate other words that change | Add `data-moving-letters` to the element, and load `moving-letters.js` on its page |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
 | Edit the private case study | `neocb-draft.html` and `neocb/`, then lock it again (see below) |
-| Change the homepage mark | `assets/mark.svg` |
+| Change how pages switch | `--duration-leave`, `--duration-slide` and `--duration-arrive` in `styles.css` |
 | Change the tab icon | `assets/favicon.svg`, then re-export the `.ico` and `.png` beside it |
 | Bring back the snow cat | Follow the steps in `snow-cat/README.md` |
 | Describe a site update | Updates in `building.html` and `CHANGELOG.md` |

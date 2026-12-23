@@ -1,5 +1,23 @@
 # Design decisions
 
+## December 22, 2026 — White between pages
+
+**Problem:** Yahya found the switch between Work and Journal instant and janky, and later only
+smooth some of the time. Two things caused it. The old page faded out while the new one faded
+in, so their text overlapped. And the browser's own page animation (`@view-transition`) was
+sometimes skipped, most often in the Claude app's preview, which made the pill jump.
+
+**Reference:** Brandon Wan's portfolio covers the page in white, swaps it, then uncovers it.
+
+**Choice:** the page you are on does the first half. The pill slides and the page clears before
+the next one opens, so there is nothing to skip. The next page starts with the pill already in
+place and fades in. The page clears in 200ms, the pill takes 240ms, and the next page fades in
+over 450ms. Yahya tried 150ms and 300ms fades first and asked for slower ones.
+
+**Tradeoff:** this replaces a feature built into the browser with a small script, and every
+switch waits a quarter of a second before the next page opens. Without the script, links
+simply open.
+
 ## December 22, 2026 — Letters that move
 
 **Purpose:** when a button changes from “Let the cat sleep” to “Wake the cat”, show that it is
@@ -73,9 +91,9 @@ as the one guide for motion on this site.
 **Pill and words:** the pill slides on its own while the words stay still. Before, the
 two moved as one picture and the words blurred together halfway.
 
-**Speed:** hover and press take 150ms, the pill and the arriving page take 240ms, and the
-leaving page takes 150ms. The pill is already on screen, so it speeds up and then slows
-down. Chrome ignores clicks until the animation ends, which is one more reason to keep it short.
+**Speed:** hover and press take 150ms, and the pill takes 240ms. The pages' own timing is
+under “White between pages” above. The pill is already on screen, so it speeds up and then slows
+down.
 
 **Reduced motion:** nothing slides or shrinks, but the pages still fade.
 

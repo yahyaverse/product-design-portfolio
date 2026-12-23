@@ -318,11 +318,13 @@
   const keep = (store, key, value) => { try { if (value === undefined) return store().getItem(key); store().setItem(key, value); } catch {} };
   const local = () => localStorage, session = () => sessionStorage;
 
-  // The footer button only appears when there is a cat to send to sleep.
+  // The sleep button is optional, and off the page for now. To bring it back, add this to the footer in index.html:
+  // <button type="button" id="sleep" hidden>Let the cat sleep</button>
   const button = document.getElementById('sleep'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Asked to sleep: it finishes this one move, puts the letter back if it has it, goes to bed and lies down.
   const setOff = (v) => {
-    off = v; button.textContent = off ? 'Wake the cat' : 'Let the cat sleep'; asked = null;
+    off = v; asked = null;
+    if (button) button.textContent = off ? 'Wake the cat' : 'Let the cat sleep';
     if (off && !step.bed) {
       const all = [step, ...queue], sit = all.findIndex((s) => s.sits), lie = all.findIndex((s) => /doze|stretch|stir|sleep/.test(s.clip));
       if (sit >= 0 && (lie < 0 || sit < lie)) { const now = here; here = all[sit].then || here; queue = [...all.slice(1, sit + 1), ...script((a) => { a.giveBack(); a.toBed(); a.lie('doze'); })]; here = now; }
@@ -331,13 +333,13 @@
     if (!off) until = Math.min(until, 1);
     run();
   };
-  button.hidden = false;
-  button.addEventListener('click', () => { setOff(!off); keep(local, 'cat-sleeps', off ? 'yes' : 'no'); });
+  const toggle = () => { setOff(!off); if (button) keep(local, 'cat-sleeps', off ? 'yes' : 'no'); };
+  if (button) { button.hidden = false; button.addEventListener('click', toggle); }
   reduce.addEventListener('change', () => { if (reduce.matches) still(); setOff(reduce.matches); });
 
   const arrive = () => { here = { row: 0, at: 'bed', dir: 1, out: false }; leaped = false; start('arrive'); step = queue.shift(); t = 0; keep(session, 'cat-is-here', 'yes'); };
   measure();
-  const saved = keep(local, 'cat-sleeps');
+  const saved = button && keep(local, 'cat-sleeps');       // without the button there is no way to wake it, so ignore an old choice
   if (saved ? saved === 'yes' : reduce.matches) { still(); setOff(true); }
   else if (keep(session, 'cat-is-here')) { still(); run(); }          // back from another page: it is already here, asleep
   else { arrive(); draw(step, 0); run(); }
@@ -352,8 +354,8 @@
 
   // For the test panel and for trying things in the console
   window.cat = {
-    do(mood) { if (off) button.click(); asked = mood; },
-    again() { if (off) button.click(); arrive(); },
+    do(mood) { if (off) toggle(); asked = mood; },
+    again() { if (off) toggle(); arrive(); },
     setStyle(s) { style = s; },
     setPace(p) { pace = p; if (doing === 'sleep') rest(); },
     leaps, tick, flight, ledges,

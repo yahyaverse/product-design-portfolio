@@ -1,5 +1,14 @@
 # Changelog
 
+## Projects only — 2026-12-22
+
+- Removed the card about building this site from the homepage. The journal is still in the navigation.
+- Simplified the project cards to a title and a description.
+- Moved my email and X account to the footer, next to a clock that shows the time in Tokyo.
+- Took the site updates link and, for now, the “Let the cat sleep” button out of the footer.
+- Added a More projects section with placeholder lines to fill in later.
+- Moved the cat to the first card under each heading.
+
 ## Wide awake — 2026-12-22
 
 - The black cat now has open, awake eyes when it’s up. They only get heavy when it is waking up or falling asleep.

@@ -72,7 +72,8 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change my name, introduction, or links | `index.html` |
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
-| Rename or describe a project | A `.project-row` in `index.html` |
+| Rename or describe a project | A `.card` in the `.project-list` in `index.html` |
+| Fill in a placeholder project | A line in `.project-lines` in `index.html` |
 | Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
 | Move the homepage cat to other cards | `data-ledge` in `index.html` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |

@@ -30,67 +30,75 @@
         <div class="intro">
           <p>I design products and prototype them in code. Currently working on digital asset treasury at <a href="https://www.curvegrid.com/">Curvegrid</a>.</p>
         </div>
-        <nav class="contact" aria-label="Find me online">
-          <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
-          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
-        </nav>
       </header>
 
-      <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first.
-           data-ledge marks a card the cat can sit on. It can be on up to two cards. -->
-      <section class="building" aria-labelledby="building-heading">
-        <h2 id="building-heading">Currently building</h2>
-        <div class="card" data-ledge>
-          <div class="building-head">
-            <h3>Designing and building this portfolio</h3>
-            <span class="status">In progress</span>
-          </div>
-          <p>My portfolio, from first sketch to working site. A place to share the design decisions, the code, and what changes along the way.</p>
-          <p><a href="building.html">Read the build journal</a></p>
-        </div>
-      </section>
-
-      <!-- SELECTED WORK: a finished row links to its page. A placeholder has no link. -->
+      <!-- SELECTED WORK: a finished row links to its page. A placeholder has no link.
+           data-ledge marks a card the cat can sit on. It can be on up to two cards,
+           each one the first card under its own heading. -->
       <section aria-labelledby="work-heading">
         <h2 id="work-heading">Selected work</h2>
         <ul class="project-list">
-          <li class="card project-row" data-ledge>
-            <div class="project-tile" aria-hidden="true">
-              <img src="black-cat/stills/icon.svg" width="32" height="32" alt="">
-            </div>
-            <div>
-              <div class="project-top">
-                <h3><a href="black-cat.html">A black cat</a></h3>
-                <span class="status">In progress</span>
-              </div>
-              <p class="project-description">Designing a small, sleepy character that naps on a web page and sometimes steals a letter.</p>
-            </div>
+          <li class="card" data-ledge>
+            <h3><a href="black-cat.html">A black cat</a></h3>
+            <p class="project-description">Designing a small, sleepy character that naps on a web page and sometimes steals a letter.</p>
           </li>
-          <li class="card project-row">
-            <div class="project-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                <rect x="6.5" y="3" width="11" height="18" rx="3"/>
-                <path d="M10 6h4M10 18h4"/>
-              </svg>
-            </div>
-            <div>
-              <div class="project-top">
-                <h3><a href="neocb.html">NeoCB</a></h3>
-                <span class="status">Password needed</span>
-              </div>
-              <p class="project-description">Designing how a team approves payments together in a business wallet for digital assets.</p>
-            </div>
+          <li class="card">
+            <h3><a href="neocb.html">NeoCB</a></h3>
+            <p class="project-description">Designing how a team approves payments together in a business wallet for digital assets.</p>
           </li>
         </ul>
       </section>
 
+      <!-- MORE PROJECTS: one line each. These are placeholders: replace the three pieces of text in a line.
+           To link a line, put the link inside its h3, like the titles above. -->
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading">More projects</h2>
+        <ul class="card project-lines" data-ledge>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- FOOTER: how to reach you, and the time where you are. -->
       <footer>
-        <span>Designed &amp; built with care.</span>
-        <!-- Hidden until the cat has loaded. -->
-        <button type="button" id="sleep" hidden>Let the cat sleep</button>
-        <a href="building.html#updates">View site updates</a>
+        <nav class="contact" aria-label="Find me online">
+          <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
+          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
+        </nav>
+        <!-- Hidden until the script below fills in the time. -->
+        <p class="clock" id="clock" hidden><time></time> in Tokyo</p>
       </footer>
     </main>
+
+    <!-- THE CLOCK: always Tokyo time, wherever the visitor is. -->
+    <script>
+      {
+        const clock = document.getElementById('clock'), time = clock.querySelector('time');
+        const tokyo = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
+        const tick = () => { const now = tokyo.format(new Date()); if (time.textContent !== now) time.textContent = now; };
+        tick();
+        clock.hidden = false;
+        setInterval(tick, 1000);
+      }
+    </script>
 
     <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
     <script src="black-cat/cat-clips.js" defer></script>

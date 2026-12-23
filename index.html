@@ -84,7 +84,7 @@
           <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
         </nav>
         <!-- Hidden until the script below fills in the time. -->
-        <p class="clock" id="clock" hidden><time></time> in Tokyo</p>
+        <p class="clock" id="clock" hidden><time data-moving-letters="roll"></time> in Tokyo</p>
       </footer>
     </main>
 
@@ -99,6 +99,9 @@
         setInterval(tick, 1000);
       }
     </script>
+
+    <!-- Rolls the clock's digits when the minute changes. -->
+    <script src="moving-letters.js" defer></script>
 
     <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
     <script src="black-cat/cat-clips.js" defer></script>

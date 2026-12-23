@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = resolve(projectRoot, 'dist');
-const websiteFiles = ['index.html', 'building.html', 'black-cat.html', 'neocb.html', 'styles.css', 'case-study.css', 'black-cat', 'assets'];
+const websiteFiles = ['index.html', 'building.html', 'black-cat.html', 'neocb.html', 'styles.css', 'case-study.css', 'moving-letters.js', 'black-cat', 'assets'];
 
 await mkdir(outputDirectory, { recursive: true });
 for (const file of websiteFiles) {

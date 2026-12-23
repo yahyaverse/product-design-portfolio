@@ -18,6 +18,8 @@
     <script src="black-cat/draw.js" defer></script>
     <script src="black-cat/old-walk.js" defer></script>
     <script src="black-cat/figures.js" defer></script>
+    <!-- Moves the letters when a button changes its words. -->
+    <script src="moving-letters.js" defer></script>
     <!-- Fetch the other page while someone reaches for its link, so it opens without a wait. -->
     <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": ".site-nav a" }, "eagerness": "moderate" }] }</script>
   </head>
@@ -61,7 +63,7 @@
           </div>
           <div class="controls" id="hero-controls" hidden>
             <button type="button" id="steal">Steal the letter</button>
-            <button type="button" id="sleep">Let the cat sleep</button>
+            <button type="button" id="sleep" data-moving-letters>Let the cat sleep</button>
           </div>
           <figcaption>The cat as it is today. Left alone, it wakes up every so often and decides what to do.</figcaption>
         </figure>
@@ -125,7 +127,7 @@
         <figure class="figure" id="jump">
           <div class="stage"><img src="black-cat/stills/jump.svg" width="280" height="214" alt="The cat jumping between two lines, with dots tracing its path through the air."></div>
           <div class="controls" hidden>
-            <button type="button">Jump up</button>
+            <button type="button" data-moving-letters>Jump up</button>
             <label class="slide"><span>Floaty</span><input type="range" min="600" max="2400" step="50" value="1300" aria-label="Gravity"><span>Heavy</span></label>
           </div>
           <figcaption>The dots mark equal steps in time. They bunch up at the top, where the cat slows before it drops.</figcaption>
@@ -141,7 +143,7 @@
             <li><div class="stage"><img src="black-cat/stills/walk-old.svg" width="270" height="226" alt="The old cat walking. Its back dips in the middle."></div>Round six</li>
             <li class="chosen"><div class="stage"><img src="black-cat/stills/walk-new.svg" width="270" height="226" alt="The new cat walking. Its back is one soft arch that runs into the tail."></div>Round seven</li>
           </ul>
-          <div class="controls" hidden><button type="button">Pause</button></div>
+          <div class="controls" hidden><button type="button" data-moving-letters>Pause</button></div>
         </figure>
         <p>Before redrawing every move, I compared it with seven variations, each changing one thing. I kept it as it was.</p>
         <figure class="figure">

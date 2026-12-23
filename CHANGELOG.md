@@ -1,5 +1,11 @@
 # Changelog
 
+## Moving letters — 2026-12-22
+
+- Buttons in the black cat case study now slide the letters they keep when their words change, such as “Let the cat sleep” to “Wake the cat”.
+- The Tokyo clock rolls the digits that changed.
+- With reduced motion, the words change right away, as before.
+
 ## Projects only — 2026-12-22
 
 - Removed the card about building this site from the homepage. The journal is still in the navigation.

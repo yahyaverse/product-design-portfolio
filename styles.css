@@ -159,6 +159,11 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
   .site-nav a:not([aria-current]):active { transform: none; }
 }
 
+/* MOVING LETTERS: stand-ins that moving-letters.js shows for a moment while words change. */
+.moving-letters { position: absolute; inset: 0; pointer-events: none; -webkit-text-fill-color: currentColor; }
+.moving-letters span { position: absolute; white-space: pre; }
+.moving-letters span::before { content: attr(data-letter); } /* Drawn by CSS, so the letters are never read twice. */
+
 /* 7. RESPONSIVE RULES: change arrangement when space gets tight. */
 @media (max-width: 30rem) {
   .page { padding-block: 7rem 1.875rem; }

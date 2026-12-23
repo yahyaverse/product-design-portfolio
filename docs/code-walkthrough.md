@@ -188,6 +188,19 @@ The footer clock is a few lines of JavaScript in `index.html`. The browser's
 `Intl.DateTimeFormat` turns the current moment into Tokyo time, so it is right for every
 visitor. Without JavaScript, the clock stays hidden.
 
+### Letters that move
+
+`moving-letters.js` looks for elements with a `data-moving-letters` attribute. When a script
+changes their text, it compares the old and new words, slides the letters they share, and
+fades the rest. The clock uses `data-moving-letters="roll"`, so a new digit rolls up.
+
+The real text changes at once. For a quarter of a second it is invisible while stand-in
+letters move on top, so screen readers and copying always get the real words. The speed and
+curve come from the motion tokens in `styles.css`.
+
+**Try it:** set `--duration-slide` to `2000ms` in `styles.css`, open the black cat case study,
+and press “Let the cat sleep”.
+
 ## 6. The build script
 
 `scripts/build.mjs` runs in Node.js on your computer. It is not sent to visitors.

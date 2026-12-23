@@ -1,5 +1,21 @@
 # Design decisions
 
+## December 22, 2026 — Letters that move
+
+**Purpose:** when a button changes from “Let the cat sleep” to “Wake the cat”, show that it is
+the same button in a new state, instead of swapping the words in a blink.
+
+**Reference:** Yahya chose Calligraph by Raphael Salaja. It is a component for React, which this
+site doesn't use, so Claude rebuilt the idea in one small file with no packages to install.
+
+**Where it is used:** only where words already change, on three buttons in the black cat case
+study and the Tokyo clock. Headings and reading text stay still, and so do the navigation words.
+
+**Motion:** the timing and curves are the site's own, not Calligraph's, so there is still one
+motion guide. With reduced motion the words simply change.
+
+**Tradeoff:** one more script for the homepage and the case study to load, about 7 KB.
+
 ## December 22, 2026 — The cat on the homepage
 
 **Purpose:** give the homepage some life without asking anything of the visitor. The cat

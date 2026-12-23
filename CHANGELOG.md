@@ -9,10 +9,9 @@
 - Added a More projects section with placeholder lines to fill in later.
 - Moved the cat to the first card under each heading.
 
-## Wide awake — 2026-12-22
+## Awake eyes — 2026-12-22
 
-- The black cat now has open, awake eyes when it’s up. They only get heavy when it is waking up or falling asleep.
-- Redrew the case study’s pictures to match.
+- The cat's eyes are now open when it's up and about, instead of half asleep.
 
 ## Smoother navigation — 2026-12-22
 

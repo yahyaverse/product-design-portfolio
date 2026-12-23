@@ -47,6 +47,25 @@ real. Anything that loops can be paused, and everything has a still picture.
 **AI contribution:** Yahya directed the character and made the choices the page describes.
 Claude drew and animated the cat, built the page, and drafted the text from their conversations.
 
+## December 22, 2026 — Navigation motion
+
+**Purpose:** make switching between Work and Journal feel quick and clear.
+
+**Reference:** Yahya chose Emil Kowalski's [animations.dev](https://animations.dev/) course
+as the one guide for motion on this site.
+
+**Pill and words:** the pill slides on its own while the words stay still. Before, the
+two moved as one picture and the words blurred together halfway.
+
+**Speed:** hover and press take 150ms, the pill and the arriving page take 240ms, and the
+leaving page takes 150ms. The pill is already on screen, so it speeds up and then slows
+down. Chrome ignores clicks until the animation ends, which is one more reason to keep it short.
+
+**Reduced motion:** nothing slides or shrinks, but the pages still fade.
+
+**AI contribution:** Yahya chose the reference and the goal. Claude found the causes,
+wrote the code, and tested it in Chrome.
+
 ## December 22, 2026 — Tokens, cards, and navigation
 
 **Purpose:** give the site a consistent visual system before real case studies arrive.

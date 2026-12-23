@@ -41,10 +41,12 @@
   --radius-pill: 0.625rem;
   --radius-nav: calc(var(--radius-pill) + var(--space-1));
 
-  /* Motion: starts fast, settles gently. */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --duration-fast: 150ms;
-  --duration-slide: 260ms;
+  /* Motion: the values follow Emil Kowalski's animations.dev course. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* Starts fast, settles gently */
+  --ease-move: cubic-bezier(0.645, 0.045, 0.355, 1);   /* For something already on screen: speeds up, then slows down */
+  --duration-fast: 150ms;                              /* Hover, press and color changes */
+  --duration-slide: 240ms;                             /* The navigation pill, and a page arriving */
+  --duration-leave: 150ms;                             /* A page leaving: quicker than arriving */
 }
 
 /* 2. BASE STYLES: defaults for every page. */
@@ -122,18 +124,40 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 
 /* 6. NAVIGATION: a frosted bar that stays at the top. A white pill marks the current page. */
 .site-nav { position: fixed; z-index: 1; top: var(--space-5); left: 50%; transform: translateX(-50%); display: flex; padding: var(--space-1); border-radius: var(--radius-nav); background: var(--color-nav); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
-.site-nav a { display: flex; align-items: center; min-height: 2.5rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); color: var(--color-secondary); font-size: var(--text-small); text-decoration: none; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.site-nav a { position: relative; z-index: 0; display: flex; align-items: center; min-height: 2.5rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); color: var(--color-secondary); font-size: var(--text-small); text-decoration: none; transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out); }
 .site-nav a:focus-visible { outline-offset: -2px; border-radius: var(--radius-pill); }
 @media (hover: hover) {
   .site-nav a:hover { background: var(--color-nav-hover); color: var(--color-heading); }
 }
-.site-nav a[aria-current] { background: var(--color-nav-current); color: var(--color-heading); view-transition-name: current-page; }
-/* Between pages, the browser moves the pill from one link to the other.
-   Browsers without this feature simply open the page. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+.site-nav a:active { color: var(--color-heading); }
+.site-nav a:not([aria-current]):active { transform: scale(0.97); } /* A press you feel more than see. */
+.site-nav a[aria-current] { background: none; color: var(--color-heading); }
+/* The white pill is separate from the label, so it can slide while the words stay still. */
+.site-nav a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-pill); background: var(--color-nav-current); }
+
+/* BETWEEN PAGES: each named part is animated on its own, and everything else fades together.
+   Each page turns this on with @view-transition in its head. Browsers without the
+   feature simply open the page. */
+.site-nav { view-transition-name: nav; }
+.site-nav a[href="index.html"] { view-transition-name: nav-work; }
+.site-nav a[href="building.html"] { view-transition-name: nav-journal; }
+.site-nav a[aria-current]::before { view-transition-name: nav-pill; }
+
+::view-transition-group(*) { animation-duration: var(--duration-slide); animation-timing-function: var(--ease-move); }
+::view-transition-old(*), ::view-transition-new(*) { animation-timing-function: ease; }
+::view-transition-old(root) { animation-duration: var(--duration-leave); }
+::view-transition-new(root) { animation-duration: var(--duration-slide); }
+::view-transition-old(nav-work), ::view-transition-new(nav-work),
+::view-transition-old(nav-journal), ::view-transition-new(nav-journal) { animation-duration: var(--duration-fast); }
+/* Draw the moving pill as a plain shape, not a stretched picture, and keep the words above it. */
+::view-transition-group(nav-pill) { z-index: 1; border-radius: var(--radius-pill); background: var(--color-nav-current); }
+::view-transition-image-pair(nav-pill) { display: none; }
+::view-transition-group(nav-work), ::view-transition-group(nav-journal) { z-index: 2; }
+/* With reduced motion, nothing slides. The pages still fade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation-name: none; } /* Only the name: the fades inherit the rest. */
+  .site-nav a:not([aria-current]):active { transform: none; }
 }
-::view-transition-group(*) { animation-duration: var(--duration-slide); animation-timing-function: var(--ease-out); }
 
 /* 7. RESPONSIVE RULES: change arrangement when space gets tight. */
 @media (max-width: 30rem) {

@@ -8,6 +8,8 @@
     <link rel="icon" href="assets/favicon.ico" sizes="32x32">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <!-- Animate between pages. This one rule stays here because the browser needs it before the stylesheet is ready. -->
+    <style>@view-transition { navigation: auto; }</style>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="case-study.css">
     <!-- The cat's motion, the cat itself, then the smaller figures. Each figure is a still picture until these load. -->
@@ -16,6 +18,8 @@
     <script src="black-cat/draw.js" defer></script>
     <script src="black-cat/old-walk.js" defer></script>
     <script src="black-cat/figures.js" defer></script>
+    <!-- Fetch the other page while someone reaches for its link, so it opens without a wait. -->
+    <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": ".site-nav a" }, "eagerness": "moderate" }] }</script>
   </head>
   <body>
     <!-- NAVIGATION: the same on every page. This page belongs to Work. -->

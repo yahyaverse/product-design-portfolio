@@ -1,0 +1,196 @@
+/* 1. DESIGN TOKENS: shared decisions for both pages.
+   A rem follows the visitor's browser font size (normally 16px).
+   See them all in design-tokens/preview.html. */
+:root {
+  color-scheme: light;
+
+  /* Color: one ink at different strengths. Change --ink and the rest follow.
+     It is a near-black with a little of the moss accent in it. */
+  --ink: 28 31 24;
+  --color-background: #ffffff;
+  --color-heading: rgb(var(--ink));            /* Names, titles, the current page */
+  --color-text: rgb(var(--ink) / 0.88);        /* Reading text */
+  --color-secondary: rgb(var(--ink) / 0.66);   /* Roles, dates, status. The lightest safe text color. */
+  --color-icon: rgb(var(--ink) / 0.5);         /* Icons only: too light for text */
+  --color-underline: rgb(var(--ink) / 0.2);
+  --color-rule: rgb(var(--ink) / 0.09);
+  --color-surface: rgb(var(--ink) / 0.04);     /* Cards */
+  --color-surface-hover: rgb(var(--ink) / 0.07);
+  --color-accent: #506341;                     /* Moss: keyboard focus and link hover only */
+  --color-nav: rgb(240 241 238 / 0.62);        /* See-through, so the page blurs behind it */
+  --color-nav-current: #ffffff;
+  --color-nav-hover: rgb(255 255 255 / 0.55);
+
+  /* Type: rank text with color first, then weight, then size. */
+  --text-caption: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+
+  /* Space: multiples of 4px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --section-space: 3.5rem;
+  --content-width: 35.5rem;
+
+  /* Shape: an outer corner is the inner corner plus the padding between them. */
+  --radius-tile: 0.375rem;
+  --radius-card: 0.625rem;
+  --radius-pill: 0.625rem;
+  --radius-nav: calc(var(--radius-pill) + var(--space-1));
+
+  /* Motion: small things move faster than large ones. The speeds and the spring
+     come from Fluid Functionalism's motion guidelines (MIT). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 80ms;                       /* Hover and color changes */
+  --duration-slide: 200ms;                     /* The navigation pill, and a page arriving */
+  --duration-leave: 120ms;                     /* A page leaving: quicker than arriving */
+  --spring: linear(0, 0.5729, 0.8966, 0.9789, 0.996, 1, 1); /* Lands exactly, no bounce */
+}
+
+/* 2. BASE STYLES: defaults for every page. */
+* { box-sizing: border-box; }
+html { scroll-padding-top: 6rem; } /* Keeps linked headings clear of the navigation. */
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h3 { color: var(--color-heading); }
+a {
+  color: inherit;
+  text-decoration-color: var(--color-underline);
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out);
+}
+/* Hover feedback belongs to pointers that can hover; keyboard focus stays independent. */
+@media (hover: hover) {
+  a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+}
+a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 5px; border-radius: 2px; }
+
+/* 3. PAGE AND INTRODUCTION: one centered column, all text left-aligned. */
+.page {
+  width: min(var(--content-width), calc(100% - 3rem));
+  margin-inline: auto;
+  padding-block: 8rem 2.625rem;
+}
+.personal-mark { display: block; width: 2.625rem; height: 2.625rem; margin-bottom: 1.5625rem; }
+h1 { font-size: var(--text-body); font-weight: 550; letter-spacing: -0.0125em; line-height: 1.6; }
+.role { color: var(--color-secondary); }
+.intro { margin-top: 1.875rem; }
+.intro p + p { margin-top: 1rem; }
+.contact { display: flex; flex-wrap: wrap; gap: 0.625rem 1.375rem; margin-top: 1.3125rem; color: var(--color-secondary); font-size: var(--text-small); }
+
+/* 4. PROJECTS: cards hold each project. Grid and Flexbox arrange what is inside. */
+section { margin-top: var(--section-space); }
+h2 { font-size: var(--text-small); font-weight: 400; color: var(--color-secondary); margin-bottom: var(--space-4); }
+.card { position: relative; padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); transition: background-color var(--duration-fast) var(--ease-out); }
+/* A card with a link is clickable all over: the link's ::after stretches to the card's edges. */
+.card a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+@media (hover: hover) {
+  .card:has(a):hover { background: var(--color-surface-hover); }
+}
+.project-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.project-row { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: var(--space-4); }
+.project-tile { width: 2.75rem; height: 2.75rem; background: var(--color-background); border-radius: var(--radius-tile); display: grid; place-items: center; color: var(--color-icon); }
+.project-tile svg { width: 1.4375rem; height: 1.4375rem; }
+.project-top, .building-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 0.875rem; }
+h3 { font-size: var(--text-body); font-weight: 450; }
+.status { color: var(--color-secondary); font-size: var(--text-caption); }
+.project-description { font-size: var(--text-small); color: var(--color-secondary); margin-top: 0.1875rem; }
+.building p { margin-top: 0.4375rem; color: var(--color-secondary); font-size: var(--text-small); max-width: 30rem; }
+footer { margin-top: var(--section-space); border-top: 1px solid var(--color-rule); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.25rem; color: var(--color-secondary); font-size: var(--text-caption); }
+
+/* 5. BUILD JOURNAL: shared typography with article-specific rules. */
+.journal h1 { font-size: var(--text-title); }
+.journal .lede { margin-top: 1rem; }
+.journal section p + p { margin-top: 1rem; }
+.journal section h2 { color: var(--color-heading); font-size: var(--text-body); font-weight: 500; margin-bottom: 1rem; }
+.journal ul { padding-left: 1.25rem; }
+.journal li + li { margin-top: 0.625rem; }
+.journal time { color: var(--color-secondary); font-size: var(--text-small); }
+.journal .update-title { margin-block: 0.375rem 0.75rem; }
+.journal article + article { margin-top: 2rem; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.875em; overflow-wrap: anywhere; }
+
+/* 6. NAVIGATION: a frosted bar that stays at the top. A white pill marks the current page. */
+.site-nav { position: fixed; z-index: 1; top: var(--space-5); left: 50%; transform: translateX(-50%); display: flex; padding: var(--space-1); border-radius: var(--radius-nav); background: var(--color-nav); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+.site-nav a { position: relative; z-index: 0; display: flex; align-items: center; min-height: 2.5rem; padding-inline: 1.25rem; border-radius: var(--radius-pill); color: var(--color-secondary); font-size: var(--text-small); text-decoration: none; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.site-nav a:focus-visible { outline-offset: -2px; border-radius: var(--radius-pill); }
+@media (hover: hover) {
+  .site-nav a:hover { background: var(--color-nav-hover); color: var(--color-heading); }
+}
+.site-nav a:active { color: var(--color-heading); }
+.site-nav a[aria-current] { background: none; color: var(--color-heading); }
+/* The white pill is separate from the label, so it can slide while the words stay still. */
+.site-nav a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-pill); background: var(--color-nav-current); }
+
+/* BETWEEN PAGES: each named part is animated on its own, and everything else fades together.
+   Browsers without this feature simply open the page. */
+@view-transition { navigation: auto; }
+.site-nav { view-transition-name: nav; }
+.site-nav a[href="index.html"] { view-transition-name: nav-work; }
+.site-nav a[href="building.html"] { view-transition-name: nav-journal; }
+.site-nav a[aria-current]::before { view-transition-name: nav-pill; }
+
+::view-transition { pointer-events: none; } /* A click still counts while the pages are changing. */
+::view-transition-group(*) { animation-duration: var(--duration-slide); animation-timing-function: var(--spring); }
+::view-transition-old(root) { animation-duration: var(--duration-leave); }
+::view-transition-new(root) { animation-duration: var(--duration-slide); }
+::view-transition-old(nav-work), ::view-transition-new(nav-work),
+::view-transition-old(nav-journal), ::view-transition-new(nav-journal) { animation-duration: var(--duration-fast); }
+/* Draw the moving pill as a plain shape, not a stretched picture, and keep the words above it. */
+::view-transition-group(nav-pill) { z-index: 1; border-radius: var(--radius-pill); background: var(--color-nav-current); }
+::view-transition-image-pair(nav-pill) { display: none; }
+::view-transition-group(nav-work), ::view-transition-group(nav-journal) { z-index: 2; }
+/* With reduced motion, nothing slides. The pages still fade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation-name: none; } /* Only the name: the fades inherit the rest. */
+}
+
+/* 7. RESPONSIVE RULES: change arrangement when space gets tight. */
+@media (max-width: 30rem) {
+  .page { padding-block: 7rem 1.875rem; }
+  .project-top { display: block; }
+  .project-top .status { display: block; margin-top: 0.125rem; }
+}
+@media (pointer: coarse) {
+  .contact a, .building a, .site-nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  footer a { display: inline-block; padding-block: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a, .card { transition: none; }
+}
+
+/* 8. THE CAT: on the homepage only. It sits on top of the cards and never blocks a click. */
+.home { position: relative; z-index: 0; }     /* Keeps the cat underneath the navigation. */
+body:has(.home) { overflow-x: clip; }         /* A stretch near the edge of a phone can't make the page scroll sideways. */
+.home .cat { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1; will-change: transform; }
+.home .letter { display: inline-block; white-space: pre; transform-origin: 50% 56%; }
+/* A stolen letter gets a thin white edge so it can still be read on top of the cat. */
+.home .loose { position: relative; z-index: 2; text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff; }
+.home footer { align-items: baseline; }
+footer button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-underline); text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) {
+  footer button:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+}
+@media (pointer: coarse) {
+  footer button { padding-block: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer button { transition: none; }
+}
+@media (max-width: 30rem) {
+  /* On a phone, this title wraps early so the cat's tail has somewhere to hang. */
+  .building h3 { padding-right: 3.5rem; text-wrap: balance; }
+}

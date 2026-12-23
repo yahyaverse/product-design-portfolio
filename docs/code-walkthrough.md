@@ -13,8 +13,8 @@ case study uses it for its figures.
 ## 2. HTML is the content and its meaning
 
 ```html
-<h1>Yahya</h1>
-<p class="role">Product designer</p>
+<h1>Yahya Zephyr</h1>
+<p class="role">Designer based in Tokyo, Japan</p>
 ```
 
 `h1` identifies the main heading. `p` is a paragraph. The `class` names the
@@ -136,7 +136,7 @@ to the matching link in each one.
 
 ### The homepage review changes
 
-The `.intro` paragraphs explain the connection between design and code. The
+The `.intro` paragraph says what I do and where I work. The
 `Currently building` section comes before `Selected work` in `index.html`, so
 both visual readers and screen readers encounter the working project first.
 Moving a whole `section` changes this order without needing a CSS positioning rule.

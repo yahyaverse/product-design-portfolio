@@ -1,5 +1,10 @@
 # Changelog
 
+## A new introduction — 2026-12-22
+
+- Rewrote the homepage introduction to say where I’m based, what I do, and what I’m working on.
+- Added my full name, email, and X account. The GitHub link now lives only in the build journal.
+
 ## The cat moves in — 2026-12-22
 
 - Put the live black cat on the homepage. It rests on two of the cards, takes the last letter of a heading and puts it back, and leaps from card to card.

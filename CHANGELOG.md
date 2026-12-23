@@ -1,5 +1,10 @@
 # Changelog
 
+## Wide awake — 2026-12-22
+
+- The black cat now has open, awake eyes when it’s up. They only get heavy when it is waking up or falling asleep.
+- Redrew the case study’s pictures to match.
+
 ## Smoother navigation — 2026-12-22
 
 - The white pill now slides between Work and Journal while the words stay sharp.

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kengo</title>
+  <meta name="claude:search" content="A small toy. The words meet kengo appear on a white page; the solid black middle of the o drops out, splats on the grey ground and gets up as Kengo, a black cat. Drag him with a mouse or finger to pick him up by the neck, swing him, and drop or throw him. He always lands on his feet. He leaps up to steal the letters of his name, which you can drag back into place, and he chases, swipes at and pounces on any letter you wave at him.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://kengo.ca/">
+  <meta name="description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <meta property="og:title" content="Meet Kengo">
+  <meta property="og:description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kengo.ca/">
+  <meta property="og:image" content="https://kengo.ca/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words meet kengo, with a solid black circle for the o, above grey ground.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root { color-scheme: light; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    html, body { height: 100%; margin: 0; background: #fff; }
+    /* The page never scrolls, zooms or selects: every touch belongs to the cat. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: var(--safe-bottom); box-sizing: border-box; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body>
+  <canvas id="cat" role="img" aria-label="Meet Kengo, a black cat you can pick up by the neck and drop. He always lands on his feet. He steals the letters of his name, and chases any letter you wave at him."></canvas>
+  <script src="cat-clips.js"></script>
+  <script src="things.js"></script>
+  <script src="cat.js"></script>
+</body>
+</html>

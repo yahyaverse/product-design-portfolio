@@ -35,8 +35,15 @@ S["cock"] = but(S["sit"], body=reaching(4, 0), f1=arm((108, 126), (84, 124), (70
 S["bat0"] = but(S["notice"], body=reaching(-19, 14), f1=arm((101, 134), (72, 154), (46, 168), (24, 180)), head=(88, 86), hrot=-13)
 S["bat1"] = but(S["notice"], body=reaching(-15, 7), f1=arm((103, 128), (72, 128), (45, 124), (20, 120)), head=(97, 72), hrot=-5)
 S["bat2"] = but(S["sit"], body=reaching(-3, -4), f1=arm((104, 116), (74, 94), (57, 68), (46, 42)), head=(109, 60), hrot=8, turn=.95)
-S["bat3"] = but(S["rear"], body=((150, 158, 40), (148, 130, 37), (142, 100, 33.5), (134, 73, 29.5), (127, 52, 26)), head=(118, 32), hrot=17, turn=.95, seat=4, f1=((112, 78, 20), (84, 50, 12.5), (70, 20, 9.6), (62, -10, 9)), f2=((122, 84, 18), (100, 84, 11.5), (86, 74, 9), (78, 60, 8.2)))
+S["bat3"] = but(S["rear"], body=((150, 158, 40), (148, 130, 37), (142, 100, 33.5), (134, 73, 29.5), (127, 52, 26)), head=(118, 32), hrot=17, turn=.95, seat=5, tail=(178, 182, 118, -2, 22, 78, 66, 15, 12.5, 17), f1=((112, 78, 20), (84, 50, 12.5), (70, 20, 9.6), (62, -10, 9)), f2=((122, 84, 18), (100, 84, 11.5), (86, 74, 9), (78, 60, 8.2)))
 S["cock3"] = but(S["bat3"], body=((148, 159, 40), (145, 134, 38), (138, 107, 34.5), (129, 82, 30.5), (122, 62, 27)), head=(116, 43), hrot=13, f1=((112, 90, 20), (88, 80, 12.5), (74, 64, 9.6), (67, 46, 9)))
+
+# Between swats it doesn't go back to sitting: it leans at the thing, low or tall, with a paw up. "keen" goes from sitting to leaning to that raised paw.
+S["perk"] = but(S["sit"], body=reaching(1, -4), head=(112, 59), hrot=8, turn=.9)
+S["poise"] = but(S["perk"], f1=arm((107, 124), (86, 137), (70, 135), (59, 124)))
+# The same swings with the other paw, the one behind.
+other = lambda n: but(S[n], f1=S["sit"]["f1"], f2=S[n]["f1"] * A(1, 1, .93) + A(7, 1, 0))
+for n, b in (("pat0", "bat0"), ("pat1", "bat1"), ("pat2", "bat2"), ("pcock", "cock"), ("pafter", "tap")): S[n] = other(b)
 
 # The poses in the air are drawn higher, so the ground never cuts them, and the homepage's leaping poses are moved to where this cat stands.
 for n in ("reach", "swipe"): S[n] = lift(S[n], -44)
@@ -49,8 +56,7 @@ SCRUBS.update(
     up=[(0, "leap_coil"), (.2, "spring"), (.5, "reach"), (.63, "swipe"), (.95, "splay"), (1.35, "brace")],
     over=[(0, "leap_coil"), (.2, "leap_launch"), (.45, "leap_soar"), (.8, "plunge")],
 )
-bat = lambda n, cock, after: [(0, "sit"), (.02, "sit"), (.1, cock), (.13, cock), (.2, n), (.235, n), (.32, after), (.5, "sit"), (.54, "sit")]
-watching = lambda a, b="focus": [(0, "open"), (.02, "open"), (.12, a), (.4, b), (.5, "open"), (.54, "open")]
+bat = lambda n, cock, after, ready: [(0, ready), (.1, cock), (.13, cock), (.2, n), (.235, n), (.34, after), (.54, ready)]
 # name: poses, faces, where it looks. Seconds.
 PLAY = dict(
     spy=([(0, "sit"), (.05, "sit"), (.4, "lookup"), (1.15, "lookup")], [(0, "open"), (.1, "open"), (.35, "curious"), (.8, "curious"), (1.05, "focus"), (1.15, "focus")]),
@@ -61,8 +67,9 @@ PLAY = dict(
     take=([(0, "pin"), (.04, "pin"), (.3, "nose"), (.42, "nose"), (.78, "proud"), (.95, "proud")], [(0, "curious"), (.3, "focus"), (.45, "focus"), (.7, "content"), (.95, "content")]),
     getup=([(0, "pin"), (.1, "pin"), (.45, "stood"), (.55, "stood")], [(0, "startled"), (.2, "startled"), (.4, "open"), (.55, "open")]),
     putdown=([(0, "stood"), (.05, "stood"), (.36, "nose"), (.5, "nose"), (.85, "stood"), (.95, "stood")], [(0, "content"), (.3, "open"), (.6, "open"), (.95, "open")]),
-    bat0=(bat("bat0", "cock", "tap"), watching("focus")), bat1=(bat("bat1", "cock", "tap"), watching("focus")),
-    bat2=(bat("bat2", "cock", "bat1"), watching("focus")), bat3=(bat("bat3", "cock3", "bat2"), watching("focus")),
+    bat0=(bat("bat0", "cock", "tap", "hover"), [(0, "focus")]), bat1=(bat("bat1", "cock", "tap", "hover"), [(0, "focus")]), bat2=(bat("bat2", "cock", "bat1", "poise"), [(0, "focus")]), bat3=(bat("bat3", "cock3", "bat2", "poise"), [(0, "focus")]),
+    pat0=(bat("pat0", "pcock", "pafter", "notice"), [(0, "focus")]), pat1=(bat("pat1", "pcock", "pafter", "notice"), [(0, "focus")]), pat2=(bat("pat2", "pcock", "pat1", "perk"), [(0, "focus")]),
+    keen0=([(0, "sit"), (.5, "notice"), (1, "hover")], [(0, "open")]), keen1=([(0, "sit"), (.5, "perk"), (1, "poise")], [(0, "open")]),
 )
 WIGGLE = (.03, .52)                                                    # when its hips wiggle, in "aim"
 def wiggled(st, t):
@@ -75,7 +82,14 @@ def wiggled(st, t):
 
 # ---------- everyday cat things ----------
 # A bow: the chest goes down, the front paws walk out, and at the end it pushes a little further.
+S["stretch"] = but(S["stretch"], body=S["stretch"]["body"] + A((-5, 0, -.5), *[(0, 0, 0)] * 4), b1=((186, 117, 31), (194, 145, 20), (199, 171, 11), (201, 191, 8.6)))        # a rounder thigh, so there is no knob under the tail
 S["bow"] = but(S["stretch"], body=S["stretch"]["body"] + A((3, -5, 0), (0, -3, 0), (-2, 1, 0), (-3, 2, 0), (-4, 1, 0)), head=S["stretch"]["head"] + A(-5, 1), hrot=2, f1=S["stretch"]["f1"] + A((-2, 1, 0), (-5, 1, 0), (-8, 0, 0), (-9, 0, 0)))
+# Coming back up: the chest lifts off the line, and then the back half gathers in under it, ready to sit.
+S["unfold"] = but(S["stretch"], body=((187, 112, 34), (165, 117, 36), (140, 128, 34), (115, 137, 29), (97, 134, 26)), head=(76, 121), hrot=0, tail=(196, 104, 116, 40, 34, 30, 84, 18, 12.5, 17),
+    b1=hind(187, 118, 201), b2=hind(180, 120, 174, th=.95), f1=fore(110, 146, 58), f2=fore(114, 148, 84, th=.95), crease=(24, 15, 26))
+S["gather"] = but(stood, body=((170, 134, 36), (151, 124, 38), (131, 117, 36.5), (112, 109, 32), (97, 96, 28)), head=(82, 80), hrot=-3, tail=(190, 126, 114, 14, 40, 40, 74, 16.5, 12.5, 16.8),
+    b1=hind(172, 140, 152), b2=hind(168, 142, 136, th=.95), f1=fore(110, 125, 93), f2=fore(115, 126, 110, th=.95), crease=(22, 13, 28))
+S["settle"] = but(S["sit"], body=S["sit"]["body"] + A((1, 1, 1), (0, 2.5, 1), (0, 3.5, .5), (0, 3.5, 0), (0, 3.5, 0)), head=S["sit"]["head"] + A(0, 4), tail=S["sit"]["tail"] + A(0, 1, 0, -2, -2, -4, -6, 0, 0, 0))      # its weight arrives, and then it sits up
 shorter = lambda leg, k: leg[:1] * [0, 0, 1] + [*leg[0, :2], 0] * A(1, 1, 0) + (leg - leg[:1]) * [k, k, 0] + leg * [0, 0, 1] - leg[:1] * [0, 0, 1]        # the same leg, held in more
 # On its side and then its back, paws in the air. The two wriggles push the paws opposite ways.
 S["back"] = but(S["roll"], f1=shorter(S["roll"]["f1"], .82), b1=shorter(S["roll"]["b1"], .78), f2=shorter(S["roll"]["f2"], .84), b2=shorter(S["roll"]["b2"], .8))
@@ -85,8 +99,31 @@ paws = lambda a, b, c, d: dict(f1=S["back"]["f1"] + np.outer([0, .5, 1, 1.2], [a
 S["wrig0"] = but(S["back"], hrot=S["back"]["hrot"] + 9, **paws(-9, 7, 8, -6)); S["wrig1"] = but(S["back"], hrot=S["back"]["hrot"] - 7, **paws(8, -8, -7, 7))
 ALL.update(S)
 PLAY.update(
-    stretch=([(0, "sit"), (.1, "sit"), (.62, "heave"), (1.1, "stretch"), (1.75, "bow"), (2.1, "bow"), (2.7, "heave"), (3.2, "sit"), (3.35, "sit")], [(0, "open"), (.25, "open"), (.6, "content"), (2.5, "content"), (2.95, "sleepy"), (3.3, "open")]),
+    stretch=([(0, "sit"), (.1, "sit"), (.62, "heave"), (1.1, "stretch"), (1.75, "bow"), (2.1, "bow"), (2.5, "unfold"), (2.92, "gather"), (3.42, "settle"), (3.68, "sit"), (3.8, "sit")], [(0, "open"), (.25, "open"), (.6, "content"), (2.45, "content"), (2.8, "sleepy"), (3.2, "open")]),
     lie=([(0, "sit"), (.08, "sit"), (.9, "loaf"), (1.05, "loaf")], [(0, "open"), (.2, "open"), (.6, "calm"), (1.05, "calm")]),
     loaf=([(0, "loaf"), (5.2, "loaf")], [(0, "calm"), (.7, "calm"), (1.3, "asleep"), (2.1, "asleep"), (2.7, "calm"), (3.6, "calm"), (4.0, "content"), (4.7, "content"), (5.2, "calm")], dict(breath=1, loop=1)),
     roll=([(0, "loaf"), (.12, "loaf"), (.5, "flop"), (.95, "back"), (1.25, "wrig0"), (1.6, "wrig1"), (1.95, "wrig0"), (2.3, "wrig1"), (2.65, "back"), (3.5, "back"), (3.95, "flop"), (4.4, "loaf"), (4.55, "loaf")], [(0, "calm"), (.4, "content"), (2.6, "content"), (2.8, "open"), (3.6, "open"), (4.1, "content"), (4.55, "calm")]),
 )
+
+# ---------- feet that step ----------
+# Blending from one drawing to the next moves all four feet at once, and it looks like it's skating. So in these moves every foot
+# stays exactly where it is until it is picked up. For each foot: (lifts, lands, where it lands), and a 0 when it only tucks in under him,
+# where nobody sees it. It starts and ends where the drawings do.
+END = None                                                           # lands where the last drawing has it
+STEPS = dict(
+    stretch=dict(f1=[(.2, .42, 50), (.68, .92, 12), (1.2, 1.7, 3, 0), (2.34, 2.58, 52), (2.7, 2.9, END)], f2=[(.4, .66, 66), (.88, 1.08, 40), (2.16, 2.42, END)],
+        b1=[(.08, .24, 152, 0), (.62, .84, 201), (2.54, 2.76, 152), (3.24, 3.4, END, 0)], b2=[(.08, .24, 136, 0), (.44, .68, 174), (2.8, 3.02, 136), (3.24, 3.4, END, 0)]),
+    sitdown=dict(f1=[], f2=[(.3, .5, END)], b1=[(.7, .86, END, 0)], b2=[(.08, .34, 136), (.7, .86, END, 0)]),
+    setoff=dict(f1=[], f2=[(.36, .56, END)], b1=[(.08, .22, END, 0)], b2=[(.08, .22, 136, 0), (.5, .76, END)]),
+    lie=dict(f1=[(.14, .4, END)], f2=[(.34, .6, END)], b1=[(.1, .5, END, 0)], b2=[(.1, .5, END, 0)]))
+HIGH = dict(f1=11, f2=9, b1=9, b2=8)                                   # how high each foot comes up
+def stepped(steps, st, t, first, last):
+    st = dict(st)
+    for leg, moves in steps.items():
+        x = float(first[leg][-1, 0]); up = 0.
+        for a, b, to, *high in moves:
+            if t <= a: break
+            to = float(last[leg][-1, 0]) if to is END else to; v = min(1, (t - a) / (b - a))
+            up = (high or [HIGH[leg] * min(1, abs(to - x) / 40)])[0] * math.sin(math.pi * v) ** .9 if v < 1 else 0.; x += (to - x) * smooth(v)
+        st[leg] = st[leg] + np.outer([0, .42, .8, 1], [x - st[leg][-1, 0], -up, 0])
+    return st

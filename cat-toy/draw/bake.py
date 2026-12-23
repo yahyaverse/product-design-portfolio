@@ -1,6 +1,6 @@
 """Bakes the toy's own copy of the cat's motion: the moves it shares with the homepage cat, plus being lifted, held, falling, landing, leaping, pouncing and batting.
 
-Run:  python bake.py ../cat-clips.js              every move, about 20 seconds
+Run:  python bake.py ../cat-clips.js              every move, about 40 seconds
       python bake.py ../cat-clips.js drop land    only the moves you changed
 Needs numpy and shapely. It only reads from cat-character/, so the homepage cat never changes.
 """
@@ -10,6 +10,7 @@ from play import *
 import moves as m
 from moves import J, FPS, KEYS, GAITS, NEAR, FAR, FACES, pchip, thin, pack, filled, near_pins, far_pins, ring, STRIDE, SLIP, SETTLE
 
+m.TOL = .4                                                         # how far a saved outline may be from the drawing: finer than the homepage, because here he is drawn bigger
 SHARED = ["rise", "sit", "look", "wash", "turn", "setoff", "sitdown", "doze", "sleep", "stir", "rouse"]
 for name in list(J):
     if name not in SHARED: del J[name]
@@ -22,6 +23,7 @@ for name, (poses_, faces, *more) in PLAY.items(): m.clip(name, poses_, faces, **
 timed = m.at
 def at(name, t):
     if name == "aim": st, eye = timed(name, t); return wiggled(st, t), eye
+    if name in STEPS: st, eye = timed(name, t); keys = J[name]["main"]; return stepped(STEPS[name], st, t, ALL[keys[0][1]], ALL[keys[-1][1]]), eye
     if name not in SCRUBS: return timed(name, t)
     keys = SCRUBS[name]; ts = [a for a, _ in keys]; st = {k: pchip(ts, [ALL[n][k] for _, n in keys], t) for k in KEYS}
     return st, [*st["head"], st["hsize"], st["hrot"], st["turn"], st["lift"], *FACES["open"], 0.]

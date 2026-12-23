@@ -16,6 +16,7 @@
   const GRAVITY = 2900;                      // units per second squared: the homepage cat's gravity at this size
   const HAND = 38;                           // how closely the body follows the hand: lower is smoother and lazier, higher is sharper
   const YANK = 1.1;                           // the hardest jerk the body feels, in times gravity
+  const FAIR = 4;                            // how much the outline is evened out before it is painted: 0 is off
   const NOD = { speed: 13, damp: .6, follow: .35 };       // how the head nods, and how much it tips with the body
   const JELLY = { speed: 20, damp: .42, most: .17 };      // how the body stretches when the hand moves up or down quickly
   // How each part hangs. For every joint, from the top: "aim" is the angle it would like, "hold" how strongly (0 is limp, 1 is as strong as gravity),
@@ -34,15 +35,21 @@
   const NAP_AFTER = 25;                      // seconds alone before it may fall asleep
   const STROLL = .95, HURRY = 2.7;           // walking speeds, in strides a second
 
-  // The opening, in seconds: how long the words take to appear, how long you get to read them, and how long the o sags before it lets go.
-  const HELLO = { first: 'meet', last: 'kengo', appear: .4, read: 1.05, sag: .24, splat: .8 };
+  // The opening. He starts as a ball where the m goes, full of letters. He rolls off, they tumble out behind him, and he stops as the o.
+  const HELLO = { first: 'meet', last: 'kengo',
+    appear: .2, wait: .4, roll: [.8, .2, 2.6], big: 1.55,          // how long he takes to appear, when he sets off, how long he rolls (at least, more for each letter height of the way, and at most), and how much bigger he is with all the letters still inside
+    read: .4, sag: .24, splat: .8,           // how long you get to read the words, how long the o sags before it lets go, and how long he lies there as a puddle
+    fade: .4, still: 1.45 };                 // reduced motion: the words fade in instead, and stay this long before he does
 
   // Playing. Times are in seconds, lengths in drawing units.
   const THIEF = { first: 1.6, rest: [35, 70], loot: 2 };       // how long it sits looking around before it steals the first letter, how long between thefts, and how many it leaves lying around
   const LEAP = { most: 420, side: 150, pounce: 270 };           // the highest it can jump, how far sideways while it does, and its longest pounce
   const SPRINGY = { first: [.9, 1.6], rest: [2.4, 4.5], most: 2, bored: [7, 12] };      // it would rather watch and swipe than jump: how long it watches first, how long between jumps, how many before it loses interest, and for how long
   const FUMBLE = .35, KEEP = .5;               // how often it misjudges a pounce on something in your hand, and how often you manage to hold on when it leaps and hits it
-  const SWAT = { quick: [.3, .9], slow: [1.6, 3.2] };           // how long between swipes at something lively, and at something that hardly moves
+  const SWAT = { quick: [.25, .8], slow: [1.3, 2.9], most: 7, rest: [2.6, 4.6] };       // how long between swats at something lively, and at something that hardly moves; how many before it takes a break, and how long that is
+  const JOIN = .3;                           // how long one move takes to melt into the next, in seconds
+  const COCKED = .115;                       // where in a swat the paw is drawn back
+  const KEEPS = /^(turn|aim|up|over|raise_|drop|pinned|take|bat\d|pat\d|keen\d|walk|slink|creep)$/;          // moves that must play right to their last frame
 
   // ---- Unpack the outlines ----
   const NEAR = DATA.near * 2, FAR = DATA.far * 2, PTS = NEAR + FAR, ALL = PTS + 14;      // a drawing is every point, then the face
@@ -59,6 +66,9 @@
       return p;
     }) });
     clips[name] = { ...c, near: unpack(c.near, DATA.near), far: unpack(c.far, DATA.far), length: c.frames / 60 };
+    // Most drawings hold still for a moment at both ends. "wake" is when it starts to move and "rest" when it has all but arrived, so moves can overlap there.
+    const c_ = clips[name], pose = (f) => drawing(name, f).p, off = (a, b) => { let m = 0; for (let i = 0; i < PTS; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
+    c_.ends = () => { if (c_.rest !== undefined) return c_; c_.wake = 0; c_.rest = c.frames; if (c.loop || KEEPS.test(name)) return c_; const first = pose(0), last = pose(c.frames); while (c_.wake < 12 && off(pose(c_.wake + 1), first) < 1.5) c_.wake++; while (c_.rest > c.frames - 14 && off(pose(c_.rest - 1), last) < 5) c_.rest--; return c_; };
     // Going onto its back, its feet move to the other side of the outline and the points trade places. Nothing is drawn halfway through a swap like that.
     for (const side of [clips[name].near, clips[name].far]) side.swap = side.shapes.map((a, k) => { const b = side.shapes[k + 1] || a; let most = 0; for (let i = 0; i < a.length; i += 2) most = Math.max(most, Math.hypot(b[i] - a[i], b[i + 1] - a[i + 1])); return most > 90 * (side.keys[k + 1] - side.keys[k]); });
   }
@@ -133,16 +143,22 @@
   // Whatever is on screen when a move is cut short is kept as a difference from the new move, and the difference fades away.
   // Each bit of difference turns with the limb it is on ("turns" is how far every point has been turned), so a swinging tail never tears or swells.
   const left = new Float32Array(ALL); let shown = null, aimed = null, melt = 1, meltFor = .2, pending = 0, under = false, turned = null;
-  const carry = (seconds) => { pending = seconds; };
+  // Between two moves it makes by itself, it also keeps the speed it had ("flow"), so one runs into the next instead of stopping dead and starting again.
+  const drift = new Float32Array(ALL); let earlier = null, lastDt = 0, flowing = false, flow = 0;       // flow: 0 no, 1 just joined, 2 under way
+  const carry = (seconds, flows = false) => { pending = seconds; flowing = flows; };
+  const tame = () => { let most = 0; for (let i = 0; i < PTS; i += 2) most = Math.max(most, Math.hypot(drift[i], drift[i + 1])); const k = Math.min(1, 95 * S / (most * meltFor + 1e-6)); if (k < 1) for (let i = 0; i < ALL; i++) drift[i] *= k; };
   function show(target, dt, turns = null, moved = null) {      // moved: how far your hand took its neck this frame, which is never part of the difference
-    if (pending && shown) { for (let i = 0; i < ALL; i++) left[i] = shown[i] - target[i] + (moved && i < PTS + 2 ? moved[i % 2] : 0); under = lowest(shown) > line + 1; melt = 0; meltFor = pending; turned = turns; } else melt += dt / meltFor;
+    if (pending && shown) { for (let i = 0; i < ALL; i++) left[i] = shown[i] - target[i] + (moved && i < PTS + 2 ? moved[i % 2] : 0); under = lowest(shown) > line + 1; melt = 0; meltFor = pending; turned = turns;
+      flow = flowing && !turns && earlier && lastDt > .002 && dt > 0 ? 1 : 0; if (flow) { for (let i = 0; i < ALL; i++) drift[i] = i < PTS + 3 ? (shown[i] - earlier[i]) / lastDt : 0; tame(); melt = dt / meltFor; }
+    } else { if (flow === 1 && dt > .002) { for (let i = 0; i < PTS + 3; i++) drift[i] -= (target[i] - aimed[i]) / dt; tame(); flow = 2; } melt += dt / meltFor; if (melt >= 1) flow = 0; }
     pending = 0; aimed = target; const k = melt >= 1 ? 0 : (1 - melt) ** 2 * (1 + 2 * melt), out = new Float32Array(target);
     if (k) for (let i = 0; i < ALL; i += 2) {
       let x = left[i], y = left[i + 1]; if (turns && turned && i < PTS + 2) { const t = turns[i / 2] - turned[i / 2], c = Math.cos(t), s = Math.sin(t); [x, y] = [x * c - y * s, x * s + y * c]; }
       out[i] += x * k; out[i + 1] += y * k;
     }
+    if (flow && melt < 1) { const h = melt * (1 - melt) ** 2 * meltFor; for (let i = 0; i < PTS + 3; i++) out[i] += drift[i] * h; for (let i = 1; i < PTS; i += 2) if (out[i] > line && target[i] <= line + .5) out[i] = line; }
     if (state !== 'free' && !under) for (let i = 1; i < PTS; i += 2) if (out[i] > line) out[i] = line;        // paws never dip below the line
-    shown = out;
+    if (dt > 0) { earlier = shown; lastDt = dt; } shown = out;
   }
 
   // ---- What its eyes are doing, on top of the drawing ----
@@ -197,7 +213,7 @@
     if (drops > 2) { drops = 0; return plan((a) => { const l = a.room(1), r = a.room(-1), d = a.me.dir > 0 ? (l > 0 ? 1 : 0) : r > 0 ? -1 : 0; if (d) a.walk(Math.min(3, d > 0 ? l : r)); a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross' }); a.play('wash'); }); }     // that's enough: it walks off
     return plan((a) => { a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }); a.play(drops > 1 ? 'wash' : pick(['wash', 'wash', 'look'])); });
   }
-  const begin = (steps, seconds) => { state = 'free'; queue = steps; step = queue.shift(); t = 0; if (seconds) carry(seconds); };
+  const begin = (steps, seconds) => { const flows = state === 'free'; state = 'free'; queue = steps; step = queue.shift(); t = 0; if (seconds) carry(seconds, flows); };
 
   // Walking: dawdle, stop with a paw in the air, then hurry. A little different every time.
   // Returns one row per frame: [frame, strides walked, how low it creeps, how curious its eyes are, blink, look x, look y].
@@ -220,25 +236,39 @@
     return rows;
   }
   const STANDS = /^(land|getup|take|putdown|setoff|walk)$/, SITS = /^(sit|look|wash|stretch|lie|doze|spy|hunker|turn|bat\d|setoff)$/;       // which moves end standing up, and which start sitting down
-  const lasts = (s) => s.wait || s.rush || (s.pace ? s.pace.length / 60 : clips[s.clip].length) / (s.speed || 1);
+  const lasts = (s) => s.wait || s.rush || (s.pace ? s.pace.length / 60 : s.times > 1 ? clips[s.clip].length : (s.until ?? (s.back ? clips[s.clip].length - clips[s.clip].ends().wake / 60 : clips[s.clip].ends().rest / 60)) - (s.from || 0) + (s.hold || 0)) / (s.speed || 1);
+  const along = (s) => { const u = t * (s.speed || 1) + (s.from || 0), h = s.hold || 0; return u < COCKED ? u : Math.max(COCKED, u - h); };        // how far into its drawing a step is. A swat can hang for a moment with the paw drawn back
+  // From one step to the next: skip the standing still, and keep moving.
+  function join(last, next) {
+    if (last.rush || next.rush || (last.clip === 'turn' && next.clip === 'turn')) return;                // turning around swaps left and right, and a leap has its own run-up
+    if (next.bat === undefined && !next.wait && !next.watch && !next.pace && !next.from) next.from = (next.back ? clips[next.clip].frames - clips[next.clip].ends().rest : clips[next.clip].ends().wake) / 60;
+    if (next.watch && last.bat !== undefined) Object.assign(play, { keen: last.paw === 'pat' ? .5 : 1, keenV: 0, tall: clamp(last.bat - 1, 0, 1) });
+    carry(next.bat !== undefined ? .15 : JOIN, true);
+  }
 
   function free(dt) {
     const real = dt; if (calm.matches) dt = 0;                // reduced motion: it sits still until you pick it up
-    t += dt; if (step.watch && !calm.matches) { const next = decide(dt); if (next) begin(next, .14); }
+    t += dt; if (step.watch && !calm.matches) { const next = decide(dt); if (next) {
+      if (step.up && SITS.test(next[0].clip) && next[0].clip !== 'setoff') next.unshift({ clip: 'sitdown', x: next[0].x, dir: step.dir, speed: 1.5, gaze: .5 });
+      begin(next, next[0].bat !== undefined ? .16 : .22);
+    } }
     for (let end; t >= (end = lasts(step)); ) {
       t -= end;
       if (step.times > 1) { step.times--; continue; }
       const last = step; if (last.rush) return takeOff(last.clip, last.on); if (last.watch) t = 0;
       if (!queue.length) queue = last.clip === 'land' && !last.leapt && !toy() ? react() : think();
       if (STANDS.test(last.clip) && SITS.test(queue[0].clip) && !queue[0].watch) queue.unshift({ clip: 'sitdown', x: queue[0].x, dir: queue[0].dir, speed: 1.3, mood: queue[0].mood });          // it can only do those sitting down
-      step = queue.shift(); if (step.watch && !last.watch) carry(.2);
+      step = queue.shift(); join(last, step);
       if (step.rush && !step.theft) step.clip = above(step.on) < 170 ? 'over' : 'up';          // up or along is settled at the last moment, because you may have moved it
     }
-    const s = step, f = (s.back ? clips[s.clip].length - t * (s.speed || 1) : t * (s.speed || 1)) * 60; let d, x = s.x;
-    if (s.at && t >= s.at) { s.at = 0; s.act(); if (s !== step) return free(0); }
+    const s = step, f = (s.back ? clips[s.clip].length - along(s) : along(s)) * 60; let d, x = s.x;
+    if (s.at && along(s) >= s.at) { s.at = 0; s.act(); if (s !== step) return free(0); }
     if (s.rush) d = drawing(s.clip, OFF * (t / s.rush) ** 2);                  // pushing off, faster and faster
-    else if (s.bat !== undefined) { const i = Math.min(2, Math.floor(s.bat)); d = blend(drawing('bat' + i, f), drawing('bat' + (i + 1), f), s.bat - i); }
-    else if (s.watch) { d = s.up ? drawing('setoff', 60) : drawing('sit', (clock * 60) % 48); }
+    else if (s.bat !== undefined) {            // until the paw is on its way, it keeps aiming at where the thing is now
+      const paw = s.paw || 'bat', most = paw === 'pat' ? 2 : 3; if (s.on && f < 10) s.bat += (clamp(armFor(above(s.on)).bat + (s.miss || 0), 0, most) - s.bat) * (1 - Math.exp(-dt * 12)); s.bat = Math.min(s.bat, most);
+      const i = Math.min(most - 1, Math.floor(s.bat)); d = blend(drawing(paw + i, f), drawing(paw + (i + 1), f), s.bat - i);
+    }
+    else if (s.watch) { d = s.up ? drawing('setoff', 60) : ready(); }
     else if (s.pace) {                            // the loop is measured in strides, so feet stay where they land at any speed
       const [gone, low, keen, wink, lx, ly] = read(s.pace, f), F = DATA.faces, at = (gone % 1) * 60, half = low < .5;
       d = blend(drawing(half ? 'walk' : 'slink', at), drawing(half ? 'slink' : 'creep', at), low * 2 - (half ? 0 : 1));
@@ -257,7 +287,7 @@
     X = x; dir = s.dir; look(d, s, real);
     feel(s.mood || mood.face, pressed ? 1 : s.mood ? 1 : 0); if (pressed) feel('startled');
     if (!s.pace) d.p[PTS + 13] = pressed ? 0 : d.p[PTS + 13];
-    const q = place(d, x, dir); if (s.bat !== undefined && !s.done && t * (s.speed || 1) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false); }
+    const q = place(d, x, dir); if (s.bat !== undefined && !s.done && along(s) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false, PAWS[s.paw || 'bat']); }
     return { q, nape: [x + dir * (d.nape[0] - 126) * S, line + (Math.min(d.nape[1], 190) - 200) * S] };
   }
 
@@ -399,7 +429,7 @@
   // ---- Meet Kengo ----
   // The o starts out filled in. Its middle is the cat: it drops out, straight down, and the o stays where it is.
   // One line if the o has room under it for the cat to get up, otherwise two lines from the left.
-  const word = { t: 0, age: 0, bob: 0, bobv: 0, fill: [0, 0], tall: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
+  const word = { t: 0, age: 0, bob: 0, bobv: 0, fill: [0, 0], tall: 0, hurry: false, from: 0, end: 0, roll: 0, gap: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
   const LETTERS = [...HELLO.first + HELLO.last].map((c) => T.add(c, T.shapeOf(c))), O = LETTERS.at(-1);
   function setWords() {
     const set = (size, text) => { const { wide, at } = T.SET[text], k = size / 100; return { size, wide: wide * k, o: (wide - at.at(-1)) * k / 2 }; };          // how wide the line is, and half of its o
@@ -410,6 +440,27 @@
     for (const [text, x0, y0] of word.lines) [...text].forEach((c, n) => { if (c === ' ') return; const o = LETTERS[i++]; T.resize(o, k); o.home = { x: x0 + (T.SET[text].at[n] + o.shape.x) * k, y: y0 + o.shape.y * k }; });
     const fill = O.shape.hole.map((v) => (v + 4) * k);         // a little bigger than the hollow, so no white shows round it
     Object.assign(word, { size: m.size, x: O.home.x, y: O.home.y, fill, tall: O.hull.reduce((most, [, v]) => Math.max(most, Math.abs(v)), 0), r: Math.sqrt(fill[0] * fill[1]) }); word.to = clamp(word.x, edge(), far);
+    word.gap = m.size; word.from = LETTERS[0].home.x; word.end = O.home.x; LETTERS.forEach((o, n) => { o.row = word.lines.length > 1 && n >= HELLO.first.length ? 1 : 0; o.mark = o.home.x + o.row * W + word.tall * .8; }); word.end += O.row * W; const [least, each, most] = HELLO.roll; word.roll = Math.min(most, least + each * (word.end - word.from) / m.size);
+  }
+  // The ball rolls along the foot of the words: off gently, and then a little slower all the way until it stops. With two lines it goes out at the right and comes back in at the left, one line down.
+  const ball = { s: 0, x: 0, y: 0, r: 0 }, rolls = () => HELLO.wait + word.roll, rolled = () => calm.matches || word.t >= rolls(), falls = () => (calm.matches ? HELLO.still : rolls() + HELLO.read);
+  function rollOn() {
+    const u = clamp((word.t - HELLO.wait) / word.roll, 0, 1), s = lerp(word.from, word.end, 1 - (1 - u ** 1.7) ** 2), R = word.tall; let inside = 0;
+    for (const o of LETTERS) if (o !== O) inside += 1 - ease((s - o.mark) / (R * 1.3));
+    const row = O.row && s >= W ? 1 : 0, r = R * (1 + (HELLO.big - 1) * inside / (LETTERS.length - 1)); Object.assign(ball, { s, r, x: s - row * W, y: O.home.y + R - r - (O.row - row) * word.gap });
+  }
+  // Each letter starts small inside the ball, turning with it, and springs out to its place. If he is picked up on the way, the rest spill out of him.
+  function letOut(dt) {
+    let wait = 0;
+    for (const o of LETTERS) {
+      if (!o.born) {
+        if (calm.matches || (state === 'word' && o === O && rolled())) { o.born = true; continue; }
+        if (state === 'word' ? o === O || ball.s < o.mark || word.t < HELLO.wait : (o.late = (o.late ?? .04 * wait++) - dt) > 0) continue;
+        o.born = true; o.out = { p: 1, v: 0, x: ball.x - o.home.x, y: ball.y - o.home.y };
+      }
+      const out = o.out; if (!out) continue; for (let n = Math.ceil(dt * 480), i = 0; i < n; i++) { out.v += (-14 * 14 * out.p - 2 * .7 * 14 * out.v) * dt / n; out.p += out.v * dt / n; }
+      if (o.state !== 'home' || (Math.abs(out.p) < .002 && Math.abs(out.v) < .05)) o.out = null;
+    }
   }
   // The puddle it gets up from, and the same points spread round a circle, starting from the left and going the same way round
   const PUDDLE = drawing('rise', 45), ROUND = (() => {
@@ -426,7 +477,12 @@
   const SPLASH = [[-1, 200, 620, .36], [1, 270, 500, .42], [-1, 390, 380, .25], [1, 110, 780, .22], [1, 450, 300, .2]];
   const LONG = 1.22;                         // how far its own speed draws it out by the time it lands
   function arrive(dt) {
-    word.t += dt; const { appear, read, sag, splat } = HELLO, G = GRAVITY * S, r = word.r, since = word.t - appear - read;
+    word.t += dt * (word.hurry && !rolled() ? 3 : 1); if (word.hurry && rolled()) { word.hurry = false; word.t = Math.max(word.t, falls()); }
+    if (!rolled()) {
+      rollOn(); const q = new Float32Array(PUDDLE.p); for (let i = 0; i < PTS; i += 2) { q[i] = ball.x + ROUND[i] * ball.r; q[i + 1] = ball.y + ROUND[i + 1] * ball.r; }
+      q[PTS] = ball.x; q[PTS + 1] = ball.y; X = clamp(ball.x, edge(), W - edge()); return { q, nape: [ball.x, ball.y] };
+    }
+    const { sag, splat } = HELLO, G = GRAVITY * S, r = word.r, since = word.t - falls();
     if (calm.matches && since > 0) { fade = { p: shown, t: 0 }; X = word.to; begin(plan((a) => a.play('sit'))); return free(0); }       // reduced motion: the middle simply fades into the cat
     const q = new Float32Array(PUDDLE.p), heavy = ease(since / sag) * .14, hang = word.y + r * heavy, fell = Math.max(0, since - sag), down = line - r * LONG - hang, time = Math.sqrt(2 * down / G), after = fell - time;
     let x = word.to, y = line, wide = 1, tall = 1, u = 0, [rx, ry] = [r, r]; if (!fell) word.bob = r * heavy;          // the o sinks a little under the weight
@@ -446,23 +502,25 @@
     return { q, nape: [x, lerp(y, line + (PUDDLE.nape[1] - 200) * S, clamp(u, 0, 1))] };
   }
   // Picked straight out of the word, or out of the air on its way down: a small cat grows out of the drop while the drop shrinks into it.
-  const bud = { t: 1 };
+  const bud = { t: 1, from: 0 };
   function sprout(q, [x, y], dt) {
-    bud.t = Math.min(1, bud.t + dt / .26); const k = lerp(.1, 1, 1 - (1 - bud.t) ** 3); bud.x = x; bud.y = y + 60 * S * (k - .1); bud.r = word.r * (1 - bud.t ** 3);
+    bud.t = Math.min(1, bud.t + dt / .26); const k = lerp(.1, 1, 1 - (1 - bud.t) ** 3); bud.x = x; bud.y = y + 60 * S * (k - .1); bud.r = bud.from * (1 - bud.t ** 3);
     for (let i = 0; i < PTS + 2; i += 2) { q[i] = x + (q[i] - x) * k; q[i + 1] = y + (q[i + 1] - y) * k; } q[PTS + 3] *= k;
   }
-  const filled = () => state === 'word' && word.t < HELLO.appear + HELLO.read + HELLO.sag;          // the middle is still in the o
+  const filled = () => state === 'word' && word.t < falls() + HELLO.sag;          // the middle is still in the o
   function bob(dt) {                         // rid of the weight, the o springs back up
     if (state !== 'word' || !filled()) for (let n = Math.ceil(dt * 240), i = 0; i < n; i++) { word.bobv += (-900 * word.bob - 16 * word.bobv) * dt / n; word.bob += word.bobv * dt / n; }
     if (O.state === 'home') O.y = O.home.y + word.bob;
   }
   function paintWords(dt, loose) {
     if (!loose) paintGrey(dt);
-    for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home') { if (o === O && filled()) paintFull(); else T.paint(ctx, o, INK, loose ? 2.5 : 0); }
+    for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home' && o.born) { if (o === O && filled()) paintFull(); else T.paint(ctx, !loose && o.out ? tumbling(o) : o, INK, loose ? 2.5 : 0); }
+    if (!loose && state === 'word' && !rolled() && O.row) { ctx.fillStyle = INK; for (const row of [0, 1]) { ctx.beginPath(); ctx.arc(ball.s - row * W, ball.y + (row - (ball.s >= W ? 1 : 0)) * word.gap, ball.r, 0, TAU); ctx.fill(); } }          // going out at the right and coming in at the left
   }
+  const tumbling = (o) => { const { p, x, y } = o.out, near = Math.max(0, p); return { ...o, x: o.x + x * near, y: o.y + y * near, a: -1.25 * p, size: o.size * (1 - .82 * p) }; };
   // At first it is a true circle. The letter is a little squarer, so while the weight gathers its corners fill out and its sides draw in.
   function paintFull() {
-    const k = ease((word.t - HELLO.appear - HELLO.read) / HELLO.sag), R = word.tall, disc = (a, b) => { ctx.beginPath(); ctx.ellipse(O.x, O.y, a, b, 0, 0, TAU); };
+    const k = ease((word.t - falls()) / HELLO.sag), R = word.tall, disc = (a, b) => { ctx.beginPath(); ctx.ellipse(O.x, O.y, a, b, 0, 0, TAU); };
     ctx.save(); disc(R * (1 + .3 * k), R * (1 + .3 * k)); ctx.clip(); T.paint(ctx, O, INK, 0); ctx.restore(); ctx.fillStyle = INK; disc(lerp(R, word.fill[0], k), lerp(R, word.fill[1], k)); ctx.fill();
   }
   // A letter that is missing leaves a grey copy in its place, so the name can always be read. The place of the letter in your hand is a little darker.
@@ -501,7 +559,7 @@
       const lean = DOLL.spine.a[1], turn = clamp((vf * Math.cos(lean) - vd * Math.sin(lean)) / 170, -4.5, 4.5); for (const c of DOLL.all) for (let i = 0; i < c.n; i++) c.v[i] += turn;
       DOLL.stretch.v = clamp(vd * .4, -300, 450);
     }
-    fromAir = 9; if (o) { bud.t = calm.matches ? 1 : 0; melt = 1; pending = 0; } else carry(righting ? .06 : .2);
+    fromAir = 9; if (o) { bud.from = rolled() ? word.r : ball.r; bud.t = calm.matches ? 1 : 0; melt = 1; pending = 0; } else carry(righting ? .06 : .2);
   }
   // Picked up while it is on its back, it first rolls the right way up, very fast: the way it came, or the way it was going.
   let righting = null; const rollAt = (f) => (f > clips.roll.frames - 38 ? f : Math.min(f, 57));
@@ -613,7 +671,8 @@
   // It wants two kinds of things: whatever you are waving, and whatever it is stealing. It watches, turns to face it, swipes at it if it is
   // within reach, pounces if it is low, and leaps if it is high. All of it aims at where the thing really is, so it can miss.
   const OFF = 12, REACH = 30, PAW = 2 * 136;             // in the leaps: the frame its feet leave the line, and the frame its paw is highest. PAW is the tip of its front paw in the outline
-  const play = { prey: null, next: Infinity, cool: 0, still: 0, behind: 0, leaps: 0, tries: 0, spring: 0, bored: 0, lx: 0, ly: 0, tilt: 0 };
+  const PAWS = { bat: PAW, pat: 2 * (DATA.near + 62) };       // the near paw and the one behind it
+  const play = { keen: 0, keenV: 0, tall: 0, swats: 0, hits: 0, ways: [], prey: null, next: Infinity, cool: 0, still: 0, behind: 0, leaps: 0, tries: 0, spring: 0, bored: 0, lx: 0, ly: 0, tilt: 0 };
   const away = (list) => lerp(list[0], list[1], Math.random());
   const inMouth = () => T.all.find((o) => o.state === 'mouth'), inHand = () => [...fingers.values()].at(-1)?.o;
   const toy = () => inHand() || (play.prey && /loose|home/.test(play.prey.state) ? play.prey : null);
@@ -636,20 +695,24 @@
   const watch = (a, more) => a.play('sit', { watch: true, gaze: 1, wait: 9, mood: 'open', ...more });
 
   // Every frame: has something come up that is worth stopping for?
-  const BUSY = /^(land|pinned|take|getup|turn|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown)$/;
+  const BUSY = /^(land|pinned|take|getup|turn|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
   function notice(dt) {
     const o = inHand(); play.still = o && Math.hypot(o.vx, o.vy) < 45 * S ? play.still + dt : 0;
     if (play.prey && !/loose|home|hand/.test(play.prey.state)) play.prey = null;
     const beaten = step.theft && step.on === o;          // you took the very letter it was about to steal
     if (!o || clock < play.bored || step.watch || step.chase || (BUSY.test(step.clip) && !beaten)) return;
     if (/sleep|stir|doze/.test(step.clip)) { if (play.still < .1 && Math.hypot(o.x - X, o.y - line) < 420 * S) begin(plan((a) => { a.play('rouse'); watch(a); }), .3); return; }        // waving something at it wakes it up
-    letDrop(); play.cool = .15; play.tries = 0; play.spring = clock + away(SPRINGY.first);
+    letDrop(); play.cool = play.rest = .35; play.keen = play.keenV = 0; play.tries = 0; if (o !== play.last) { play.last = o; play.hits = play.swats = 0; } play.spring = clock + away(SPRINGY.first);
     if (/^(lie|loaf|roll)$/.test(step.clip)) {                                    // lying down, it has to get up first, and from its back it rolls over
       if (step.hurry) return; const after = plan((a) => { a.play('lie', { back: true, speed: 2.2, hurry: true }); watch(a); });
       if (step.clip === 'roll') { t *= (step.speed || 1) / 2; Object.assign(step, { speed: 2, hurry: true }); queue = after; return; }
-      const down = step.clip === 'loaf' ? 1 : step.back ? 1 - t * (step.speed || 1) / clips.lie.length : t * (step.speed || 1) / clips.lie.length; begin(after, .2); t = clips.lie.length * (1 - clamp(down, 0, 1)) / 2.2; return;
+      const down = step.clip === 'loaf' ? 1 : step.back ? 1 - along(step) / clips.lie.length : along(step) / clips.lie.length; begin(after, .2); t = clips.lie.length * (1 - clamp(down, 0, 1)) / 2.2; return;
     }
-    begin(plan((a) => watch(a, step.pace && { up: true })), step.clip === 'stretch' ? .36 : .25);
+    if (step.clip === 'stretch' && along(step) > .3) {          // halfway through a stretch it gets up out of it, only quicker
+      if (step.hurry) return; const u = along(step), up = u < 1.1 ? 2.1 + (1.1 - u) / .8 * .95 : Math.max(u, 2.1); queue = plan((a) => watch(a));
+      if (up !== u) carry(.25, true); Object.assign(step, { from: up, speed: 1.5, hurry: true }); t = 0; return;
+    }
+    begin(plan((a) => watch(a, step.pace && { up: true })), .25);
   }
   // Nothing else to do: is there something to play with, or to steal?
   function playing() {
@@ -673,22 +736,41 @@
   }
   const spring = (a, clip, up, on) => { const theft = on.state === 'home', more = { gaze: .5, on, theft }; a.play(up ? 'lower' : 'hunker', more); a.play('aim', more); a.play(clip, { rush: clip === 'up' ? .13 : .11, ...more }); };          // once it has picked something, it doesn't change its mind halfway
 
+  // Sitting and watching: it leans at the thing, low or tall, and lifts a paw when it is about to do something about it. "keen" is how far along that it is.
+  function ready() { const k = clamp(play.keen + .03 * Math.sin(clock * 2.1) + .02 * Math.sin(clock * 3.7 + 1), 0, 1) * 60; return blend(drawing('keen0', k), drawing('keen1', k), play.tall); }
+  function lean(dt, a, high, arm, near) {
+    const want = !near ? (high > 150 ? .42 : .22) : play.cool < .22 || play.cool > play.rest - .5 ? .9 : .5, w = 10;
+    play.keenV += ((want - play.keen) * w * w - 2 * w * play.keenV) * dt; play.keen = clamp(play.keen + play.keenV * dt, 0, 1); play.tall += (clamp(arm.bat - 1, 0, 1) - play.tall) * (1 - Math.exp(-dt * 7));
+  }
+  // The ways it swats. Each is one or more swings: which paw, where it cuts into the next one, how fast, and whether it hangs there first.
+  const WAYS = {
+    jab: [2, () => [{}]], other: [1.4, () => [{ paw: 'pat' }]], careful: [1.1, () => [{ speed: .6 }]], feint: [1.5, () => [{ hold: .28 + .4 * Math.random() }]],
+    twice: [1.2, () => [{ until: .31 }, { from: .05, speed: 1.25 }]], onetwo: [1.7, () => [{ until: .29 }, { paw: 'pat', from: .04, speed: 1.1 }]], twoone: [1.1, () => [{ paw: 'pat', until: .3 }, { from: .04, speed: 1.1 }]],
+    flurry: [.7, () => [{ until: .28, speed: 1.3 }, { paw: 'pat', from: .05, until: .28, speed: 1.35 }, { from: .05, speed: 1.2 }]],
+  };
+  function combo(p, o, bat) {
+    const ok = Object.keys(WAYS).filter((k) => !play.ways.includes(k) && (bat < 2.1 || !WAYS[k][1]().some((w) => w.paw))); let r = Math.random() * ok.reduce((s, k) => s + WAYS[k][0], 0);
+    const way = ok.find((k) => (r -= WAYS[k][0]) < 0) || 'jab'; play.ways = [way, ...play.ways].slice(0, bat < 2.1 ? 3 : 1);
+    for (const w of WAYS[way][1]()) p.play('bat0', { bat, on: o, gaze: .4, miss: .35 * (Math.random() - .5), ...w, speed: (w.speed || 1) * lerp(1, 1.2, Math.random()) });
+  }
+
   // While it watches: what would a cat do about this?
   function decide(dt) {
     const o = toy(); if (!o) return play.prey = null, think(); if (o.state === 'home') return play.prey = null, think();
     const a = ahead(o), high = above(o), speed = Math.hypot(o.vx, o.vy) / S, mine = o.state === 'loose', arm = armFor(high), top = ARM[3][1] + 25; play.cool -= dt; play.behind = a < -14 ? play.behind + dt : 0;
     feel(high > top || a > 260 ? 'curious' : 'focus'); step.mood = mood.face;
+    lean(dt, a, high, arm, high < top && a > -20 && a < arm.far + 70);
     if (play.behind > .14) { play.behind = 0; return plan((p) => { p.face(-dir, 2); watch(p); }); }
     if (mine) {                              // a letter on the ground: it waits for it to stop rolling, and then mostly just walks over and picks it up
       if (speed > 70 || clock < play.spring - 1.5) return null; if (play.tries++ > 2) return shrug();
-      if (a > 40 && a < 135 && some(.4)) return plan((p) => { p.play('bat0', { bat: arm.bat, on: o, gaze: .4 }); watch(p); });          // or sends it skidding, to go after it again
+      if (a > 40 && a < 135 && some(.4)) return plan((p) => { combo(p, o, arm.bat); watch(p); });          // or sends it skidding, to go after it again
       if (high < 130 && a - PIN > 20 && a - PIN < LEAP.pounce && play.tries === 1 && some(.2)) { play.leaps++; return plan((p) => spring(p, 'over', step.up, o)); }
       return fetch(o) || shrug();
     }
     if (play.cool > 0) return null;
-    const wait = () => { play.cool = away(play.still > 1.2 ? SWAT.slow : SWAT.quick); }, walk = (n) => { const l = Math.floor((dir > 0 ? X - reachable(1)[0] : reachable(-1)[1] - X) / (DATA.stride * S)); return Math.min(n, l); };
+    const wait = () => { play.cool = play.rest = away(play.still > 1.2 || some(.35) ? SWAT.slow : SWAT.quick); }, walk = (n) => { const l = Math.floor((dir > 0 ? X - reachable(1)[0] : reachable(-1)[1] - X) / (DATA.stride * S)); return Math.min(n, l); };
     const goTo = (n) => plan((p) => { if (!step.up) p.play('setoff', { speed: 1.8, chase: true, gaze: .5 }); p.walk(n, { chase: true, gaze: .5 }); watch(p, { up: true }); });
-    const swat = () => { wait(); return plan((p) => { p.play('bat0', { bat: arm.bat, on: o, gaze: .4, speed: 1.15 }); watch(p); }); };
+    const swat = () => { if (++play.swats > SWAT.most) return breather(); wait(); return plan((p) => { combo(p, o, arm.bat); watch(p); }); };
     if (high < top && a < arm.far + 40 && a > 0) return swat();
     if (high >= 130 && high < top) { const n = walk(Math.max(1, Math.round((a - arm.far) / DATA.stride))); return n > 0 ? goTo(n) : swat(); }          // nearly in reach: a step closer, or a hopeful swipe if there is no room
     if (clock < play.spring) return null; if (play.leaps >= SPRINGY.most) return shrug(); play.spring = clock + away(SPRINGY.rest);          // a jump is a big thing: not too often, and then it has had enough
@@ -700,6 +782,11 @@
     play.leaps++; wait(); return plan((p) => spring(p, 'up', step.up, o));
   }
 
+  // It has been at this for a while and you still have it. It looks away, or has a wash, and then tries again.
+  function breather() {
+    play.swats = Math.floor(Math.random() * 3); play.bored = clock + away(SWAT.rest);
+    return plan((a) => a.play(pick(['wash', 'look', 'sit']), { mood: some(.4) ? 'cross' : 'calm' }));
+  }
   // Not interested any more. It never was.
   function shrug() {
     play.prey = null; play.leaps = 0; play.bored = clock + away(SPRINGY.bored);
@@ -730,10 +817,10 @@
     state = 'air'; return air(0);
   }
   // Did its paw touch the thing? Then the thing knows about it.
-  function swipe(o, q, leap) {
-    const x = q[PAW], y = q[PAW + 1]; if (o.state === 'mouth' || T.gap(o, x, y).d > (leap ? 38 : 30) * S) return false;
+  function swipe(o, q, leap, paw = PAW) {
+    const x = q[paw], y = q[paw + 1]; if (o.state === 'mouth' || T.gap(o, x, y).d > (leap ? 38 : 30) * S) return false;
     const f = -dir * S, r = Math.random;
-    if (o.state === 'hand' && Math.random() < (leap ? KEEP : .88)) { o.jvx += f * (420 + 260 * r()); o.jvy += S * (r() - .7) * 420; o.w += -dir * (7 + 6 * r()); return true; }        // still in your hand, but knocked
+    if (o.state === 'hand' && Math.random() < (leap ? KEEP : Math.max(.7, 1 - .022 * play.hits++))) { o.jvx += f * (420 + 260 * r()); o.jvy += S * (r() - .7) * 420; o.w += -dir * (7 + 6 * r()); return true; }        // still in your hand, but knocked
     if (o.state !== 'loose') { for (const n of T.all) if (n !== o && n.state === 'home' && Math.hypot(n.home.x - o.home.x, n.home.y - o.home.y) < word.size * .95) n.wobv += (n.home.x < o.home.x ? -1 : 1) * 2.6; if (o.state === 'hand') lose(o); o.state = 'loose'; }
     T.wake(); o.rest = 0; o.asleep = false; o.vx = f * (leap ? 90 + 130 * r() : 300 + 240 * r()); o.vy = leap ? 40 * S : -S * (120 + 190 * r()); o.w = -dir * (2 + 4 * r()); play.prey = o; return true;
   }
@@ -772,7 +859,23 @@
   }
 
   // ---- Paint ----
-  function trace(p, from, to) {              // a smooth closed curve through every point: each one leans along the line between its neighbours
+  // The saved points sit a hair off the true outline, and that shows as flat edges on a round tail. This evens them out along the outline without
+  // shrinking it (one push in, one slightly bigger push out), and leaves real corners alone: ear tips, toes, the gaps between them.
+  function fair(p, from, to) {
+    const n = to - from, a = new Float32Array(n), b = new Float32Array(n), soft = new Float32Array(n / 2);
+    for (let i = 0; i < n; i++) a[i] = p[from + i];
+    for (let i = 0; i < n; i += 2) {
+      const h = (i + n - 4) % n, j = (i + 4) % n, x = a[i] - a[h], y = a[i + 1] - a[h + 1], u = a[j] - a[i], v = a[j + 1] - a[i + 1], turn = Math.abs(Math.atan2(x * v - y * u, x * u + y * v));
+      soft[i / 2] = 1 - ease((turn - .75) / .7);
+    }
+    for (let k = 0; k < FAIR; k++) for (const push of [.5, -.52]) {
+      for (let i = 0; i < n; i++) { const w = soft[i >> 1] * push; b[i] = a[i] + w * ((a[(i + n - 2) % n] + a[(i + 2) % n]) / 2 - a[i]); }
+      a.set(b);
+    }
+    return a;
+  }
+  function trace(from_, start, end) {        // a smooth closed curve through every point: each one leans along the line between its neighbours
+    const p = fair(from_, start, end), from = 0, to = end - start;
     const n = to - from, at = (i) => from + (i + n) % n;
     const lean = (i) => { const a = at(i - 2), b = at(i + 2), x = p[b] - p[a], y = p[b + 1] - p[a + 1], h = (Math.hypot(x, y) || 1) * 3; return [x / h, y / h]; };
     ctx.moveTo(p[from], p[from + 1]); let L = lean(0);
@@ -801,14 +904,14 @@
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    paintWords(dt, false); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
+    letOut(dt); paintWords(dt, false); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
     ctx.fillStyle = GROUND; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever white edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
     paintCat(shown); ctx.globalAlpha = 1; paintSplash(dt);
     if (bud.t < 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(bud.x, bud.y, bud.r, 0, TAU); ctx.fill(); }
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, line); ctx.clip(); for (const o of T.all) if (/hand|back/.test(o.state)) T.paint(ctx, o, INK, 2.5); ctx.restore();
-    word.age += dt; if (word.age < HELLO.appear) { ctx.globalAlpha = 1 - ease(word.age / HELLO.appear); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, line); ctx.globalAlpha = 1; }          // everything above the line fades in as one
+    word.age += dt; const appear = calm.matches ? HELLO.fade : HELLO.appear; if (word.age < appear) { ctx.globalAlpha = 1 - ease(word.age / appear); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, line); ctx.globalAlpha = 1; }          // everything above the line fades in as one
   }
 
   // ---- One moment ----
@@ -832,7 +935,7 @@
   };
   const point = (e) => { hand.x = e.clientX; hand.y = e.clientY; hand.touch = e.pointerType !== 'mouse'; };
   const fingers = new Map();                 // the letters: which pointer has which one, and where it is
-  const thingAt = (x, y, room) => { let best = null, least = room; for (const o of T.all) if (o.state !== 'hand') { const g = T.gap(o, x, y).d; if (g < least) { least = g; best = o; } } return best; };
+  const thingAt = (x, y, room) => { let best = null, least = room; for (const o of T.all) if (o.state !== 'hand' && o.born && !(o.out?.p > .3)) { const g = T.gap(o, x, y).d; if (g < least) { least = g; best = o; } } return best; };
   const pressing = (e) => {                     // what a press here would pick up: whatever is in its mouth, then the cat, then a letter
     const x = e.clientX, y = e.clientY, mouse = e.pointerType === 'mouse', m = inMouth(); if (m && T.gap(m, x, y).d < (mouse ? 2 : 10)) return m;
     const free = !pressed && holding === null, on = free && near(x, y, 0), o = thingAt(x, y, mouse ? 7 : 20); if (o === O && filled()) return free ? 'cat' : null;          // still one solid circle: that's the cat
@@ -860,7 +963,7 @@
     else if (holding === e.pointerId) { holding = null; drop(); }
     else if (pressed?.id === e.pointerId) {   // a tap: it looks up, or wakes up
       pressed = null; canvas.style.cursor = ''; touched = clock;
-      if (state === 'word') { word.t = Math.max(word.t, HELLO.appear + HELLO.read); return; }        // tapped before it fell: it falls now
+      if (state === 'word') { word.hurry = true; return; }        // tapped before it fell: it falls now, or as soon as it has quickly rolled there
       if (/sleep|stir|doze/.test(step.clip)) begin(plan((a) => { a.play('rouse'); a.play('look'); }), .3); else if (/^(sit|look|wash)$/.test(step.clip)) begin(plan((a) => a.play('look')), .2);
     }
   };

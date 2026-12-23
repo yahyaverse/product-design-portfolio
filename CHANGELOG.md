@@ -1,5 +1,9 @@
 # Changelog
 
+## Awake eyes — 2026-12-22
+
+- The cat's eyes are now open when it's up and about, instead of half asleep.
+
 ## Smoother navigation — 2026-12-22
 
 - The white pill now slides between Work and Journal while the words stay sharp.

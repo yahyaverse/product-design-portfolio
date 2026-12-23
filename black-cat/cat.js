@@ -205,7 +205,7 @@
       const [d, low, keen, wink, lx, ly] = read(step.pace, f), F = DATA.faces, at = (d % 1) * 60, half = low < .5, A = half ? clips.walk : clips.slink, B = half ? clips.slink : clips.creep, u = low * 2 - (half ? 0 : 1);
       near = mix(shapeAt(A.near, at), shapeAt(B.near, at), u); far = mix(shapeAt(A.far, at), shapeAt(B.far, at), u);
       const [hx, hy, size, tilt, turn, lift] = mix(read(A.eyes, at), read(B.eyes, at), u);
-      eye = [hx, hy, size, tilt, turn - .7 * lx, lift - 2.4 * ly, ...mix(mix(F.sleepy, F.curious, keen), F.focus, low * .9), wink];       // half asleep, then curious, then set on where it's going
+      eye = [hx, hy, size, tilt, turn - .7 * lx, lift - 2.4 * ly, ...mix(mix(F.open, F.curious, keen), F.focus, low * .9), wink];       // awake, then curious, then set on where it's going
       x -= step.dir * d * DATA.stride;
     } else {
       near = shapeAt(c.near, f); far = c.far && shapeAt(c.far, f); eye = read(c.eyes, f);

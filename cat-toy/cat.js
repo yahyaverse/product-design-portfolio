@@ -1,7 +1,7 @@
 // Kengo, a black cat you can pick up by the neck and drop. It always lands on its feet.
 // It steals the letters of its own name, and plays with anything you wave at it. The letters themselves are in things.js.
 //
-// It arrives as the last letter of "meet kengo": a solid o that drops, splats on the line, and gets up as a cat.
+// It arrives as the last letter of "Meet Kengo": a solid o that drops, splats on the line, and gets up as a cat.
 // After that it is always in one of three states:
 //   free  it sits, washes, strolls and naps by itself, by playing drawn clips
 //   held  the hand has it: its neck is exactly where the pointer is, and the rest of it hangs from there
@@ -35,9 +35,12 @@
   const NAP_AFTER = 25;                      // seconds alone before it may fall asleep
   const STROLL = .95, HURRY = 2.7;           // walking speeds, in strides a second
 
-  // The opening. He starts as a ball where the m goes, full of letters. He rolls off, they tumble out behind him, and he stops as the o.
-  const HELLO = { first: 'meet', last: 'kengo',
-    appear: .2, wait: .4, roll: [.8, .2, 2.6], big: 1.55,          // how long he takes to appear, when he sets off, how long he rolls (at least, more for each letter height of the way, and at most), and how much bigger he is with all the letters still inside
+  // The opening. He starts as a cursor and types the words. Where the o goes he squashes down to a dot, and the dot springs up into a black circle.
+  // Like the start of Josh Puckett's video for Allo, where the cursor turns into the full stop: https://x.com/joshpuckett/status/2122329345670988258
+  const HELLO = { first: 'Meet', last: 'Kengo',
+    appear: .2, wait: .5, key: .075, line: .16,          // how long he takes to appear, when he starts to type, how long each key takes, and a new line
+    hold: .24, squash: .2, grow: .44,        // how long he stays a cursor after the last letter, how long he takes to squash down, and to spring up into the o
+    bar: [2.4, -76, 4], room: 3, dot: 9,     // half of how wide the cursor is, its top and its foot, how far it stays from the letter before it, and half of how big the dot is, for letters of 100px
     read: .4, sag: .24, splat: .8,           // how long you get to read the words, how long the o sags before it lets go, and how long he lies there as a puddle
     fade: .4, still: 1.45 };                 // reduced motion: the words fade in instead, and stay this long before he does
 
@@ -429,7 +432,7 @@
   // ---- Meet Kengo ----
   // The o starts out filled in. Its middle is the cat: it drops out, straight down, and the o stays where it is.
   // One line if the o has room under it for the cat to get up, otherwise two lines from the left.
-  const word = { t: 0, age: 0, bob: 0, bobv: 0, fill: [0, 0], tall: 0, hurry: false, from: 0, end: 0, roll: 0, gap: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
+  const word = { t: 0, age: 0, bob: 0, bobv: 0, fill: [0, 0], tall: 0, hurry: false, keys: [], end: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
   const LETTERS = [...HELLO.first + HELLO.last].map((c) => T.add(c, T.shapeOf(c))), O = LETTERS.at(-1);
   function setWords() {
     const set = (size, text) => { const { wide, at } = T.SET[text], k = size / 100; return { size, wide: wide * k, o: (wide - at.at(-1)) * k / 2 }; };          // how wide the line is, and half of its o
@@ -440,23 +443,33 @@
     for (const [text, x0, y0] of word.lines) [...text].forEach((c, n) => { if (c === ' ') return; const o = LETTERS[i++]; T.resize(o, k); o.home = { x: x0 + (T.SET[text].at[n] + o.shape.x) * k, y: y0 + o.shape.y * k }; });
     const fill = O.shape.hole.map((v) => (v + 4) * k);         // a little bigger than the hollow, so no white shows round it
     Object.assign(word, { size: m.size, x: O.home.x, y: O.home.y, fill, tall: O.hull.reduce((most, [, v]) => Math.max(most, Math.abs(v)), 0), r: Math.sqrt(fill[0] * fill[1]) }); word.to = clamp(word.x, edge(), far);
-    word.gap = m.size; word.from = LETTERS[0].home.x; word.end = O.home.x; LETTERS.forEach((o, n) => { o.row = word.lines.length > 1 && n >= HELLO.first.length ? 1 : 0; o.mark = o.home.x + o.row * W + word.tall * .8; }); word.end += O.row * W; const [least, each, most] = HELLO.roll; word.roll = Math.min(most, least + each * (word.end - word.from) / m.size);
+    // When each key is pressed, and where the cursor is after it: [when, x, the baseline]. A space or a new line is a key too. The o is never typed: that's him.
+    let t = HELLO.wait; const { wait, key, line: enter } = HELLO, [text0, x0, y0] = word.lines[0]; word.keys = [[0, x0, y0]]; i = 0;
+    word.lines.forEach(([text, x, y], row) => {
+      if (row) { t += enter - key; word.keys.push([t, x, y]); t += key; }
+      const { at, wide } = T.SET[text]; [...text].forEach((c, n) => { if (c !== ' ' && LETTERS[i] === O) return; if (c !== ' ') LETTERS[i++].key = t; word.keys.push([t, x + (at[n + 1] ?? wide) * k, y]); t += key; });
+    });
+    word.end = t - key + HELLO.hold;
   }
-  // The ball rolls along the foot of the words: off gently, and then a little slower all the way until it stops. With two lines it goes out at the right and comes back in at the left, one line down.
-  const ball = { s: 0, x: 0, y: 0, r: 0 }, rolls = () => HELLO.wait + word.roll, rolled = () => calm.matches || word.t >= rolls(), falls = () => (calm.matches ? HELLO.still : rolls() + HELLO.read);
-  function rollOn() {
-    const u = clamp((word.t - HELLO.wait) / word.roll, 0, 1), s = lerp(word.from, word.end, 1 - (1 - u ** 1.7) ** 2), R = word.tall; let inside = 0;
-    for (const o of LETTERS) if (o !== O) inside += 1 - ease((s - o.mark) / (R * 1.3));
-    const row = O.row && s >= W ? 1 : 0, r = R * (1 + (HELLO.big - 1) * inside / (LETTERS.length - 1)); Object.assign(ball, { s, r, x: s - row * W, y: O.home.y + R - r - (O.row - row) * word.gap });
+  // The cursor: where its middle is, half of how wide and how tall it is, and how far it has squashed down, from 0 to 1. From then on it is an oval.
+  const cursor = { x: 0, y: 0, a: 0, b: 0, down: 0 }, typed = () => word.end + HELLO.squash + HELLO.grow, written = () => calm.matches || word.t >= typed(), falls = () => (calm.matches ? HELLO.still : typed() + HELLO.read);
+  function typeOn() {
+    const k = word.size / 100, [, x, y] = word.keys.findLast(([t]) => t <= word.t), [half, top, foot] = HELLO.bar.map((v) => v * k), dot = HELLO.dot * k, R = word.tall, since = word.t - word.end;
+    const down = clamp(since / HELLO.squash, 0, 1), thin = Math.max(half, 1), low = lerp(y + foot, O.home.y + R, ease(down)); let a = lerp(thin, dot, down ** 3), b = lerp((foot - top) / 2, dot, ease(down)), at = x + HELLO.room * k + a;
+    if (down === 1) {                        // a spring: it shoots up, a little too big, and is drawn out by its own speed on the way
+      const t = since - HELLO.squash, w = 21, z = .58, d = w * Math.sqrt(1 - z * z), fade = Math.exp(-z * w * t), p = 1 - fade * (Math.cos(d * t) + z * w / d * Math.sin(d * t)), v = w * w / d * fade * Math.sin(d * t), long = 1 + v * .022;
+      const r = lerp(dot, R, p); a = r / long; b = r * long; at = lerp(at, O.home.x, Math.min(1, p));
+    }
+    Object.assign(cursor, { x: at, y: low - b, a, b, down });
   }
-  // Each letter starts small inside the ball, turning with it, and springs out to its place. If he is picked up on the way, the rest spill out of him.
+  // A letter is simply there once its key is pressed. If he is picked up before that, the rest spill out of him: each starts small, turns, and springs to its place.
   function letOut(dt) {
     let wait = 0;
     for (const o of LETTERS) {
       if (!o.born) {
-        if (calm.matches || (state === 'word' && o === O && rolled())) { o.born = true; continue; }
-        if (state === 'word' ? o === O || ball.s < o.mark || word.t < HELLO.wait : (o.late = (o.late ?? .04 * wait++) - dt) > 0) continue;
-        o.born = true; o.out = { p: 1, v: 0, x: ball.x - o.home.x, y: ball.y - o.home.y };
+        if (calm.matches || (state === 'word' && (o === O ? written() : word.t >= o.key))) { o.born = true; continue; }
+        if (state === 'word' || (o.late = (o.late ?? .04 * wait++) - dt) > 0) continue;
+        o.born = true; o.out = { p: 1, v: 0, x: cursor.x - o.home.x, y: cursor.y - o.home.y };
       }
       const out = o.out; if (!out) continue; for (let n = Math.ceil(dt * 480), i = 0; i < n; i++) { out.v += (-14 * 14 * out.p - 2 * .7 * 14 * out.v) * dt / n; out.p += out.v * dt / n; }
       if (o.state !== 'home' || (Math.abs(out.p) < .002 && Math.abs(out.v) < .05)) o.out = null;
@@ -477,10 +490,10 @@
   const SPLASH = [[-1, 200, 620, .36], [1, 270, 500, .42], [-1, 390, 380, .25], [1, 110, 780, .22], [1, 450, 300, .2]];
   const LONG = 1.22;                         // how far its own speed draws it out by the time it lands
   function arrive(dt) {
-    word.t += dt * (word.hurry && !rolled() ? 3 : 1); if (word.hurry && rolled()) { word.hurry = false; word.t = Math.max(word.t, falls()); }
-    if (!rolled()) {
-      rollOn(); const q = new Float32Array(PUDDLE.p); for (let i = 0; i < PTS; i += 2) { q[i] = ball.x + ROUND[i] * ball.r; q[i + 1] = ball.y + ROUND[i + 1] * ball.r; }
-      q[PTS] = ball.x; q[PTS + 1] = ball.y; X = clamp(ball.x, edge(), W - edge()); return { q, nape: [ball.x, ball.y] };
+    word.t += dt * (word.hurry && !written() ? 3 : 1); if (word.hurry && written()) { word.hurry = false; word.t = Math.max(word.t, falls()); }
+    if (!written()) {                        // the same outline as the puddle, drawn as an oval. Until it's a dot, paintCaret draws it with flat ends
+      typeOn(); const { x, y, a, b } = cursor, q = new Float32Array(PUDDLE.p); for (let i = 0; i < PTS; i += 2) { q[i] = x + ROUND[i] * a; q[i + 1] = y + ROUND[i + 1] * b; }
+      q[PTS] = x; q[PTS + 1] = y; X = clamp(x, edge(), W - edge()); return { q, nape: [x, y] };
     }
     const { sag, splat } = HELLO, G = GRAVITY * S, r = word.r, since = word.t - falls();
     if (calm.matches && since > 0) { fade = { p: shown, t: 0 }; X = word.to; begin(plan((a) => a.play('sit'))); return free(0); }       // reduced motion: the middle simply fades into the cat
@@ -515,7 +528,6 @@
   function paintWords(dt, loose) {
     if (!loose) paintGrey(dt);
     for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home' && o.born) { if (o === O && filled()) paintFull(); else T.paint(ctx, !loose && o.out ? tumbling(o) : o, INK, loose ? 2.5 : 0); }
-    if (!loose && state === 'word' && !rolled() && O.row) { ctx.fillStyle = INK; for (const row of [0, 1]) { ctx.beginPath(); ctx.arc(ball.s - row * W, ball.y + (row - (ball.s >= W ? 1 : 0)) * word.gap, ball.r, 0, TAU); ctx.fill(); } }          // going out at the right and coming in at the left
   }
   const tumbling = (o) => { const { p, x, y } = o.out, near = Math.max(0, p); return { ...o, x: o.x + x * near, y: o.y + y * near, a: -1.25 * p, size: o.size * (1 - .82 * p) }; };
   // At first it is a true circle. The letter is a little squarer, so while the weight gathers its corners fill out and its sides draw in.
@@ -559,7 +571,7 @@
       const lean = DOLL.spine.a[1], turn = clamp((vf * Math.cos(lean) - vd * Math.sin(lean)) / 170, -4.5, 4.5); for (const c of DOLL.all) for (let i = 0; i < c.n; i++) c.v[i] += turn;
       DOLL.stretch.v = clamp(vd * .4, -300, 450);
     }
-    fromAir = 9; if (o) { bud.from = rolled() ? word.r : ball.r; bud.t = calm.matches ? 1 : 0; melt = 1; pending = 0; } else carry(righting ? .06 : .2);
+    fromAir = 9; if (o) { bud.from = written() ? word.r : Math.max(cursor.a, Math.min(cursor.b, word.r)); bud.t = calm.matches ? 1 : 0; melt = 1; pending = 0; } else carry(righting ? .06 : .2);
   }
   // Picked up while it is on its back, it first rolls the right way up, very fast: the way it came, or the way it was going.
   let righting = null; const rollAt = (f) => (f > clips.roll.frames - 38 ? f : Math.min(f, 57));
@@ -901,6 +913,11 @@
     }
     ctx.restore();
   }
+  // The caret: a plain bar with flat ends, set on whole pixels so its edges are crisp. Its corners only round off as it squashes down into the dot.
+  function paintCaret() {
+    const { x, y, a, b, down } = cursor, snap = (v) => (down ? v : Math.round(v * dpr) / dpr), l = snap(x - a), t = snap(y - b), w = snap(2 * a), h = snap(y + b) - t, c = Math.min(w, h) / 2 * down;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(l + c, t); ctx.arcTo(l + w, t, l + w, t + h, c); ctx.arcTo(l + w, t + h, l, t + h, c); ctx.arcTo(l, t + h, l, t, c); ctx.arcTo(l, t, l + w, t, c); ctx.closePath(); ctx.fill();
+  }
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -908,7 +925,8 @@
     ctx.fillStyle = GROUND; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever white edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
-    paintCat(shown); ctx.globalAlpha = 1; paintSplash(dt);
+    if (state === 'word' && !written() && cursor.down < 1) paintCaret(); else paintCat(shown);
+    ctx.globalAlpha = 1; paintSplash(dt);
     if (bud.t < 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(bud.x, bud.y, bud.r, 0, TAU); ctx.fill(); }
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, line); ctx.clip(); for (const o of T.all) if (/hand|back/.test(o.state)) T.paint(ctx, o, INK, 2.5); ctx.restore();
     word.age += dt; const appear = calm.matches ? HELLO.fade : HELLO.appear; if (word.age < appear) { ctx.globalAlpha = 1 - ease(word.age / appear); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, line); ctx.globalAlpha = 1; }          // everything above the line fades in as one
@@ -963,7 +981,7 @@
     else if (holding === e.pointerId) { holding = null; drop(); }
     else if (pressed?.id === e.pointerId) {   // a tap: it looks up, or wakes up
       pressed = null; canvas.style.cursor = ''; touched = clock;
-      if (state === 'word') { word.hurry = true; return; }        // tapped before it fell: it falls now, or as soon as it has quickly rolled there
+      if (state === 'word') { word.hurry = true; return; }        // tapped before it fell: it falls now, or as soon as it has quickly typed the rest
       if (/sleep|stir|doze/.test(step.clip)) begin(plan((a) => { a.play('rouse'); a.play('look'); }), .3); else if (/^(sit|look|wash)$/.test(step.clip)) begin(plan((a) => a.play('look')), .2);
     }
   };

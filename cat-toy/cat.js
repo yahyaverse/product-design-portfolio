@@ -554,7 +554,7 @@
     if (state !== 'word' || !filled()) for (let n = Math.ceil(dt * 240), i = 0; i < n; i++) { word.bobv += (-900 * word.bob - 16 * word.bobv) * dt / n; word.bob += word.bobv * dt / n; }
     if (O.state === 'home') O.y = O.home.y + word.bob;
   }
-  const letter = (o, halo) => T.paint(ctx, o, NIGHT.words, halo, NIGHT.at(o.y));
+  const letter = (o, halo) => T.paint(ctx, o, NIGHT.words, halo, NIGHT.sky);
   function paintWords(dt, loose) {
     if (!loose) paintGrey(dt);
     for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home' && o.born) { if (o === O && filled()) paintFull(); else letter(!loose && o.out ? tumbling(o) : o, loose ? 2.5 : 0); }
@@ -937,7 +937,7 @@
     ctx.closePath();
   }
   // A thin edge in the colour of the sky, so it never melts into a letter behind it
-  function paintEdge(p) { ctx.strokeStyle = NIGHT.edge; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.stroke(); }
+  function paintEdge(p) { ctx.strokeStyle = NIGHT.sky; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.stroke(); }
   function paintCat(p) {
     ctx.fillStyle = INK; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.fill();
     // Two plain white shapes. Everything it feels is in how wide, tall and tilted they are, and where they sit on the face.
@@ -959,7 +959,7 @@
   }
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); NIGHT.paintSky(ctx);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (NIGHT.dark) { ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, H); NIGHT.paintSky(ctx); }
     letOut(dt); paintWords(dt, false); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
     ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }

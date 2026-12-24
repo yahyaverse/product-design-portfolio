@@ -4,11 +4,10 @@ Start with the homepage, then change one visual rule and see what happens.
 
 ## 1. What the browser does
 
-The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
-image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
-applies the CSS rules, and paints the page. There is no database or application
-server. The journal uses no JavaScript. The homepage uses it for the cat, and the black cat
-case study uses it for its figures.
+The browser reads `index.html`, and its stylesheet link loads `styles.css`. The browser
+builds a document from the HTML, applies the CSS rules, and paints the page. There is no database or application
+server. Every page uses a little JavaScript to fade between pages. The homepage also uses
+it for the cat and the clock, and the black cat case study for its figures.
 
 ## 2. HTML is the content and its meaning
 
@@ -109,9 +108,8 @@ without changing the HTML order.
 An `a` element with an `href` is a real link. Case study titles are plain headings
 because no destination exists yet. They should not pretend to be clickable.
 
-Decorative icons use `aria-hidden="true"`. The personal mark has an empty `alt`
-because it adds no information beyond the name. Section labels reference their
-headings with `aria-labelledby`.
+Decorative icons use `aria-hidden="true"`. Section labels reference their headings with
+`aria-labelledby`.
 
 Only a card that contains a link reacts to the pointer. `.card:has(a):hover` means
 "a card that has a link inside, while hovered." The link's `::after` stretches to the
@@ -129,19 +127,19 @@ you are on. Screen readers announce it, and CSS uses it to draw the white pill:
 .site-nav a[aria-current]::before { background: var(--color-nav-current); }
 ```
 
-`::before` draws the pill as its own shape, behind the word. `@view-transition` asks the
-browser to animate between the two pages, and `view-transition-name` tells it which parts
-to follow. The pill has a name, so it slides. The words have names too, so they stay put
-and only change color. No JavaScript is involved, and browsers without the feature just
-open the page.
+`::before` draws the pill as its own shape, behind the word.
+
+`page-fade.js` handles the switch between pages. When you press a link, it waits a moment
+before opening it. In that time the pill slides to the link, and the class `leaving` clears
+the rest of the page to white. The next page gets the class `arriving`, which fades it in. The
+navigation is the same on both pages, so it seems to stay put. Links to other sites, new tabs
+and email open as usual.
 
 The `speculationrules` block in each `head` lets the browser fetch the other page while
-someone reaches for its link. The `@view-transition` rule is in each `head` too, not in
-`styles.css`: Chrome sometimes showed the homepage before it had read the rule there, and
-skipped the animation.
+someone reaches for its link.
 
 To add a page, add its link to the `nav` in every HTML file and move `aria-current`
-to the matching link in each one. Then give the link its own `view-transition-name`.
+to the matching link in each one. Load `page-fade.js` in the new page's `head` too.
 
 **Try it:** change `--duration-slide` in `styles.css` to `2000ms` and switch pages to
 watch the pill move slowly.
@@ -188,6 +186,19 @@ The footer clock is a few lines of JavaScript in `index.html`. The browser's
 `Intl.DateTimeFormat` turns the current moment into Tokyo time, so it is right for every
 visitor. Without JavaScript, the clock stays hidden.
 
+### Letters that move
+
+`moving-letters.js` looks for elements with a `data-moving-letters` attribute. When a script
+changes their text, it compares the old and new words, slides the letters they share, and
+fades the rest. The clock uses `data-moving-letters="roll"`, so a new digit rolls up.
+
+The real text changes at once. For a quarter of a second it is invisible while stand-in
+letters move on top, so screen readers and copying always get the real words. The speed and
+curve come from the motion tokens in `styles.css`.
+
+**Try it:** set `--duration-slide` to `2000ms` in `styles.css`, open the black cat case study,
+and press “Let the cat sleep”.
+
 ## 6. The build script
 
 `scripts/build.mjs` runs in Node.js on your computer. It is not sent to visitors.
@@ -220,5 +231,5 @@ The build journal explains why; the commit shows how it was implemented.
 6. Read `git diff`; undo anything you do not understand yet.
 7. Commit the small change with a specific message.
 
-Later sessions can turn a placeholder into a case study, replace the mark, or
+Later sessions can turn a placeholder into a case study, or
 introduce a small interactive feature. Each is a separate, understandable step.

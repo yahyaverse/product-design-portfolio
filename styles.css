@@ -44,8 +44,9 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* Starts fast, settles gently */
   --ease-move: cubic-bezier(0.645, 0.045, 0.355, 1);   /* For something already on screen: speeds up, then slows down */
   --duration-fast: 150ms;                              /* Hover, press and color changes */
-  --duration-slide: 240ms;                             /* The navigation pill, and a page arriving */
-  --duration-leave: 150ms;                             /* A page leaving: quicker than arriving */
+  --duration-slide: 240ms;                             /* The navigation pill, and letters that move */
+  --duration-leave: 200ms;                             /* A page clearing to white: quicker than arriving */
+  --duration-arrive: 450ms;                            /* The next page fading in from white */
 }
 
 /* 2. BASE STYLES: defaults for every page. */
@@ -82,7 +83,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); 
   margin-inline: auto;
   padding-block: 8rem 2.625rem;
 }
-.personal-mark { display: block; width: 2.625rem; height: 2.625rem; margin-bottom: 1.5625rem; }
 h1 { font-size: var(--text-body); font-weight: 550; letter-spacing: -0.0125em; line-height: 1.6; }
 .role { color: var(--color-secondary); }
 .intro { margin-top: 1.875rem; }
@@ -135,29 +135,28 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 /* The white pill is separate from the label, so it can slide while the words stay still. */
 .site-nav a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-pill); background: var(--color-nav-current); }
 
-/* BETWEEN PAGES: each named part is animated on its own, and everything else fades together.
-   Each page turns this on with @view-transition in its head. Browsers without the
-   feature simply open the page. */
-.site-nav { view-transition-name: nav; }
-.site-nav a[href="index.html"] { view-transition-name: nav-work; }
-.site-nav a[href="building.html"] { view-transition-name: nav-journal; }
-.site-nav a[aria-current]::before { view-transition-name: nav-pill; }
-
-::view-transition-group(*) { animation-duration: var(--duration-slide); animation-timing-function: var(--ease-move); }
-::view-transition-old(*), ::view-transition-new(*) { animation-timing-function: ease; }
-::view-transition-old(root) { animation-duration: var(--duration-leave); }
-::view-transition-new(root) { animation-duration: var(--duration-slide); }
-::view-transition-old(nav-work), ::view-transition-new(nav-work),
-::view-transition-old(nav-journal), ::view-transition-new(nav-journal) { animation-duration: var(--duration-fast); }
-/* Draw the moving pill as a plain shape, not a stretched picture, and keep the words above it. */
-::view-transition-group(nav-pill) { z-index: 1; border-radius: var(--radius-pill); background: var(--color-nav-current); }
-::view-transition-image-pair(nav-pill) { display: none; }
-::view-transition-group(nav-work), ::view-transition-group(nav-journal) { z-index: 2; }
+/* BETWEEN PAGES: page-fade.js adds .leaving when you press a link, and .arriving on the page
+   that opens. The pill slides and the page clears to white, then the next page fades in.
+   The navigation stays put, so it looks like one bar across every page. */
+.site-nav a[aria-current] { z-index: -1; } /* Keeps the sliding pill underneath the other words. */
+.site-nav a[aria-current]::before { left: var(--pill-left, 0); right: var(--pill-right, 0); transition: left var(--duration-slide) var(--ease-move), right var(--duration-slide) var(--ease-move); }
+.site-nav:has(.next) a { background: none; color: var(--color-secondary); }
+.site-nav:has(.next) a.next { color: var(--color-heading); }
+body > :not(.site-nav) { transition: opacity var(--duration-arrive) ease; }
+.leaving body > :not(.site-nav) { opacity: 0; transition-duration: var(--duration-leave); }
+@starting-style {
+  .arriving body > :not(.site-nav) { opacity: 0; }
+}
 /* With reduced motion, nothing slides. The pages still fade. */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*) { animation-name: none; } /* Only the name: the fades inherit the rest. */
+  .site-nav a[aria-current]::before { transition: none; }
   .site-nav a:not([aria-current]):active { transform: none; }
 }
+
+/* MOVING LETTERS: stand-ins that moving-letters.js shows for a moment while words change. */
+.moving-letters { position: absolute; inset: 0; pointer-events: none; -webkit-text-fill-color: currentColor; }
+.moving-letters span { position: absolute; white-space: pre; }
+.moving-letters span::before { content: attr(data-letter); } /* Drawn by CSS, so the letters are never read twice. */
 
 /* 7. RESPONSIVE RULES: change arrangement when space gets tight. */
 @media (max-width: 30rem) {

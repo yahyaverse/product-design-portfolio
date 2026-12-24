@@ -1,5 +1,17 @@
 # Changelog
 
+## A calmer page switch — 2026-12-22
+
+- Switching pages now clears to white before the next page fades in. Before, the two pages overlapped for a moment.
+- The white pill always finishes sliding before the next page opens. Before, browsers sometimes skipped the animation.
+- Removed the black circle above my name and the X link in the footer.
+
+## Moving letters — 2026-12-22
+
+- Buttons in the black cat case study now slide the letters they keep when their words change, such as “Let the cat sleep” to “Wake the cat”.
+- The Tokyo clock rolls the digits that changed.
+- With reduced motion, the words change right away, as before.
+
 ## Projects only — 2026-12-22
 
 - Removed the card about building this site from the homepage. The journal is still in the navigation.

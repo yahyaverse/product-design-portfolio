@@ -8,8 +8,8 @@
     <link rel="icon" href="assets/favicon.ico" sizes="32x32">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <!-- Animate between pages. This one rule stays here because the browser needs it before the stylesheet is ready. -->
-    <style>@view-transition { navigation: auto; }</style>
+    <!-- Fades between pages. It loads first so the page never flashes. -->
+    <script src="page-fade.js"></script>
     <link rel="stylesheet" href="styles.css">
     <!-- Fetch the other page while someone reaches for its link, so it opens without a wait. -->
     <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": ".site-nav a" }, "eagerness": "moderate" }] }</script>
@@ -24,7 +24,6 @@
     <main class="page home">
       <!-- INTRODUCTION: your name, role, and a short description of your work. -->
       <header>
-        <img class="personal-mark" src="assets/mark.svg" width="42" height="42" alt="">
         <h1>Yahya Zephyr</h1>
         <p class="role">Designer based in Tokyo, Japan</p>
         <div class="intro">
@@ -81,10 +80,9 @@
       <footer>
         <nav class="contact" aria-label="Find me online">
           <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
-          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
         </nav>
         <!-- Hidden until the script below fills in the time. -->
-        <p class="clock" id="clock" hidden><time></time> in Tokyo</p>
+        <p class="clock" id="clock" hidden><time data-moving-letters="roll"></time> in Tokyo</p>
       </footer>
     </main>
 
@@ -99,6 +97,9 @@
         setInterval(tick, 1000);
       }
     </script>
+
+    <!-- Rolls the clock's digits when the minute changes. -->
+    <script src="moving-letters.js" defer></script>
 
     <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
     <script src="black-cat/cat-clips.js" defer></script>

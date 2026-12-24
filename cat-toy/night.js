@@ -1,12 +1,13 @@
 // Night: the small moon in the top right corner turns it on and off.
 //
-// The page goes dark grey, a moon comes up, stars come out one by one, and now and then one of them falls. Kengo goes to sleep, and z's float up from him.
+// The page goes dark, a moon comes up, stars come out one by one, and now and then one of them falls. Kengo goes to sleep, and z's float up from him.
 // This file is only the sky and the z's. What Kengo does about it is in cat.js ("Bedtime").
 window.NIGHT = (() => {
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, out = (u) => 1 - (1 - clamp(u, 0, 1)) ** 3;
 
   // ---- The main things to tune ----
-  const COLOR = { sky: ['#ffffff', '#424245'], ground: ['#dbdbdb', '#59595d'], words: ['#0b0b0b', '#f1f1f3'] };       // by day, and by night. Kengo is black, so the night can't be too dark
+  const COLOR = { sky: ['#ffffff', '#1b1b1e'], low: ['#ffffff', '#4b4b50'], ground: ['#dbdbdb', '#3c3c40'], words: ['#0b0b0b', '#f1f1f3'] };       // by day, and by night. "sky" is right at the top, and "low" is just above the ground: Kengo is black, so it has to be lighter there
+  const DEEP = 1.7;                          // how far down the dark reaches: 1 is even, higher is darker for longer
   const DUSK = .9, DAWN = .6;                // seconds for it to get dark, and to get light again
   const MOON = { size: 30, wait: .25, rise: 1.3, from: 44 };          // how big it is, when it starts to come up, how long it takes, and from how far below. In px, on a big screen
   const STARS = { room: 8200, most: 120, wait: .5, spread: 1.8 };     // one star for every so many square px, the most there can be, when the first comes out, and how long until the last has
@@ -17,7 +18,7 @@ window.NIGHT = (() => {
   const Z = new Path2D('M8.81 0Q6.3 0 5.27 -1.02Q4.24 -2.04 4.24 -4.6V-6.27Q4.24 -7.83 4.43 -8.81Q4.61 -9.79 5.14 -10.63Q5.68 -11.47 6.73 -12.61L29.11 -39.22L7.52 -39.25Q5.62 -39.25 4.79 -40.08Q3.96 -40.9 3.96 -42.75V-46.99Q3.96 -48.84 4.79 -49.69Q5.62 -50.54 7.52 -50.54H41.05Q43.61 -50.54 44.64 -49.51Q45.67 -48.49 45.67 -45.89V-43.87Q45.67 -42.29 45.48 -41.3Q45.3 -40.32 44.75 -39.47Q44.2 -38.62 43.14 -37.5L20.91 -11.25L42.29 -11.22Q44.15 -11.22 44.98 -10.39Q45.81 -9.56 45.81 -7.75V-3.52Q45.81 -1.65 44.98 -.83Q44.15 0 42.29 0Z');
   const CRESCENT = new Path2D('M.0078 -1A1 1 0 1 0 .9583 .2859A.8 .8 0 0 1 .0078 -1Z');
 
-  const night = { on: false, dark: 0, sky: COLOR.sky[0], ground: COLOR.ground[0], words: COLOR.words[0], toggle, ready, place, tick, paintSky, paintSnores, snore };
+  const night = { on: false, dark: 0, sky: COLOR.sky[0], ground: COLOR.ground[0], words: COLOR.words[0], at, edge: COLOR.sky[0], toggle, ready, place, tick, paintSky, paintSnores, snore };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), button = document.getElementById('night'), bar = document.querySelector('meta[name="theme-color"]'), root = document.documentElement.style;
   let u = 0, since = 0, heard = null, W = 0, line = 0, S = 1;           // u goes from day to night, and "since" is how long it has been dark
 
@@ -28,8 +29,10 @@ window.NIGHT = (() => {
 
   // ---- The colours ----
   const parts = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pairs = Object.entries(COLOR).map(([name, two]) => [name, ...two.map(parts)]);
+  const now = {}, rgb = (c) => `rgb(${c.map(Math.round).join()})`;
+  function at(y) { const k = clamp(y / line, 0, 1) ** DEEP; return u ? rgb(now.sky.map((v, i) => lerp(v, now.low[i], k))) : night.sky; }          // the colour of the sky at this height
   function dye() {
-    night.dark = ease(u); for (const [name, a, b] of pairs) night[name] = `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], night.dark))).join()})`;
+    night.dark = ease(u); for (const [name, a, b] of pairs) night[name] = rgb(now[name] = a.map((v, i) => lerp(v, b[i], night.dark))); if (!u) night.edge = night.sky;
     root.setProperty('--sky', night.sky); root.setProperty('--ground', night.ground); bar?.setAttribute('content', night.sky);         // the page behind the canvas, and the bars around it
   }
 
@@ -66,7 +69,8 @@ window.NIGHT = (() => {
 
   // ---- Paint ----
   function paintSky(ctx) {
-    if (!u) return; const still = calm.matches, n = night.dark; ctx.save(); ctx.fillStyle = '#fff';
+    if (!u) return; const still = calm.matches, n = night.dark, g = ctx.createLinearGradient(0, 0, 0, line); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, at(line * i / 8));
+    night.edge = ctx.fillStyle = g; ctx.fillRect(0, 0, W, line); ctx.save(); ctx.fillStyle = '#fff';          // "edge" is what goes around him: the same sky
     for (const s of stars) {
       const come = still ? 1 : ease((since - STARS.wait - s.late * STARS.spread) / .5), shine = still ? .8 : .56 + .44 * Math.sin(s.at + since * TAU / s.slow), a = come * n * shine * lerp(.6, 1, s.big); if (a < .01) continue;
       ctx.globalAlpha = a; ctx.beginPath();

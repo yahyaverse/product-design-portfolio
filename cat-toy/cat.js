@@ -1,5 +1,6 @@
 // Kengo, a black cat you can pick up by the neck and drop. It always lands on its feet.
 // It steals the letters of its own name, and plays with anything you wave at it. The letters themselves are in things.js.
+// The moon button turns it into night, and then it sleeps. The sky and the z's are in night.js.
 //
 // It arrives as the last letter of "Meet Kengo": a solid o that drops, splats on the line, and gets up as a cat.
 // After that it is always in one of three states:
@@ -9,7 +10,7 @@
 // Any state can cut into any other at any moment. The outline always has the same points in the same order, so
 // whatever is on screen can melt into whatever comes next (see "carry").
 {
-  const DATA = window.CAT_CLIPS, INK = '#0b0b0b', GROUND = '#dbdbdb', EYE = '#fff', TAU = Math.PI * 2;
+  const DATA = window.CAT_CLIPS, INK = '#0b0b0b', EYE = '#fff', TAU = Math.PI * 2;
 
   // ---- The main things to tune. Lengths are in drawing units: the sitting cat is about 180 tall. ----
   const SIZE = { most: 1.15, least: .5 };    // px for each drawing unit, on the biggest and smallest screens
@@ -117,7 +118,7 @@
 
   // ---- The page ----
   const canvas = document.getElementById('cat'), ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS;
+  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS, NIGHT = window.NIGHT;
   function measure() {
     const w = innerWidth, h = innerHeight, safe = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     if (!w || !h) return;
@@ -125,7 +126,7 @@
     W = w; H = h; dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     S = clamp(Math.min(W / 360, H / 620), SIZE.least, SIZE.most);
     line = Math.round(H - safe - Math.max(64 * S, H * .15));
-    const was = { line: was0, size: word.size }; was0 = line; setWords(); Object.assign(T.world, { g: GRAVITY * S * .8, line, wide: W, calm: calm.matches });
+    const was = { line: was0, size: word.size }; was0 = line; setWords(); NIGHT.place(W, line, S, word.box); Object.assign(T.world, { g: GRAVITY * S * .8, line, wide: W, calm: calm.matches });
     for (const o of T.all) { if (o.state === 'home') { o.x = o.home.x; o.y = o.home.y; } else if (before && o.state === 'loose') { o.x *= wide; o.y = line - (was.line - o.y) * word.size / was.size; } } T.wake();
     if (before) { X = state === 'word' ? word.to : clamp(X * wide, edge(), W - edge()); for (const s of [step, ...queue]) if (s) s.x = clamp(s.x * wide, edge(), W - edge()); carry(.2); if (state === 'free' && step?.pace) begin(plan((a) => a.play('sitdown')), .2); }
   }
@@ -205,15 +206,41 @@
   };
   let lately = ['stretch'], sat = true;      // the last few things it did, so it doesn't repeat itself
   function think() {
+    if (NIGHT.on) return bedtime();
     const something = playing(); if (something) return something;
     if (!sat && some(.6)) { sat = true; return plan((a) => a.play('sit', { wait: 2 + Math.random() * 2.4 })); } sat = false;
     const ok = Object.keys(IDEAS).filter((k) => !lately.includes(k) && !(k === 'stretch' && lately.at(-1) === 'nap') && (k !== 'nap' || clock - touched > NAP_AFTER));
     let r = Math.random() * ok.reduce((s, k) => s + IDEAS[k][0], 0); const idea = ok.find((k) => (r -= IDEAS[k][0]) < 0) || 'look';
     lately = [...lately, idea].slice(-3); return plan(IDEAS[idea][1]);
   }
+  // ---- Bedtime ----
+  // At night it only sleeps. Letters don't wake it. Being touched does: it gets up, or lands, gives you a look, and goes back to sleep.
+  const ASLEEP = /^(doze|sleep|stir)$/, brow = (p) => [p[PTS] - dir * 12 * S, p[PTS + 1] - 40 * S, -dir];           // where the z's come out: just above its head, going the way it faces
+  function bedtime() {
+    if (inMouth()) return plan((a) => a.play('putdown', { at: .42, act: () => letDrop() }));            // it puts the letter down first
+    return plan((a) => { if (!ASLEEP.test(step.clip)) a.play('doze'); else if (step.clip === 'sleep') a.play('stir'); a.play('sleep', { times: 3 + Math.floor(Math.random() * 4) }); });
+  }
+  // It has just turned night or day. Whatever it was doing, it finishes or gets up from, and then it goes to sleep, or wakes up.
+  function dusk(on) {
+    if (calm.matches) { if (state === 'free') { fade = { p: shown, t: 0 }; melt = 1; begin(plan((a) => a.play(on ? 'sleep' : 'sit'))); } return; }
+    if (state !== 'free') return; const c = step.clip, turnBack = (then) => { const now = along(step); begin(then); t = (clips[c].length - now) / step.speed; };           // halfway there, it goes back the way it came
+    if (!on) {
+      play.next = Math.max(play.next, clock + 7); play.prey = null; touched = clock;            // it has slept enough: no nap or theft just yet
+      const bed = queue.findIndex((s) => s.clip === 'doze'); if (bed >= 0 && !ASLEEP.test(c)) queue.length = bed;            // it hadn't lain down yet, so it doesn't
+      if (c === 'doze' && !step.back) turnBack(plan((a) => { a.play('doze', { back: true, speed: 1.7 }); a.play('sit', { wait: 1.2 }); }));
+      else if (ASLEEP.test(c)) begin(plan((a) => { a.play('rouse'); a.play('stretch'); a.play('sit', { wait: 1.5 }); }), .3);
+      return;
+    }
+    play.prey = null; if (inMouth()) { if (!/^(take|putdown)$/.test(c)) begin(bedtime(), .3); else queue = []; return; }
+    if (c === 'doze' && step.back) return turnBack([...plan((a) => a.play('doze', { speed: 1 })), ...plan((a) => a.play('sleep', { times: 4 }))]);
+    if (ASLEEP.test(c)) return void (queue = []); if (standUp((a) => a.play('doze'), 1.3)) return;
+    if (BUSY.test(c)) return void (queue = c === 'turn' && queue[0]?.clip === 'turn' ? [queue[0]] : []);
+    begin(plan((a) => { if (step.up || step.pace) a.play('sitdown', { speed: 1.1 }); a.play('doze'); }), .35);
+  }
   // It has just landed. It would like you to know that it meant to do that.
   function react() {
     drops = clock - lastDrop < 9 ? drops + 1 : 1; lastDrop = clock;
+    if (NIGHT.on) return plan((a) => { a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross', wait: 1.1 }); });
     if (drops > 2) { drops = 0; return plan((a) => { const l = a.room(1), r = a.room(-1), d = a.me.dir > 0 ? (l > 0 ? 1 : 0) : r > 0 ? -1 : 0; if (d) a.walk(Math.min(3, d > 0 ? l : r)); a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross' }); a.play('wash'); }); }     // that's enough: it walks off
     return plan((a) => { a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }); a.play(drops > 1 ? 'wash' : pick(['wash', 'wash', 'look'])); });
   }
@@ -291,7 +318,7 @@
     X = x; dir = s.dir; look(d, s, real);
     feel(s.mood || mood.face, pressed ? 1 : s.mood ? 1 : 0); if (pressed) feel('startled');
     if (!s.pace) d.p[PTS + 13] = pressed ? 0 : d.p[PTS + 13];
-    const q = place(d, x, dir); if (s.bat !== undefined && !s.done && along(s) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false, PAWS[s.paw || 'bat']); }
+    const q = place(d, x, dir); if (s.clip === 'sleep' && !pressed) NIGHT.snore(...brow(q), along(s)); if (s.bat !== undefined && !s.done && along(s) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false, PAWS[s.paw || 'bat']); }
     return { q, nape: [x + dir * (d.nape[0] - 126) * S, line + (Math.min(d.nape[1], 190) - 200) * S] };
   }
 
@@ -442,6 +469,7 @@
     else { m = set(Math.min(W * .225, line * .22, 104), HELLO.last); x = Math.max(20, W * .07); y = line * .5; word.lines = [[HELLO.first, x, y - m.size], [HELLO.last, x, y]]; }
     let i = 0; const k = m.size / 100;
     for (const [text, x0, y0] of word.lines) [...text].forEach((c, n) => { if (c === ' ') return; const o = LETTERS[i++]; T.resize(o, k); o.home = { x: x0 + (T.SET[text].at[n] + o.shape.x) * k, y: y0 + o.shape.y * k }; });
+    const [, left, top] = word.lines[0]; word.box = [left, top - 74 * k, left + Math.max(...word.lines.map(([text]) => T.SET[text].wide)) * k, word.lines.at(-1)[2] + 21 * k];
     const fill = O.shape.hole.map((v) => (v + 4) * k);         // a little bigger than the hollow, so no white shows round it
     Object.assign(word, { size: m.size, x: O.home.x, y: O.home.y, fill, tall: O.hull.reduce((most, [, v]) => Math.max(most, Math.abs(v)), 0), r: Math.sqrt(fill[0] * fill[1]) }); word.to = clamp(word.x, edge(), far);
     // When each key is pressed, and where the cursor is after it: [when, x, the baseline]. A space or a new line is a key too. The o is never typed: that's him.
@@ -526,21 +554,22 @@
     if (state !== 'word' || !filled()) for (let n = Math.ceil(dt * 240), i = 0; i < n; i++) { word.bobv += (-900 * word.bob - 16 * word.bobv) * dt / n; word.bob += word.bobv * dt / n; }
     if (O.state === 'home') O.y = O.home.y + word.bob;
   }
+  const letter = (o, halo) => T.paint(ctx, o, NIGHT.words, halo, NIGHT.sky);
   function paintWords(dt, loose) {
     if (!loose) paintGrey(dt);
-    for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home' && o.born) { if (o === O && filled()) paintFull(); else T.paint(ctx, !loose && o.out ? tumbling(o) : o, INK, loose ? 2.5 : 0); }
+    for (const o of T.all) if (loose ? /loose|mouth/.test(o.state) : o.state === 'home' && o.born) { if (o === O && filled()) paintFull(); else letter(!loose && o.out ? tumbling(o) : o, loose ? 2.5 : 0); }
   }
   const tumbling = (o) => { const { p, x, y } = o.out, near = Math.max(0, p); return { ...o, x: o.x + x * near, y: o.y + y * near, a: -1.25 * p, size: o.size * (1 - .82 * p) }; };
   // At first it is a true circle. The letter is a little squarer, so while the weight gathers its corners fill out and its sides draw in.
   function paintFull() {
     const k = ease((word.t - falls()) / HELLO.sag), R = word.tall, disc = (a, b) => { ctx.beginPath(); ctx.ellipse(O.x, O.y, a, b, 0, 0, TAU); };
-    ctx.save(); disc(R * (1 + .3 * k), R * (1 + .3 * k)); ctx.clip(); T.paint(ctx, O, INK, 0); ctx.restore(); ctx.fillStyle = INK; disc(lerp(R, word.fill[0], k), lerp(R, word.fill[1], k)); ctx.fill();
+    ctx.save(); disc(R * (1 + .3 * k), R * (1 + .3 * k)); ctx.clip(); letter(O, 0); ctx.restore(); ctx.fillStyle = INK; disc(lerp(R, word.fill[0], k), lerp(R, word.fill[1], k)); ctx.fill();
   }
   // A letter that is missing leaves a grey copy in its place, so the name can always be read. The place of the letter in your hand is a little darker.
   const GREY = { gone: .15, yours: .3 };
   function paintGrey(dt) {
     const fade = (o, to) => { o.grey = (o.grey || 0) + clamp(to - (o.grey || 0), -dt, dt); ctx.globalAlpha = o.grey; return o.grey > 0; };
-    for (const o of T.all) if (fade(o, o.state === 'home' ? 0 : o.state === 'hand' ? GREY.yours : GREY.gone)) T.paint(ctx, { ...o, ...o.home, a: 0, seen: 1, state: 'grey' }, INK, 0);
+    for (const o of T.all) if (fade(o, o.state === 'home' ? 0 : o.state === 'hand' ? GREY.yours : GREY.gone)) letter({ ...o, ...o.home, a: 0, seen: 1, state: 'grey' }, 0);
     ctx.globalAlpha = 1;
   }
   function paintSplash(dt) {
@@ -638,7 +667,7 @@
   function drop() {
     canvas.style.cursor = ''; touched = clock;
     const high = highOf();
-    if (calm.matches) { fade = { p: shown, t: 0 }; melt = 1; X = clamp(grip.x, edge(), W - edge()); begin(plan((a) => a.play('sit'))); return; }
+    if (calm.matches) { fade = { p: shown, t: 0 }; melt = 1; X = clamp(grip.x, edge(), W - edge()); begin(plan((a) => a.play(NIGHT.on ? 'sleep' : 'sit'))); return; }
     const settle = (clip, more, seconds) => { const d = drawing(clip, 0); X = clamp(grip.x - dir * (d.nape[0] - 126) * S, edge(), W - edge()); begin(plan((a) => a.play(clip, more)), seconds); };
     if (stuck && high < tallness[45]) return settle('sit', { mood: 'calm' }, .3);              // it was hardly lifted: it just sits back down
     if (stuck) return settle('land', { hard: .3, vx: 0 }, .26);
@@ -713,22 +742,28 @@
   // Every frame: has something come up that is worth stopping for?
   const BUSY = /^(land|pinned|take|getup|turn|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
   function notice(dt) {
+    if (NIGHT.on) return;
     const o = inHand(); play.still = o && Math.hypot(o.vx, o.vy) < 45 * S ? play.still + dt : 0;
     if (play.prey && !/loose|home|hand/.test(play.prey.state)) play.prey = null;
     const beaten = step.theft && step.on === o;          // you took the very letter it was about to steal
     if (!o || clock < play.bored || step.watch || step.chase || (BUSY.test(step.clip) && !beaten)) return;
     if (/sleep|stir|doze/.test(step.clip)) { if (play.still < .1 && Math.hypot(o.x - X, o.y - line) < 420 * S) begin(plan((a) => { a.play('rouse'); watch(a); }), .3); return; }        // waving something at it wakes it up
     letDrop(); play.cool = play.rest = .35; play.keen = play.keenV = 0; play.tries = 0; if (o !== play.last) { play.last = o; play.hits = play.swats = 0; } play.spring = clock + away(SPRINGY.first);
-    if (/^(lie|loaf|roll)$/.test(step.clip)) {                                    // lying down, it has to get up first, and from its back it rolls over
-      if (step.hurry) return; const after = plan((a) => { a.play('lie', { back: true, speed: 2.2, hurry: true }); watch(a); });
-      if (step.clip === 'roll') { t *= (step.speed || 1) / 2; Object.assign(step, { speed: 2, hurry: true }); queue = after; return; }
-      const down = step.clip === 'loaf' ? 1 : step.back ? 1 - along(step) / clips.lie.length : along(step) / clips.lie.length; begin(after, .2); t = clips.lie.length * (1 - clamp(down, 0, 1)) / 2.2; return;
+    if (standUp(watch, 2.2)) return;
+    begin(plan((a) => watch(a, step.pace && { up: true })), .25);
+  }
+  // Lying down, on its back or in the middle of a stretch, it has to get up first, and then does the next thing. False if it was doing none of those.
+  function standUp(then, speed) {
+    if (/^(lie|loaf|roll)$/.test(step.clip)) {                                    // from its back it rolls over
+      if (step.hurry) return queue = [step.clip === 'roll' && queue[0], ...plan((a) => then(a))].filter(Boolean), true; const after = plan((a) => { a.play('lie', { back: true, speed, hurry: true }); then(a); });
+      if (step.clip === 'roll') { t *= (step.speed || 1) / 2; Object.assign(step, { speed: 2, hurry: true }); queue = after; return true; }
+      const down = step.clip === 'loaf' ? 1 : step.back ? 1 - along(step) / clips.lie.length : along(step) / clips.lie.length; begin(after, .2); t = clips.lie.length * (1 - clamp(down, 0, 1)) / speed; return true;
     }
     if (step.clip === 'stretch' && along(step) > .3) {          // halfway through a stretch it gets up out of it, only quicker
-      if (step.hurry) return; const u = along(step), up = u < 1.1 ? 2.1 + (1.1 - u) / .8 * .95 : Math.max(u, 2.1); queue = plan((a) => watch(a));
-      if (up !== u) carry(.25, true); Object.assign(step, { from: up, speed: 1.5, hurry: true }); t = 0; return;
+      if (step.hurry) return queue = plan((a) => then(a)), true; const u = along(step), up = u < 1.1 ? 2.1 + (1.1 - u) / .8 * .95 : Math.max(u, 2.1); queue = plan((a) => then(a));
+      if (up !== u) carry(.25, true); Object.assign(step, { from: up, speed: 1.5, hurry: true }); t = 0; return true;
     }
-    begin(plan((a) => watch(a, step.pace && { up: true })), .25);
+    return false;
   }
   // Nothing else to do: is there something to play with, or to steal?
   function playing() {
@@ -901,8 +936,8 @@
     }
     ctx.closePath();
   }
-  // A thin white edge, so it never melts into a letter behind it
-  function paintEdge(p) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.stroke(); }
+  // A thin edge in the colour of the sky, so it never melts into a letter behind it
+  function paintEdge(p) { ctx.strokeStyle = NIGHT.sky; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.stroke(); }
   function paintCat(p) {
     ctx.fillStyle = INK; ctx.beginPath(); trace(p, NEAR, PTS); trace(p, 0, NEAR); ctx.fill();
     // Two plain white shapes. Everything it feels is in how wide, tall and tilted they are, and where they sit on the face.
@@ -924,22 +959,22 @@
   }
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (NIGHT.dark) { ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, H); NIGHT.paintSky(ctx); }
     letOut(dt); paintWords(dt, false); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
-    ctx.fillStyle = GROUND; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever white edges stick out below the line
+    ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
     if (state === 'word' && !written() && cursor.down < 1) paintCaret(); else paintCat(shown);
-    ctx.globalAlpha = 1; paintSplash(dt);
+    ctx.globalAlpha = 1; paintSplash(dt); NIGHT.paintSnores(ctx, state === 'free' && step.clip === 'sleep' && brow(shown));
     if (bud.t < 1) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(bud.x, bud.y, bud.r, 0, TAU); ctx.fill(); }
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, line); ctx.clip(); for (const o of T.all) if (/hand|back/.test(o.state)) T.paint(ctx, o, INK, 2.5); ctx.restore();
-    word.age += dt; const appear = calm.matches ? HELLO.fade : HELLO.appear; if (word.age < appear) { ctx.globalAlpha = 1 - ease(word.age / appear); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, line); ctx.globalAlpha = 1; }          // everything above the line fades in as one
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, line); ctx.clip(); for (const o of T.all) if (/hand|back/.test(o.state)) letter(o, 2.5); ctx.restore();
+    word.age += dt; const appear = calm.matches ? HELLO.fade : HELLO.appear; if (word.age < appear) { ctx.globalAlpha = 1 - ease(word.age / appear); ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, line); ctx.globalAlpha = 1; }          // everything above the line fades in as one
   }
 
   // ---- One moment ----
   let napeNow = [0, 0];
   function tick(dt) {
-    clock += dt; if (!pressed && state === 'free' && !calm.matches) notice(dt);
+    clock += dt; NIGHT.tick(dt, state === 'free' && ASLEEP.test(step.clip)); if (state !== 'word') NIGHT.ready(dusk); if (!pressed && state === 'free' && !calm.matches) notice(dt);
     const { q, nape, turns } = state === 'held' ? held(dt) : state === 'air' ? air(dt) : state === 'word' ? arrive(pressed ? 0 : dt) : free(pressed ? 0 : dt);
     const moved = state === 'held' && heldFor > dt * 1.01 ? [nape[0] - napeNow[0], nape[1] - napeNow[1]] : null; setEyes(q, dt); if (bud.t < 1) sprout(q, nape, dt); napeNow = nape; show(q, dt, turns, moved); moveThings(dt); bob(dt); paint(dt);
   }
@@ -986,6 +1021,7 @@
     else if (pressed?.id === e.pointerId) {   // a tap: it looks up, or wakes up
       pressed = null; canvas.style.cursor = ''; touched = clock;
       if (state === 'word') { word.hurry = true; return; }        // tapped before it fell: it falls now, or as soon as it has quickly typed the rest
+      if (calm.matches && NIGHT.on) return;
       if (/sleep|stir|doze/.test(step.clip)) begin(plan((a) => { a.play('rouse'); a.play('look'); }), .3); else if (/^(sit|look|wash)$/.test(step.clip)) begin(plan((a) => a.play('look')), .2);
     }
   };

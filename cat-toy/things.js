@@ -148,11 +148,11 @@ window.THINGS = (() => {
   // Reduced motion: work out where it ends up, and fade it in there.
   function settle(o) { o.vx = o.vy = 0; for (let i = 0; i < 1200 && !o.asleep; i++) fallOnce(STEP); o.asleep = true; o.vx = o.vy = o.w = 0; o.seen = 0; }
 
-  function paint(ctx, o, ink, halo) {
+  function paint(ctx, o, ink, halo, paper) {           // halo is how wide an edge it has, in the colour of the paper
     ctx.save(); if (o.seen < 1) ctx.globalAlpha *= o.seen; ctx.translate(o.x, o.y); ctx.rotate(o.a);
     if (o.state === 'home' && o.wob) { const y = o.hull.reduce((m, [, v]) => Math.max(m, v), 0); ctx.translate(0, y); ctx.rotate(o.wob); ctx.translate(0, -y); }       // a letter at home rocks on its foot
     const k = o.size, path = outline[o.text]; ctx.translate(-o.shape.x * k, -o.shape.y * k); ctx.scale(k, k);
-    if (halo) { ctx.strokeStyle = '#fff'; ctx.lineWidth = halo * 2 / k; ctx.lineJoin = 'round'; ctx.stroke(path); } ctx.fillStyle = ink; ctx.fill(path); ctx.restore();
+    if (halo) { ctx.strokeStyle = paper; ctx.lineWidth = halo * 2 / k; ctx.lineJoin = 'round'; ctx.stroke(path); } ctx.fillStyle = ink; ctx.fill(path); ctx.restore();
   }
   return { SET, all, world, add, resize, shapeOf, gap, spots, outside, hold, hang, release, goHome, tick, settle, wake, paint };
 })();

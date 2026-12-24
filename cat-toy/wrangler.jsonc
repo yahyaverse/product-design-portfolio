@@ -2,8 +2,8 @@
 {
   "name": "kengo",
   "compatibility_date": "2026-12-01",
-  // Only these eight files go online. They are copied into .site first.
-  "build": { "command": "rm -rf .site && mkdir .site && cp index.html cat.js things.js cat-clips.js preview.png favicon.svg favicon.ico apple-touch-icon.png .site/" },
+  // Only these nine files go online. They are copied into .site first.
+  "build": { "command": "rm -rf .site && mkdir .site && cp index.html cat.js things.js night.js cat-clips.js preview.png favicon.svg favicon.ico apple-touch-icon.png .site/" },
   "assets": { "directory": ".site" },
   "routes": [
     { "pattern": "kengo.ca", "custom_domain": true },

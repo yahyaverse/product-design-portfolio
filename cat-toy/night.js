@@ -6,7 +6,7 @@ window.NIGHT = (() => {
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, out = (u) => 1 - (1 - clamp(u, 0, 1)) ** 3;
 
   // ---- The main things to tune ----
-  const COLOR = { sky: ['#ffffff', '#262629'], ground: ['#dbdbdb', '#3f3f43'], words: ['#0b0b0b', '#f1f1f3'] };       // by day, and by night. The sky is one flat grey. Kengo is black, so the darker it gets, the harder he is to see
+  const COLOR = { sky: ['#ffffff', '#262629'], ground: ['#dbdbdb', '#3f3f43'], words: ['#0b0b0b', '#f1f1f3'], note: ['#6b6b6b', '#d2d2d7'] };       // by day, and by night. The note is the handwritten hint, in the same grey as the moon button. The sky is one flat grey. Kengo is black, so the darker it gets, the harder he is to see
   const DUSK = .9, DAWN = .6;                // seconds for it to get dark, and to get light again
   const MOON = { size: 30, wait: .25, rise: 1.3, from: 44 };          // how big it is, when it starts to come up, how long it takes, and from how far below. In px, on a big screen
   const STARS = { room: 8200, most: 120, wait: .5, spread: 1.8 };     // one star for every so many square px, the most there can be, when the first comes out, and how long until the last has
@@ -17,7 +17,7 @@ window.NIGHT = (() => {
   const Z = new Path2D('M8.81 0Q6.3 0 5.27 -1.02Q4.24 -2.04 4.24 -4.6V-6.27Q4.24 -7.83 4.43 -8.81Q4.61 -9.79 5.14 -10.63Q5.68 -11.47 6.73 -12.61L29.11 -39.22L7.52 -39.25Q5.62 -39.25 4.79 -40.08Q3.96 -40.9 3.96 -42.75V-46.99Q3.96 -48.84 4.79 -49.69Q5.62 -50.54 7.52 -50.54H41.05Q43.61 -50.54 44.64 -49.51Q45.67 -48.49 45.67 -45.89V-43.87Q45.67 -42.29 45.48 -41.3Q45.3 -40.32 44.75 -39.47Q44.2 -38.62 43.14 -37.5L20.91 -11.25L42.29 -11.22Q44.15 -11.22 44.98 -10.39Q45.81 -9.56 45.81 -7.75V-3.52Q45.81 -1.65 44.98 -.83Q44.15 0 42.29 0Z');
   const CRESCENT = new Path2D('M.0078 -1A1 1 0 1 0 .9583 .2859A.8 .8 0 0 1 .0078 -1Z');
 
-  const night = { on: false, dark: 0, sky: COLOR.sky[0], ground: COLOR.ground[0], words: COLOR.words[0], toggle, ready, place, tick, paintSky, paintSnores, snore };
+  const night = { on: false, dark: 0, sky: COLOR.sky[0], ground: COLOR.ground[0], words: COLOR.words[0], note: COLOR.note[0], toggle, ready, place, tick, paintSky, paintSnores, snore };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), button = document.getElementById('night'), bar = document.querySelector('meta[name="theme-color"]'), root = document.documentElement.style;
   let u = 0, since = 0, heard = null, W = 0, line = 0, S = 1;           // u goes from day to night, and "since" is how long it has been dark
 

@@ -1,6 +1,6 @@
 // Kengo, a black cat you can pick up by the neck and drop. It always lands on its feet.
 // It steals the letters of its own name, and plays with anything you wave at it. The letters themselves are in things.js.
-// The moon button turns it into night, and then it sleeps. The sky and the z's are in night.js.
+// The moon button turns it into night, and then it sleeps. The sky and the z's are in night.js. The handwritten hint is in hint.js.
 //
 // It arrives as the last letter of "Meet Kengo": a solid o that drops, splats on the line, and gets up as a cat.
 // After that it is always in one of three states:
@@ -46,7 +46,7 @@
     fade: .4, still: 1.45 };                 // reduced motion: the words fade in instead, and stay this long before he does
 
   // Playing. Times are in seconds, lengths in drawing units.
-  const THIEF = { first: 1.6, rest: [35, 70], loot: 2 };       // how long it sits looking around before it steals the first letter, how long between thefts, and how many it leaves lying around
+  const THIEF = { rest: [35, 70], loot: 2 };                   // how long between thefts, and how many it leaves lying around
   const LEAP = { most: 420, side: 150, pounce: 270 };           // the highest it can jump, how far sideways while it does, and its longest pounce
   const SPRINGY = { first: [.9, 1.6], rest: [2.4, 4.5], most: 2, bored: [7, 12] };      // it would rather watch and swipe than jump: how long it watches first, how long between jumps, how many before it loses interest, and for how long
   const FUMBLE = .35, KEEP = .5;               // how often it misjudges a pounce on something in your hand, and how often you manage to hold on when it leaps and hits it
@@ -118,7 +118,7 @@
 
   // ---- The page ----
   const canvas = document.getElementById('cat'), ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS, NIGHT = window.NIGHT;
+  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS, NIGHT = window.NIGHT, HINT = window.HINT;
   function measure() {
     const w = innerWidth, h = innerHeight, safe = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     if (!w || !h) return;
@@ -128,7 +128,7 @@
     line = Math.round(H - safe - Math.max(64 * S, H * .15));
     const was = { line: was0, size: word.size }; was0 = line; setWords(); NIGHT.place(W, line, S, word.box); Object.assign(T.world, { g: GRAVITY * S * .8, line, wide: W, calm: calm.matches });
     for (const o of T.all) { if (o.state === 'home') { o.x = o.home.x; o.y = o.home.y; } else if (before && o.state === 'loose') { o.x *= wide; o.y = line - (was.line - o.y) * word.size / was.size; } } T.wake();
-    if (before) { X = state === 'word' ? word.to : clamp(X * wide, edge(), W - edge()); for (const s of [step, ...queue]) if (s) s.x = clamp(s.x * wide, edge(), W - edge()); carry(.2); if (state === 'free' && step?.pace) begin(plan((a) => a.play('sitdown')), .2); }
+    if (before) { X = state === 'word' ? word.to : clamp(X * wide, edge(), W - edge()); for (const s of [step, ...queue]) if (s) s.x = clamp(s.x * wide, edge(), W - edge()); carry(.2); if (state === 'free' && step?.pace) begin(plan((a) => a.play('sitdown')), .2); if (HINT.at && state === 'free') placeHint(); }
   }
   const edge = () => Math.min(W / 2, 126 * S);         // how close to the sides it sits, with room for its tail
 
@@ -206,12 +206,20 @@
   };
   let lately = ['stretch'], sat = true;      // the last few things it did, so it doesn't repeat itself
   function think() {
-    if (NIGHT.on) return bedtime();
+    if (NIGHT.on) return bedtime(); if (!HINT.told && !inMouth() && !toy()) return hint();
     const something = playing(); if (something) return something;
     if (!sat && some(.6)) { sat = true; return plan((a) => a.play('sit', { wait: 2 + Math.random() * 2.4 })); } sat = false;
     const ok = Object.keys(IDEAS).filter((k) => !lately.includes(k) && !(k === 'stretch' && lately.at(-1) === 'nap') && (k !== 'nap' || clock - touched > NAP_AFTER));
     let r = Math.random() * ok.reduce((s, k) => s + IDEAS[k][0], 0); const idea = ok.find((k) => (r -= IDEAS[k][0]) < 0) || 'look';
     lately = [...lately, idea].slice(-3); return plan(IDEAS[idea][1]);
+  }
+  // ---- The hint ----
+  // The first time it has nothing to do, it sits still while "you can pick me up" is written next to it. If something comes up before you can have read it, it tries again later.
+  function placeHint() { const { p } = drawing('sit', 0); let top = Infinity; for (let i = 1; i < NEAR; i += 2) top = Math.min(top, p[i]); HINT.place(X + dir * (p[PTS] - 126) * S, line + (top - 200) * S, dir, S, W, word.box[3]); }
+  function hint() { X = clamp(X, edge(), W - edge()); placeHint(); return plan((a) => a.play('sit', { hint: true, gaze: .5, wait: HINT.lasts })); }
+  function writeHint(dt) {
+    const sitting = state === 'free' && !!step.hint, on = calm.matches ? state === 'free' && !HINT.told && !NIGHT.on && !fade : sitting && (pressed || (t > HINT.wait && t < HINT.over)); if (on && !HINT.at) placeHint();
+    if (sitting && t > HINT.over - 1) HINT.told = true; HINT.tick(dt, on, !sitting);
   }
   // ---- Bedtime ----
   // At night it only sleeps. Letters don't wake it. Being touched does: it gets up, or lands, gives you a look, and goes back to sleep.
@@ -540,7 +548,7 @@
       if (after >= 0) { if (ROUND[i + 1] > 0) q[i + 1] = lerp(q[i + 1], line, clamp(u * 4, 0, 1) * Math.sqrt(Math.min(1, ROUND[i + 1]))); q[i + 1] = Math.min(q[i + 1], line); }        // its underside goes flat first
     }
     q[PTS] = x; q[PTS + 1] = y; X = word.to;
-    if (after > splat) { begin(plan((a) => { a.play('rise'); a.play('stretch'); a.play('sit', { wait: THIEF.first }); }), .12); t = 1; play.next = 0; return free(0); }        // the puddle is already there, so the rise starts just before its head comes out
+    if (after > splat) { begin(plan((a) => { a.play('rise'); a.play('stretch'); }), .12); t = 1; play.next = 0; return free(0); }        // the puddle is already there, so the rise starts just before its head comes out
     return { q, nape: [x, lerp(y, line + (PUDDLE.nape[1] - 200) * S, clamp(u, 0, 1))] };
   }
   // Picked straight out of the word, or out of the air on its way down: a small cat grows out of the drop while the drop shrinks into it.
@@ -591,7 +599,7 @@
   const highOf = () => (line - grip.y) / S;              // how high its neck is, in drawing units
 
   function grab() {
-    letDrop(); play.prey = null; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
+    letDrop(); play.prey = null; HINT.told = true; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
     grip.ox = n[0] - hand.x; grip.oy = n[1] - hand.y; grip.since = 0; grip.x = n[0]; grip.y = n[1];
     righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(along(step) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf(); reached.v = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
     if (!stuck) {                            // caught in the air: it hangs from whatever pose and angle it was at, and keeps some of its speed
@@ -730,7 +738,7 @@
 
   // Its eyes follow the thing, and its head tips up or down after it.
   function look(d, s, dt) {
-    const o = calm.matches ? inHand() : s.gaze && (s.on || toy()), k = 1 - Math.exp(-dt * 13), p = d.p; let lx = 0, ly = 0, tilt = 0;
+    const o = calm.matches ? inHand() : s.hint ? HINT.pen() : s.gaze && (s.on || toy()), k = 1 - Math.exp(-dt * 13), p = d.p; let lx = 0, ly = 0, tilt = 0;
     if (o) { const f = dir * (X + dir * (p[PTS] - 126) * S - o.x) / S, up = (line + (p[PTS + 1] - 200) * S - o.y) / S; lx = -clamp(f / 90, -1, 1); ly = -clamp(up / 90, -1, 1); tilt = calm.matches ? 0 : clamp(Math.atan2(up, Math.abs(f) + 60) * .5, -.34, .5) * s.gaze; }
     play.lx += (lx - play.lx) * k; play.ly += (ly - play.ly) * k; play.tilt += (tilt - play.tilt) * k; if (Math.abs(play.lx) + Math.abs(play.ly) + Math.abs(play.tilt) < .004) return;
     p[PTS + 4] = Math.min(1.3, p[PTS + 4] - .7 * play.lx); p[PTS + 5] -= 2.4 * play.ly; const [f, h] = hubOf(d), cx = d.nape[0] - f, cy = d.nape[1] + h;
@@ -960,7 +968,7 @@
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (NIGHT.dark) { ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, H); NIGHT.paintSky(ctx); }
-    letOut(dt); paintWords(dt, false); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
+    letOut(dt); paintWords(dt, false); HINT.paint(ctx, NIGHT.note); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
     ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
@@ -976,7 +984,7 @@
   function tick(dt) {
     clock += dt; NIGHT.tick(dt, state === 'free' && ASLEEP.test(step.clip)); if (state !== 'word') NIGHT.ready(dusk); if (!pressed && state === 'free' && !calm.matches) notice(dt);
     const { q, nape, turns } = state === 'held' ? held(dt) : state === 'air' ? air(dt) : state === 'word' ? arrive(pressed ? 0 : dt) : free(pressed ? 0 : dt);
-    const moved = state === 'held' && heldFor > dt * 1.01 ? [nape[0] - napeNow[0], nape[1] - napeNow[1]] : null; setEyes(q, dt); if (bud.t < 1) sprout(q, nape, dt); napeNow = nape; show(q, dt, turns, moved); moveThings(dt); bob(dt); paint(dt);
+    const moved = state === 'held' && heldFor > dt * 1.01 ? [nape[0] - napeNow[0], nape[1] - napeNow[1]] : null; setEyes(q, dt); if (bud.t < 1) sprout(q, nape, dt); napeNow = nape; show(q, dt, turns, moved); moveThings(dt); bob(dt); writeHint(dt); paint(dt);
   }
 
   // ---- The hand ----
@@ -1021,6 +1029,7 @@
     else if (pressed?.id === e.pointerId) {   // a tap: it looks up, or wakes up
       pressed = null; canvas.style.cursor = ''; touched = clock;
       if (state === 'word') { word.hurry = true; return; }        // tapped before it fell: it falls now, or as soon as it has quickly typed the rest
+      if (step.hint) { t = Math.min(t, HINT.wait + HINT.at); return; }        // the hint carries on from where it is, and then stays as long again
       if (calm.matches && NIGHT.on) return;
       if (/sleep|stir|doze/.test(step.clip)) begin(plan((a) => { a.play('rouse'); a.play('look'); }), .3); else if (/^(sit|look|wash)$/.test(step.clip)) begin(plan((a) => a.play('look')), .2);
     }

@@ -1,6 +1,6 @@
 // Kengo, a black cat you can pick up by the neck and drop. It always lands on its feet.
 // It steals the letters of its own name, and plays with anything you wave at it. The letters themselves are in things.js.
-// The moon button turns it into night, and then it sleeps. The sky and the z's are in night.js. The handwritten hint is in hint.js.
+// The moon button turns it into night, and then it sleeps. The sky and the z's are in night.js. The handwritten notes are in hint.js.
 //
 // It arrives as the last letter of "Meet Kengo": a solid o that drops, splats on the line, and gets up as a cat.
 // After that it is always in one of three states:
@@ -53,7 +53,7 @@
   const SWAT = { quick: [.25, .8], slow: [1.3, 2.9], most: 7, rest: [2.6, 4.6] };       // how long between swats at something lively, and at something that hardly moves; how many before it takes a break, and how long that is
   const JOIN = .3;                           // how long one move takes to melt into the next, in seconds
   const COCKED = .115;                       // where in a swat the paw is drawn back
-  const KEEPS = /^(turn|aim|up|over|raise_|drop|pinned|take|bat\d|pat\d|keen\d|walk|slink|creep)$/;          // moves that must play right to their last frame
+  const KEEPS = /^(turn|about|aim|up|over|raise_|drop|pinned|take|bat\d|pat\d|keen\d|walk|slink|creep)$/;          // moves that must play right to their last frame
 
   // ---- Unpack the outlines ----
   const NEAR = DATA.near * 2, FAR = DATA.far * 2, PTS = NEAR + FAR, ALL = PTS + 14;      // a drawing is every point, then the face
@@ -122,15 +122,18 @@
   function measure() {
     const w = innerWidth, h = innerHeight, safe = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     if (!w || !h) return;
-    const before = W, wide = w / (W || w);
+    const before = W, wide = w / (W || w), out = before && state === 'free' && outside();
     W = w; H = h; dpr = Math.min(3, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     S = clamp(Math.min(W / 360, H / 620), SIZE.least, SIZE.most);
     line = Math.round(H - safe - Math.max(64 * S, H * .15));
     const was = { line: was0, size: word.size }; was0 = line; setWords(); NIGHT.place(W, line, S, word.box); Object.assign(T.world, { g: GRAVITY * S * .8, line, wide: W, calm: calm.matches });
     for (const o of T.all) { if (o.state === 'home') { o.x = o.home.x; o.y = o.home.y; } else if (before && o.state === 'loose') { o.x *= wide; o.y = line - (was.line - o.y) * word.size / was.size; } } T.wake();
-    if (before) { X = state === 'word' ? word.to : clamp(X * wide, edge(), W - edge()); for (const s of [step, ...queue]) if (s) s.x = clamp(s.x * wide, edge(), W - edge()); carry(.2); if (state === 'free' && step?.pace) begin(plan((a) => a.play('sitdown')), .2); if (HINT.at && state === 'free') placeHint(); }
+    if (out) { X = clamp(X * wide, -OUT * S, W + OUT * S); begin(plan((a) => comeIn(a, { steady: true })), .2); if (HINT.at) placeHint(HINT.now); }
+    else if (before) { X = state === 'word' ? word.to : clamp(X * wide, edge(), W - edge()); for (const s of [step, ...queue]) if (s) s.x = clamp(s.x * wide, edge(), W - edge()); carry(.2); if (state === 'free' && step?.pace) begin(plan((a) => a.play('sitdown')), .2); if (HINT.at && state === 'free') placeHint(HINT.now); }
   }
   const edge = () => Math.min(W / 2, 126 * S);         // how close to the sides it sits, with room for its tail
+  const brink = () => Math.min(edge(), 100 * S);       // and how close it walks, before its nose gets there
+  const outside = () => X < edge() - 2 || X > W - edge() + 2;
 
   // ---- Where the cat is ----
   let state = 'word', X = 0, dir = 1;        // X is the middle of the cat; dir is 1 facing left, as drawn, and -1 facing right
@@ -186,40 +189,69 @@
     const a = {
       me, play: add,
       face(d, speed = 1) { if (me.dir === d) return; add('turn', { speed }); me.dir = d; add('turn', { back: true, speed }); },
-      walk(n, more) { if (n < 1) return; add('walk', { pace: wander(n, more?.chase), ...more }); me.x -= me.dir * n * DATA.stride * S; },
+      walk(n, more) { if (n < 1) return; add('walk', { pace: wander(n, more?.chase, more?.steady), ...more }); me.x -= me.dir * n * DATA.stride * S; },
       stroll(n, d) { a.face(d); add('setoff'); a.walk(n); add('sitdown'); },
-      room: (d) => Math.floor((d > 0 ? me.x - edge() : W - edge() - me.x) / (DATA.stride * S)),
+      about() { add('about'); me.dir = -me.dir; add('about', { back: true }); },          // turns round without sitting down
+      room: (d, side = edge()) => Math.max(0, Math.floor((d > 0 ? me.x - side : W - side - me.x) / (DATA.stride * S) + .001)),
     };
     write(a); return steps;
   }
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   // Off to wherever there is more space
-  const wanderOff = (a, far) => { const l = a.room(1), r = a.room(-1), d = l > 0 && r > 0 && Math.abs(l - r) < 2 ? pick([1, -1]) : l > r ? 1 : -1, n = Math.min(d > 0 ? l : r, far); if (n > 0) a.stroll(n, d); else a.play('look'); };
+  const wanderOff = (a, far) => { const l = a.room(1), r = a.room(-1), d = l > 0 && r > 0 && Math.abs(l - r) < 2 ? pick([1, -1]) : l > r ? 1 : -1, n = Math.min(d > 0 ? l : r, far); if (n > 0) a.stroll(n, d); else pace(a); };
+  // Up and down: to one side, round, and back the other way, sometimes twice. It ends where there is room to sit.
+  function pace(a) {
+    const l = a.room(1, brink()), r = a.room(-1, brink()), d = l && r ? (some(.6) ? a.me.dir : -a.me.dir) : l ? 1 : -1, most = d > 0 ? l : r; if (!most) return a.play('look');
+    const leg = (n) => a.walk(n, { steady: true }), any = (n) => 1 + Math.floor(Math.random() * n), first = narrow() ? most : any(Math.min(most, 4)); a.face(d); a.play('setoff'); leg(first); a.about();
+    const more = a.room(a.me.dir, brink()) - first; if (more > 0 && some(.5)) { leg(first + any(Math.min(more, 3))); a.about(); }
+    const stops = [...Array(9).keys()].filter((n) => { const x = a.me.x - a.me.dir * n * DATA.stride * S; return n && x > edge() - 1 && x < W - edge() + 1; }); leg(pick(stops)); a.play('sitdown');
+  }
+  // On a phone there are only a couple of steps from side to side. So for a proper walk it goes out one side, and comes back in from the other.
+  const narrow = () => W < 9 * DATA.stride * S, OUT = 121, IN = 96, GONE = .5;          // how far past the side its middle is when its tail has gone, and when its nose is about to show, and how many strides it is out of sight
+  function round(a) {
+    const d = a.me.dir, stride = DATA.stride * S, x = d > 0 ? a.me.x : W - a.me.x, at = (x + OUT * S) / stride, land = (n) => W + IN * S - (n - at - GONE) * stride;          // as if it goes out on the left
+    const n = pick([...Array(20).keys()].filter((n) => n > at && land(n) > edge() && land(n) < W - edge())), to = d > 0 ? land(n) : W - land(n);
+    a.play('setoff'); const by = to - (a.me.x - d * n * stride); a.walk(n, { steady: true, round: { at, by } }); a.me.x = to; a.play('sitdown');
+  }
+  // Something came up while it was on its way out: it turns round, or carries on in, until all of it can be seen
+  function comeIn(a, more) {
+    const d = X < W / 2 ? -1 : 1, far = d < 0 ? edge() - X : X - W + edge(); if (dir !== d) { a.play('about', { coming: true }); a.me.dir = d; a.play('about', { back: true, coming: true }); }
+    a.walk(Math.max(1, Math.ceil(far / (DATA.stride * S))), { coming: true, ...more });
+  }
   // Everything it does when nobody is playing with it, and how often. In between it mostly just sits.
   const some = (chance) => Math.random() < chance, lieDown = (a, then) => { a.play('lie'); then(); a.play('lie', { back: true, speed: 1.1 }); };
   const IDEAS = {
-    look: [2, (a) => a.play('look')], wash: [2, (a) => a.play('wash')], stroll: [2.5, (a) => wanderOff(a, 1 + Math.ceil(Math.random() * 3))],
+    look: [2, (a) => a.play('look')], wash: [2, (a) => a.play('wash')], stroll: [2.5, (a) => wanderOff(a, 1 + Math.ceil(Math.random() * 4))],
+    pace: [1.8, pace], round: [3, round],
     stretch: [2, (a) => a.play('stretch')],
     loaf: [2.4, (a) => lieDown(a, () => { a.play('loaf', { times: some(.5) ? 2 : 1 }); if (some(.35)) { a.play('roll'); a.play('loaf'); } })],
     roll: [1.4, (a) => lieDown(a, () => { a.play('roll'); if (some(.6)) a.play('loaf'); })],
     nap: [3.2, (a) => { a.play('doze'); a.play('sleep', { times: 2 }); a.play('stir'); a.play('sleep', { times: some(.5) ? 5 : 3 }); a.play('rouse'); if (some(.7)) a.play('stretch'); }],
   };
-  let lately = ['stretch'], sat = true;      // the last few things it did, so it doesn't repeat itself
+  let lately = ['stretch'], sat = true, still = 3;      // the last few things it did, so it doesn't repeat itself, and how many since it last went for a walk. It starts with one, because most people only watch for a minute
+  const WALKS = /^(stroll|pace|round)$/, RESTLESS = .8, MOST = 3, weigh = (k) => IDEAS[k][0] * (WALKS.test(k) ? 1 + RESTLESS * still : 1);          // the longer it has stayed put, the more it feels like a walk, and after three things it always goes for one
   function think() {
-    if (NIGHT.on) return bedtime(); if (!HINT.told && !inMouth() && !toy()) return hint();
+    if (outside() && !calm.matches) return plan((a) => { if (!STANDS.test(step.clip)) a.play('setoff'); comeIn(a, { steady: true }); });
+    if (NIGHT.on) return bedtime(); if (due() && !inMouth() && !toy()) return hint(due());
     const something = playing(); if (something) return something;
-    if (!sat && some(.6)) { sat = true; return plan((a) => a.play('sit', { wait: 2 + Math.random() * 2.4 })); } sat = false;
-    const ok = Object.keys(IDEAS).filter((k) => !lately.includes(k) && !(k === 'stretch' && lately.at(-1) === 'nap') && (k !== 'nap' || clock - touched > NAP_AFTER));
-    let r = Math.random() * ok.reduce((s, k) => s + IDEAS[k][0], 0); const idea = ok.find((k) => (r -= IDEAS[k][0]) < 0) || 'look';
+    if (!sat && some(.45)) { sat = true; return plan((a) => a.play('sit', { wait: 2 + Math.random() * 2.4 })); } sat = false;
+    const ok = Object.keys(IDEAS).filter((k) => !lately.includes(k) && !(k === 'stretch' && lately.at(-1) === 'nap') && (k !== 'nap' || clock - touched > NAP_AFTER) && (k !== 'round' || narrow()) && (still < MOST || WALKS.test(k)));
+    let r = Math.random() * ok.reduce((s, k) => s + weigh(k), 0); const idea = ok.find((k) => (r -= weigh(k)) < 0) || 'look'; still = WALKS.test(idea) ? 0 : still + 1;
     lately = [...lately, idea].slice(-3); return plan(IDEAS[idea][1]);
   }
-  // ---- The hint ----
-  // The first time it has nothing to do, it sits still while "you can pick me up" is written next to it. If something comes up before you can have read it, it tries again later.
-  function placeHint() { const { p } = drawing('sit', 0); let top = Infinity; for (let i = 1; i < NEAR; i += 2) top = Math.min(top, p[i]); HINT.place(X + dir * (p[PTS] - 126) * S, line + (top - 200) * S, dir, S, W, word.box[3]); }
-  function hint() { X = clamp(X, edge(), W - edge()); placeHint(); return plan((a) => a.play('sit', { hint: true, gaze: .5, wait: HINT.lasts })); }
+  // ---- The notes ----
+  // The first time it has nothing to do, it sits still while "you can pick me up" is written next to it. Once you have picked it up and dropped it, it sits down for "grab a letter to play with me".
+  // If something comes up before you can have read a note, it tries again later. If you have already done what it says, it never comes.
+  let dropped = false; const note = HINT.notes, due = () => (!note.pick.told ? 'pick' : dropped && !note.letters.told && pointAt().length ? 'letters' : null);
+  const pointAt = () => LETTERS.filter((o) => o.state === 'home' && o.born && Math.abs(o.home.y - LETTERS[0].home.y) < word.size * .5).map((o) => ({ x: o.home.x, y: o.home.y + Math.min(...o.hull.map(([, v]) => v)) }));          // the letters on the top line that are in their place
+  function placeHint(name) {
+    if (name === 'letters') { const [left, top, right] = word.box; HINT.place(name, pointAt(), S, W, { high: top, middle: word.lines.length > 1 ? (left + LETTERS[HELLO.first.length - 1].home.x) / 2 : (left + right) / 2 }); return; }
+    const { p } = drawing('sit', 0); let top = Infinity; for (let i = 1; i < NEAR; i += 2) top = Math.min(top, p[i]); HINT.place(name, [{ x: X + dir * (p[PTS] - 126) * S, y: line + (top - 200) * S }], S, W, { dir, low: word.box[3] });
+  }
+  function hint(name) { X = clamp(X, edge(), W - edge()); placeHint(name); return plan((a) => a.play('sit', { hint: name, gaze: .5, wait: HINT.lasts })); }
   function writeHint(dt) {
-    const sitting = state === 'free' && !!step.hint, on = calm.matches ? state === 'free' && !HINT.told && !NIGHT.on && !fade : sitting && (pressed || (t > HINT.wait && t < HINT.over)); if (on && !HINT.at) placeHint();
-    if (sitting && t > HINT.over - 1) HINT.told = true; HINT.tick(dt, on, !sitting);
+    const sitting = state === 'free' && step.hint, name = calm.matches ? state === 'free' && !NIGHT.on && !fade && due() : (pressed || (t > HINT.wait && t < HINT.over)) && sitting, on = !!name && (!HINT.at || HINT.now === name);
+    if (on && !HINT.at) placeHint(name); if (sitting && t > HINT.over - 1) note[sitting].told = true; HINT.tick(dt, on, !sitting);
   }
   // ---- Bedtime ----
   // At night it only sleeps. Letters don't wake it. Being touched does: it gets up, or lands, gives you a look, and goes back to sleep.
@@ -242,13 +274,15 @@
     play.prey = null; if (inMouth()) { if (!/^(take|putdown)$/.test(c)) begin(bedtime(), .3); else queue = []; return; }
     if (c === 'doze' && step.back) return turnBack([...plan((a) => a.play('doze', { speed: 1 })), ...plan((a) => a.play('sleep', { times: 4 }))]);
     if (ASLEEP.test(c)) return void (queue = []); if (standUp((a) => a.play('doze'), 1.3)) return;
-    if (BUSY.test(c)) return void (queue = c === 'turn' && queue[0]?.clip === 'turn' ? [queue[0]] : []);
+    if (BUSY.test(c)) return void (queue = /^(turn|about)$/.test(c) && queue[0]?.clip === c ? [queue[0]] : []);
+    if (step.coming) return void (queue = []); if (outside()) return begin(plan((a) => comeIn(a, { steady: true })), .25);          // it comes back in to sleep
     begin(plan((a) => { if (step.up || step.pace) a.play('sitdown', { speed: 1.1 }); a.play('doze'); }), .35);
   }
   // It has just landed. It would like you to know that it meant to do that.
   function react() {
     drops = clock - lastDrop < 9 ? drops + 1 : 1; lastDrop = clock;
     if (NIGHT.on) return plan((a) => { a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross', wait: 1.1 }); });
+    if (due()) return plan((a) => a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }));            // there is a note to write first
     if (drops > 2) { drops = 0; return plan((a) => { const l = a.room(1), r = a.room(-1), d = a.me.dir > 0 ? (l > 0 ? 1 : 0) : r > 0 ? -1 : 0; if (d) a.walk(Math.min(3, d > 0 ? l : r)); a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross' }); a.play('wash'); }); }     // that's enough: it walks off
     return plan((a) => { a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }); a.play(drops > 1 ? 'wash' : pick(['wash', 'wash', 'look'])); });
   }
@@ -256,8 +290,8 @@
 
   // Walking: dawdle, stop with a paw in the air, then hurry. A little different every time.
   // Returns one row per frame: [frame, strides walked, how low it creeps, how curious its eyes are, blink, look x, look y].
-  function wander(all, chase) {              // chasing something, it skips the dawdling
-    const spots = chase ? [] : [1.13, 1.63, 2.13].filter((s) => s < all - 1), stop = spots.length ? pick(spots) : Infinity, pause = .8 + Math.random() * .7;   // .13 and .63: a front paw is up
+  function wander(all, chase, steady) {      // chasing something, it skips the dawdling. A steady walk has no stops and no hurry
+    const spots = chase || steady ? [] : [1.13, 1.63, 2.13].filter((s) => s < all - 1), stop = spots.length ? pick(spots) : Infinity, pause = .8 + Math.random() * .7;   // .13 and .63: a front paw is up
     const rows = []; let d = 0, v = 0, waited = chase ? pause : 0, low = 0, keen = 0, lx = -.4, ly = 0;
     const toward = (now, goal, by) => now + clamp(goal - now, -by, by);
     for (let f = 0; d < all - .001 || low > .01; f++) {
@@ -274,12 +308,12 @@
     }
     return rows;
   }
-  const STANDS = /^(land|getup|take|putdown|setoff|walk)$/, SITS = /^(sit|look|wash|stretch|lie|doze|spy|hunker|turn|bat\d|setoff)$/;       // which moves end standing up, and which start sitting down
+  const STANDS = /^(land|getup|take|putdown|setoff|walk|about)$/, SITS = /^(sit|look|wash|stretch|lie|doze|spy|hunker|turn|bat\d|setoff)$/;       // which moves end standing up, and which start sitting down
   const lasts = (s) => s.wait || s.rush || (s.pace ? s.pace.length / 60 : s.times > 1 ? clips[s.clip].length : (s.until ?? (s.back ? clips[s.clip].length - clips[s.clip].ends().wake / 60 : clips[s.clip].ends().rest / 60)) - (s.from || 0) + (s.hold || 0)) / (s.speed || 1);
   const along = (s) => { const u = t * (s.speed || 1) + (s.from || 0), h = s.hold || 0; return u < COCKED ? u : Math.max(COCKED, u - h); };        // how far into its drawing a step is. A swat can hang for a moment with the paw drawn back
   // From one step to the next: skip the standing still, and keep moving.
   function join(last, next) {
-    if (last.rush || next.rush || (last.clip === 'turn' && next.clip === 'turn')) return;                // turning around swaps left and right, and a leap has its own run-up
+    if (last.rush || next.rush || (last.clip === next.clip && /^(turn|about)$/.test(last.clip))) return;                // turning around swaps left and right, and a leap has its own run-up
     if (next.bat === undefined && !next.wait && !next.watch && !next.pace && !next.from) next.from = (next.back ? clips[next.clip].frames - clips[next.clip].ends().rest : clips[next.clip].ends().wake) / 60;
     if (next.watch && last.bat !== undefined) Object.assign(play, { keen: last.paw === 'pat' ? .5 : 1, keenV: 0, tall: clamp(last.bat - 1, 0, 1) });
     carry(next.bat !== undefined ? .15 : JOIN, true);
@@ -313,7 +347,7 @@
       d = blend(drawing(half ? 'walk' : 'slink', at), drawing(half ? 'slink' : 'creep', at), low * 2 - (half ? 0 : 1));
       d.p[PTS + 4] -= .7 * lx; d.p[PTS + 5] -= 2.4 * ly; d.p[PTS + 13] = wink;
       for (let i = 0; i < 7; i++) d.p[PTS + 6 + i] = lerp(lerp(F.open[i], F.curious[i], keen), F.focus[i], low * .9);       // awake, then curious, then set on where it's going
-      x -= s.dir * gone * DATA.stride * S;
+      x -= s.dir * gone * DATA.stride * S; if (s.round && gone > s.round.at) x += s.round.by;          // out of sight, it goes round to the other side
     } else {
       d = drawing(s.clip, f);
       if (s.clip === 'land') {               // a small drop barely bends its legs; a big one flattens it
@@ -599,7 +633,7 @@
   const highOf = () => (line - grip.y) / S;              // how high its neck is, in drawing units
 
   function grab() {
-    letDrop(); play.prey = null; HINT.told = true; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
+    letDrop(); play.prey = null; note.pick.told = true; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
     grip.ox = n[0] - hand.x; grip.oy = n[1] - hand.y; grip.since = 0; grip.x = n[0]; grip.y = n[1];
     righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(along(step) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf(); reached.v = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
     if (!stuck) {                            // caught in the air: it hangs from whatever pose and angle it was at, and keeps some of its speed
@@ -673,6 +707,7 @@
   // ---- In the air ----
   const fall = { vx: 0, t: 9 };
   function drop() {
+    dropped = true;
     canvas.style.cursor = ''; touched = clock;
     const high = highOf();
     if (calm.matches) { fade = { p: shown, t: 0 }; melt = 1; X = clamp(grip.x, edge(), W - edge()); begin(plan((a) => a.play(NIGHT.on ? 'sleep' : 'sit'))); return; }
@@ -748,16 +783,16 @@
   const watch = (a, more) => a.play('sit', { watch: true, gaze: 1, wait: 9, mood: 'open', ...more });
 
   // Every frame: has something come up that is worth stopping for?
-  const BUSY = /^(land|pinned|take|getup|turn|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
+  const BUSY = /^(land|pinned|take|getup|turn|about|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
   function notice(dt) {
     if (NIGHT.on) return;
     const o = inHand(); play.still = o && Math.hypot(o.vx, o.vy) < 45 * S ? play.still + dt : 0;
     if (play.prey && !/loose|home|hand/.test(play.prey.state)) play.prey = null;
     const beaten = step.theft && step.on === o;          // you took the very letter it was about to steal
-    if (!o || clock < play.bored || step.watch || step.chase || (BUSY.test(step.clip) && !beaten)) return;
+    if (!o || clock < play.bored || step.watch || step.chase || step.coming || (BUSY.test(step.clip) && !beaten)) return;
     if (/sleep|stir|doze/.test(step.clip)) { if (play.still < .1 && Math.hypot(o.x - X, o.y - line) < 420 * S) begin(plan((a) => { a.play('rouse'); watch(a); }), .3); return; }        // waving something at it wakes it up
     letDrop(); play.cool = play.rest = .35; play.keen = play.keenV = 0; play.tries = 0; if (o !== play.last) { play.last = o; play.hits = play.swats = 0; } play.spring = clock + away(SPRINGY.first);
-    if (standUp(watch, 2.2)) return;
+    if (standUp(watch, 2.2)) return; if (outside()) return begin(plan((a) => { comeIn(a, { chase: true }); watch(a, { up: true }); }), .25);
     begin(plan((a) => watch(a, step.pace && { up: true })), .25);
   }
   // Lying down, on its back or in the middle of a stretch, it has to get up first, and then does the next thing. False if it was doing none of those.
@@ -776,7 +811,7 @@
   // Nothing else to do: is there something to play with, or to steal?
   function playing() {
     if (calm.matches) return null;
-    if (inMouth()) return plan((a) => makeOff(a)); const up = /land|getup|setoff|putdown|walk/.test(step.clip);
+    if (inMouth()) return plan((a) => makeOff(a)); const up = /land|getup|setoff|putdown|walk|about/.test(step.clip);
     if (toy() && clock >= play.bored) return plan((a) => watch(a, { up }));
     if (clock < play.next || inHand()) return null; const loose = T.all.filter((o) => o.state === 'loose'), full = LETTERS.filter((o) => o.state !== 'home').length >= THIEF.loot;
     if (loose.length && (full || (stolen && some(.3)))) { play.next = clock + away(THIEF.rest); play.prey = pick(loose); play.tries = 0; return plan((a) => watch(a)); }        // plays with one it already has
@@ -1010,7 +1045,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     const what = e.button || fingers.has(e.pointerId) ? null : pressing(e); if (!what) return;
     if (what !== 'cat') {
-      try { canvas.setPointerCapture(e.pointerId); } catch {} const o = what, mine = o.state === 'mouth'; fingers.set(e.pointerId, { o }); catching(e); T.hold(o, 'hand', e.clientX, e.clientY, null, e.pointerType === 'mouse' ? 0 : LETTER_GAP); touched = clock; play.still = 0; play.cool = .3; play.bored = 0; canvas.style.cursor = 'grabbing';
+      try { canvas.setPointerCapture(e.pointerId); } catch {} const o = what, mine = o.state === 'mouth'; fingers.set(e.pointerId, { o }); catching(e); note.letters.told = true; T.hold(o, 'hand', e.clientX, e.clientY, null, e.pointerType === 'mouse' ? 0 : LETTER_GAP); touched = clock; play.still = 0; play.cool = .3; play.bored = 0; canvas.style.cursor = 'grabbing';
       if (mine && state === 'free') feel('cross'); return;
     }
     point(e); try { canvas.setPointerCapture(e.pointerId); } catch {}

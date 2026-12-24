@@ -32,14 +32,31 @@ def nape(s):
     b = s["body"]; d = b[4, :2] - b[3, :2]
     if np.hypot(*d) < 1: return b[4, :2] - [0, b[4, 2]]              # a puddle has no neck yet: hold it by the top
     d = d / np.hypot(*d); q = A(-d[1], d[0]) + .45 * d; return b[4, :2] + q / np.hypot(*q) * b[4, 2]
+def upturned(g, pins, side):
+    """The outline of a cat on its back, or None if it isn't there yet. On its back its paws come round the top, so going round the outline they are in another
+    order. With the points placed as if it stood up, the legs got too few of them, and some traded places from one frame to the next."""
+    xy = shapely.get_coordinates(shapely.segmentize(shapely.geometry.polygon.orient(g, 1), 1.0).exterior)[:-1]; n = len(xy); i = [int(np.argmin(((xy - q) ** 2).sum(1))) for q in pins]
+    if side == "far":
+        _, hind, front = i; belly = (hind - front) % n                 # the short way, over the belly, from the front paw to the hind paw
+        if belly > .45 * n: return None
+        i, counts, sides = [front + belly // 2, hind, front], (14, 60, 14), 1                 # it starts in the middle of the belly
+    else: i, counts, sides = [i[0], i[1], i[4], i[3], i[2]], (12, 36, 46, 42, 40), None       # an ear, the other ear, the front paw, the hind paw, the tail
+    xy = np.roll(xy, -(i[0] % n), 0); xy = np.r_[xy, xy[:1]]; i = [(k - i[0]) % n for k in i] + [n]; out = []
+    if any(b <= a for a, b in zip(i, i[1:])): return None
+    for k, (a, b, m) in enumerate(zip(i, i[1:], counts)):
+        q = xy[a:b + 1]; d = np.hypot(*np.diff(q, axis=0).T); s = np.r_[0, np.cumsum(d)]
+        if k == sides: mid = (s[1:] + s[:-1]) / 2; edge = np.minimum(mid, s[-1] - mid); s = np.r_[0, np.cumsum(d * (.55 + .45 / (1 + np.exp((edge - 75) / 8))))]      # more points down the legs than along the back, which nobody sees
+        w = np.linspace(0, s[-1], m + 1)[:-1]; out.append(np.c_[np.interp(w, s, q[:, 0]), np.interp(w, s, q[:, 1])])
+    return np.concatenate(out)
 def frame(job):
-    name, i = job; st, eye = at(name, i / FPS); n, f = near(st), far(st)
+    name, i = job; st, eye = at(name, i / FPS); n, f = near(st), far(st); over = [None, None]
     if name == "roll":                                                 # upside down, the far outline goes the long way round behind his belly: leave out the part nobody sees
         u = min(1, max(0, -float(st["hrot"]) / 108)); f = f.intersection(shapely.box(-900, -900, 1200, 200 - 52 * u)); f = max(f.geoms, key=lambda g: g.area) if f.geom_type == "MultiPolygon" else f
+        over = [upturned(n, near_pins(st), "near") if u > .82 else None, upturned(f, far_pins(st), "far") if u > .7 else None]
     ok = not n.is_empty and n.area > 60; okf = ok and not f.is_empty and f.area > 60
-    a = ring(n, near_pins(st), NEAR) if ok else None; b = ring(f, far_pins(st), FAR) if okf else None
+    turned = [o is not None for o in over]; a = over[0] if turned[0] else ring(n, near_pins(st), NEAR) if ok else None; b = over[1] if turned[1] else ring(f, far_pins(st), FAR) if okf else None
     hidden = b is None or shapely.Polygon(b).buffer(0).difference(n.buffer(.6)).area < 1.5
-    return a, b, hidden, [float(v) for v in eye], [float(v) for v in nape(st)]
+    return a, b, hidden, [float(v) for v in eye], [float(v) for v in nape(st)], turned
 
 def even(line, n):
     """The same line as n points, evenly spread."""
@@ -98,6 +115,9 @@ def main(out, only=()):
     start = 'window.CAT_CLIPS = '; clips = json.loads(Path(out).read_text().split(start, 1)[1].rstrip()[:-1])['clips'] if only else {}
     for n, fs in by.items():
         clips[n] = dict(frames=len(fs) - 1, near=packed[n, "near"], far=packed[n, "far"], eyes=thin([f[3] for f in fs], [.12, .12, .01, .3, .03, .15, .15, .2, .2, .6, .04, .02, .12, .06]), nape=thin([f[4] for f in fs], [.3, .3]))
+        for k, side in enumerate(("near", "far")):                     # where the points change their order: the page never draws anything halfway through that
+            swap = [i for i in range(len(fs) - 1) if fs[i][5][k] != fs[i + 1][5][k]]; keys = clips[n][side]["keys"]
+            if swap: clips[n][side]["swap"] = [keys.index(i) for i in swap]; assert all(keys[keys.index(i) + 1] == i + 1 for i in swap), (n, side, swap)
         if n in SCRUBS: clips[n]["bones"] = track(n, len(fs) - 1)
         if J.get(n, {}).get("loop") or n in GAITS: clips[n]["loop"] = True
     data = dict(near=sum(NEAR), far=sum(FAR), grid=m.GRID, stride=STRIDE, clips=clips, held=rig(), faces={k: [round(float(x), 2) for x in v] for k, v in FACES.items()})

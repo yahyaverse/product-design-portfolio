@@ -72,8 +72,8 @@
     // Most drawings hold still for a moment at both ends. "wake" is when it starts to move and "rest" when it has all but arrived, so moves can overlap there.
     const c_ = clips[name], pose = (f) => drawing(name, f).p, off = (a, b) => { let m = 0; for (let i = 0; i < PTS; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
     c_.ends = () => { if (c_.rest !== undefined) return c_; c_.wake = 0; c_.rest = c.frames; if (c.loop || KEEPS.test(name)) return c_; const first = pose(0), last = pose(c.frames); while (c_.wake < 12 && off(pose(c_.wake + 1), first) < 1.5) c_.wake++; while (c_.rest > c.frames - 14 && off(pose(c_.rest - 1), last) < 5) c_.rest--; return c_; };
-    // Going onto its back, its feet move to the other side of the outline and the points trade places. Nothing is drawn halfway through a swap like that.
-    for (const side of [clips[name].near, clips[name].far]) side.swap = side.shapes.map((a, k) => { const b = side.shapes[k + 1] || a; let most = 0; for (let i = 0; i < a.length; i += 2) most = Math.max(most, Math.hypot(b[i] - a[i], b[i + 1] - a[i + 1])); return most > 90 * (side.keys[k + 1] - side.keys[k]); });
+    // Going onto its back, its paws come round to the other side of the outline, and its points change their order. Nothing is drawn halfway through that: each side of it just keeps moving the way it was going.
+    for (const side of ['near', 'far']) clips[name][side].swap = c[side].keys.map((_, k) => !!c[side].swap?.includes(k));
   }
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u;
@@ -88,7 +88,8 @@
   const shapeInto = (out, at, side, f) => {
     let i = 0;
     while (i < side.keys.length - 2 && side.keys[i + 1] <= f) i++;
-    const a = side.shapes[i], b = side.shapes[i + 1] || a; let u = b === a ? 0 : clamp((f - side.keys[i]) / (side.keys[i + 1] - side.keys[i]), 0, 1); if (side.swap[i]) u = Math.round(u);
+    if (side.swap[i]) i += f - side.keys[i] < .5 ? -1 : 1;
+    const a = side.shapes[i], b = side.shapes[i + 1] || a, u = b === a ? 0 : clamp((f - side.keys[i]) / (side.keys[i + 1] - side.keys[i]), -.5, 1.5);
     for (let k = 0; k < a.length; k++) out[at + k] = a[k] + (b[k] - a[k]) * u;
   };
   // One moment of a clip, still in drawing units: every point, then the face (x, y, tilt, size, turn, lift, eye shape, blink).
@@ -563,7 +564,7 @@
   function grab() {
     letDrop(); play.prey = null; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
     grip.ox = n[0] - hand.x; grip.oy = n[1] - hand.y; grip.since = 0; grip.x = n[0]; grip.y = n[1];
-    righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(t * (step.speed || 1) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf(); reached.v = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
+    righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(along(step) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf(); reached.v = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
     if (!stuck) {                            // caught in the air: it hangs from whatever pose and angle it was at, and keeps some of its speed
       const vf = caught ? -dir * fall.vx / S : 0, vd = caught ? (fall.vy + fall.g * fall.t) / S : 0;
       if (caught && was === 'drop' && fall.t < Math.min(INTO, fall.time * .8)) { const back = TAU * Math.round(DOLL.whole / TAU); for (const c of DOLL.all) for (let i = 0; i < c.n; i++) c.a[i] -= back; DOLL.head.a -= back; hang(); }
@@ -574,9 +575,12 @@
     fromAir = 9; if (o) { bud.from = written() ? word.r : Math.max(cursor.a, Math.min(cursor.b, word.r)); bud.t = calm.matches ? 1 : 0; melt = 1; pending = 0; } else carry(righting ? .06 : .2);
   }
   // Picked up while it is on its back, it first rolls the right way up, very fast: the way it came, or the way it was going.
-  let righting = null; const rollAt = (f) => (f > clips.roll.frames - 38 ? f : Math.min(f, 57));
+  // "upside" is which way up its outline is drawn at that moment. A leftover from one way up means nothing on the other, so it is dropped there.
+  let righting = null; const rollAt = (f) => (f > clips.roll.frames - 58 ? f : Math.min(f, 57));
+  const upside = (f) => ['near', 'far'].map((n) => { const side = clips.roll[n]; return side.swap.filter((yes, i) => yes && side.keys[i] + .5 <= f).length; }).join();
   function rightItself(q, dt) {
-    righting.t += dt; const u = righting.t / .2, end = righting.f > 57 ? clips.roll.frames : 0, d = drawing('roll', lerp(righting.f, end, Math.min(1, u))), p = place(d, 0, dir), k = ease((u - .5) / .8); if (k >= 1) { righting = null; return q; }
+    const u = righting.t / .2, end = righting.f > 57 ? clips.roll.frames : 0, f = lerp(righting.f, end, Math.min(1, u)), d = drawing('roll', f), p = place(d, 0, dir), k = ease((u - .5) / .8); if (k >= 1) { righting = null; return q; }
+    righting.t += dt; if (upside(f) !== upside(righting.f)) melt = 1;
     const x = grip.x - dir * (d.nape[0] - 126) * S, y = Math.min(0, grip.y - line - (d.nape[1] - 200) * S); for (let i = 0; i < PTS + 2; i += 2) { p[i] += x; p[i + 1] += y; }
     for (let i = 0; i < ALL; i++) q[i] = lerp(p[i], q[i], k); return q;
   }

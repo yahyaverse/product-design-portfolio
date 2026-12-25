@@ -24,6 +24,9 @@ What the rounds had in common:
 
 | Question | Where it stands |
 |---|---|
+| Can you hear the thump on a real phone? | Settled: the softest one, with puffs. By measurement it's about as loud as one typed key on a phone's speaker. Live since December 25, 2026. Nobody has said yet. |
+| Is he mischievous enough now, or too much? | Live since December 25, 2026. Nobody has said yet. |
+| Does the head-only share picture read as a cat? | Live since December 25, 2026. Not seen in a real message yet. |
 | Do the sounds work well on a real phone? | Live since December 25, 2026. Checked in browser tests and by measuring, not by ear on a phone. |
 | Can you stroke him on a phone without picking him up? | New rule live since December 24, 2026. It worked in simulations. Nobody has said yet how it feels on a real phone. |
 | Should the change log be on the site? | Page and link built, then hidden: "hide the changelog for now". |
@@ -248,15 +251,71 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 - The new one is that same moment, 3.3 seconds into the rise, when one eye is wider than the other ([new one](pictures/share-picture-peeking.png)). No words, because the link's title already says "Meet Kengo".
 - Live since December 25, 2026. He's in the middle, so apps that cut it square keep all of him.
 - The site's own outline looked bumpy four times as big, so this one is drawn from his smooth original, with the neck tidied by hand.
+- **Changed the same day:** seen in a real message, "it doesn't look like a cat because the arms look weird. Maybe we just do the head? On a static image the head from blob isn't clear." When he moves, the black at the sides is a puddle. In a still picture it looks like two flat arms.
+- Now, and live since the same day, it's the head from the site's icon, behind the ledge ([picture](pictures/share-picture-head.png)). Tried and dropped: showing his chin (a head on a table), and hiding him up to the eyes (the ledge cut them off).
 
 ### 16. Counting who plays
 
 **Asked:** "do we have that counter of people that have played with kengo?" There was only Cloudflare's count of visits. Choices: hidden, or a line on the page. **Settled:** "Yes, but hidden".
 
 - Live since December 25, 2026. One is added the first time someone picks him up, pets him or takes a letter, once in each browser. It starts from 0.
+- **"so it didn't count all the visits from my friends?"** No. It started on December 25, 2026, after most of them had been, and it counts playing, not visits. They count the next time they play. Cloudflare's own count has the earlier visits.
 - It keeps one number. Not who it was, and not when. The browser remembers it has been counted.
 - To read it, open kengo.ca/played. Nothing links there, but anyone who knows the address can read it.
 - **A funny bug:** Kengo has his own "fetch", for going to get a letter, and it had replaced the browser's. So asking for one more sent him after a letter, and nothing was counted.
+
+### 17. A bit more mischief
+
+**Asked:** "his personality seems to be sleepier. Maybe we can make him a bit more mischievous when a user isn't interacting with him? Just a bit more."
+
+- **Measured first**, 40 minutes left alone: asleep 27% of the time and lying down 13%. He stole two letters and then never again.
+- **Less sleep:** naps are shorter, rarer, and wait 50 seconds instead of 25. Now he's asleep about 11% of the time.
+- **New habit:** he goes up to a letter he already knocked down, bats it across the floor, watches it go, and then washes as if nothing happened.
+- **Running off with it:** a letter up against the side can't slide, so he picks it up, turns round and carries it off. Before, he put it down in the same spot.
+- **Stealing:** up to three letters lying around instead of two, a little more often.
+- **Not more jumping:** that was turned down earlier. It's still about 2 jumps in five minutes.
+- **Live** since December 25, 2026.
+
+### 18. A thump when he lands
+
+**Asked:** "can we add a thump when you drop him on the ground with little friction dust marks?"
+
+**The thump, to choose from** ([version 21](versions/21-thumps-and-dust/index.html)). All three are our own, and equally loud:
+
+- **Soft:** one low, padded thump. Claude's pick, because it's the closest to what was asked.
+- **Paws:** two light pats, front paws and then back, the way a cat really lands.
+- **Floor:** a thump with a hollow wooden floor under it.
+
+**The dust, to choose from** ([picture](pictures/thump-dust.png)):
+
+- **Puffs:** small round clouds that swell and shrink away. Claude's pick: they're round and flat like he is.
+- **Lines:** three short strokes on each side, like in a comic.
+
+**Settled:** "use soft and puffs, but can we make it even a bit softer? Cats are quiet when they land."
+
+- Two quieter ones were made to compare with it ([version 22](versions/22-softer-thumps/index.html)): **Softer**, about 5 decibels down, and **Softest**, about 9 down, or half as loud. Claude suggested Softer. **Settled:** "Use Softest".
+- Both swell up for a moment instead of starting with a knock, and the brightest part of the sound is gone.
+- The first try was quieter but hissed more, so it didn't sound softer. The hiss is out.
+- The first Soft, Paws, Floor and Lines are still playable in version 21.
+
+**How it works:**
+
+- The further he falls, the louder and lower the thump, and the bigger the dust.
+- Thrown sideways, he slides a little. More dust goes the way he's going, and he leaves a small puff behind him.
+- At first it was only for when you drop him, and he landed his own jumps silently, "as a cat should". That was Claude's choice, and it changed (below). Put down gently, with his feet already on the ground, he makes no sound.
+- With reduced motion he fades down instead of falling, so there's no thump and no dust.
+- A phone's speaker can't play a note that low, so the first thumps would have been quieter than a key there. More of the sound is now higher up.
+- **Asked later:** "does this use ruido?" The thump doesn't: its numbers are our own. It is played the way ruido plays its sounds, with the same small room around it. The keys, the ball and his paw on a letter are ruido's own sounds, and the purr is ours too.
+- **Tried and dropped:** puffs and lines together (too busy), and smaller puffs (they looked like crumbs, and his head hid the front ones).
+- **Live** since December 25, 2026.
+
+**His own jumps too:** "also when he jumps himself and lands, we should hear the thump".
+
+- It's the same thump, and only how hard he comes down makes it louder. A leap at a letter in the words is in the middle of the range, and a low pounce is near the quiet end.
+- When he pounces and catches the letter, you hear the tap of his paw and the thump together.
+- The dust is still only for when you drop him. Only the sound was asked for.
+- The preview got a "Make him jump" button, because left alone he only jumps about twice in five minutes.
+- **Live** since December 25, 2026 ("Update kengo.ca").
 
 ## How we worked
 
@@ -278,9 +337,9 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 
 ## The saved versions
 
-Open any `index.html` in [versions](versions/) in a browser and it runs. They share the drawings in `versions/clips/`. Versions 10 to 12 are about phones, so make the window narrow, and version 15 only shows its problem with touch. Versions 16 and 17 have buttons at the bottom to switch between the sounds, 18 has the two ways to start, 19 has the cursor turning into the ball, and 20 can show the petting note straight away.
+Open any `index.html` in [versions](versions/) in a browser and it runs. They share the drawings in `versions/clips/`. Versions 10 to 12 are about phones, so make the window narrow, and version 15 only shows its problem with touch. Versions 16 and 17 have buttons at the bottom to switch between the sounds, 18 has the two ways to start, 19 has the cursor turning into the ball, 20 can show the petting note straight away, 21 has the thumps and the dust, and 22 the softer thumps.
 
-More pictures: [the letters drawn stroke by stroke](pictures/stroke-by-stroke.png), [the three phone sketches](pictures/phone-sketches.png), [the walk, old and new](pictures/walk-old-new.png), [the note sizes](pictures/note-sizes.png), [petting](pictures/petting.png) and [hearts](pictures/hearts.png).
+More pictures: [the letters drawn stroke by stroke](pictures/stroke-by-stroke.png), [the three phone sketches](pictures/phone-sketches.png), [the walk, old and new](pictures/walk-old-new.png), [the dust when he lands](pictures/thump-dust.png), [the note sizes](pictures/note-sizes.png), [petting](pictures/petting.png) and [hearts](pictures/hearts.png).
 
 Two that shipped are in git instead: the rolling ball in its final form (`d373433`) and the gradient sky (`68f288d`).
 

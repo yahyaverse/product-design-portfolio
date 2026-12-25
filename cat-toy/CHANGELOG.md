@@ -2,6 +2,13 @@
 
 What changed on [kengo.ca](https://kengo.ca), newest first. Written for visitors, so entries can go on the site as they are.
 
+## A soft landing, and more mischief — 2026-12-25
+
+- Drop Kengo and he lands with a soft thump and a little dust. The higher the drop, the more there is of both.
+- He makes the same thump when he lands from his own jumps.
+- Left alone, he naps less. He bats the letters he's knocked down across the floor, or picks one up and carries it off.
+- When you share a link to kengo.ca, the picture shows just his head, peeking over the ledge.
+
 ## A new picture, and a count — 2026-12-25
 
 - When you share a link to kengo.ca, the picture shows Kengo peeking over the ledge.

@@ -802,9 +802,9 @@
   }
   function touchDown() {
     const F = fall, hit = F.vy + F.g * F.time, over = F.kind === 'over', [mx] = middle(drawing(over ? 'pinned' : 'land', 0).p), x = F.x + (F.top ? F.vx * F.top + F.after * (F.time - F.top) : F.vx * F.time) - dir * (mx - 126) * S;
-    X = F.kind === 'drop' ? x : clamp(x, ...reachable(dir)); if (over) return landed();
-    const hard = clamp(.3 + hit / S / 1700, .35, 1); let dropped;
-    if (F.kind === 'drop') { dropped = clamp((hard - .4) / .6, 0, 1); SOUND.thump(dropped); DUST.kick(...soles(), S, dropped, F.vx); }          // you dropped him. When he jumps down himself, he lands as quietly as a cat
+    X = F.kind === 'drop' ? x : clamp(x, ...reachable(dir)); const hard = clamp(.3 + hit / S / 1700, .35, 1), much = clamp((hard - .4) / .6, 0, 1); let dropped;
+    SOUND.thump(much); if (over) return landed();          // the same thump for his own jumps as when you drop him: only how hard he comes down makes it louder
+    if (F.kind === 'drop') { dropped = much; DUST.kick(...soles(), S, much, F.vx); }          // the dust is only for when you drop him
     begin(plan((a) => a.play('land', { dropped, hard, vx: (F.top ? F.after : F.vx) * .5, leapt: F.kind === 'up', speed: F.kind === 'up' ? 1.35 : 1 })), .07);
     F.vx = 0; return free(0);
   }

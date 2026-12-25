@@ -302,12 +302,20 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 
 - The further he falls, the louder and lower the thump, and the bigger the dust.
 - Thrown sideways, he slides a little. More dust goes the way he's going, and he leaves a small puff behind him.
-- Only when you drop him. When he jumps down by himself he lands silently, as a cat should. Put down gently, with his feet already on the ground, he makes no sound either.
+- At first it was only for when you drop him, and he landed his own jumps silently, "as a cat should". That was Claude's choice, and it changed (below). Put down gently, with his feet already on the ground, he makes no sound.
 - With reduced motion he fades down instead of falling, so there's no thump and no dust.
 - A phone's speaker can't play a note that low, so the first thumps would have been quieter than a key there. More of the sound is now higher up.
 - **Asked later:** "does this use ruido?" The thump doesn't: its numbers are our own. It is played the way ruido plays its sounds, with the same small room around it. The keys, the ball and his paw on a letter are ruido's own sounds, and the purr is ours too.
 - **Tried and dropped:** puffs and lines together (too busy), and smaller puffs (they looked like crumbs, and his head hid the front ones).
 - **Live** since December 25, 2026.
+
+**His own jumps too:** "also when he jumps himself and lands, we should hear the thump".
+
+- It's the same thump, and only how hard he comes down makes it louder. A leap at a letter in the words is in the middle of the range, and a low pounce is near the quiet end.
+- When he pounces and catches the letter, you hear the tap of his paw and the thump together.
+- The dust is still only for when you drop him. Only the sound was asked for.
+- The preview got a "Make him jump" button, because left alone he only jumps about twice in five minutes.
+- **Live** since December 25, 2026 ("Update kengo.ca").
 
 ## How we worked
 

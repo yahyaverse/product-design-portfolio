@@ -1,7 +1,8 @@
 // A baking timer inside the Bake step. Slide the ticks to set it, press Start, and it rings when it is time to check.
 // The idea comes from Raul Dronca's timer (rauldronca.com/craft/timer-widget). The ticks move like the ruler's: they rise
 // into a wave, and its peak shows the time. The spring and the shape of the wave are from recipe.js, the rolling digits from digits.js.
-// The HTML only has <div class="timer" data-from="13" data-to="17" data-what="cookies">, with the shortest and longest time in minutes.
+// The HTML only has <div class="timer" data-from="13" data-to="17" data-what="cookies" data-zoom="1.38">, with the shortest and
+// longest time in minutes. The zoom is for the picture on your phone: how much bigger the food has to be to fill it.
 
 (() => {
   // ---- Settings ----
@@ -10,7 +11,7 @@
   const rounds = 27;                               // How many times the bell plays, 2.2 seconds apart. That is a minute, unless you stop it.
 
   const box = document.querySelector('.timer');
-  const least = Number(box.dataset.from), most = Number(box.dataset.to), what = box.dataset.what;
+  const least = Number(box.dataset.from), most = Number(box.dataset.to), what = box.dataset.what, zoom = Number(box.dataset.zoom);
   // Usually it is set in half minutes. A long bake has more minutes to fit, so it gets whole minutes and fewer ticks for each.
   const [by, ticksPerMinute] = most - least > 10 ? [1, 3] : most - least > 5 ? [0.5, 6] : [0.5, 10];
   const memory = `baking-${what}`;                 // Each recipe remembers its own timer.
@@ -161,19 +162,19 @@
     play();
   };
   // The Dynamic Island has no room for words, but the picture in it is ours. So the minutes that are left are drawn on the food,
-  // and it is drawn again every minute. The background is black, like the island, so you only see the food. Without a background,
-  // an iPhone makes it white. When it is time, the number goes away and the food lights up.
+  // and it is drawn again every minute. The food fills the whole picture, because an iPhone makes any background visible: a clear one
+  // turns white, and a black one turns grey. When it is time, the number goes away and the food lights up.
   const canvas = document.createElement('canvas'), size = 512, food = new Image(); // An iPhone likes a picture of 512 pixels.
   canvas.width = canvas.height = size;
   let drawn = 0; // The number in the picture. 0 is no number.
   const picture = () => {
-    const pen = canvas.getContext('2d'), scale = size / Math.max(food.naturalWidth, food.naturalHeight);
+    const pen = canvas.getContext('2d'), scale = (zoom * size) / Math.max(food.naturalWidth, food.naturalHeight);
     const width = food.naturalWidth * scale, height = food.naturalHeight * scale;
-    pen.fillStyle = '#000';
+    pen.fillStyle = '#000'; // Only for the very corners, which the phone cuts off.
     pen.fillRect(0, 0, size, size);
     pen.drawImage(food, (size - width) / 2, (size - height) / 2, width, height);
     if (drawn) {
-      pen.fillStyle = 'rgb(0 0 0 / 0.42)'; // Darkens the food, so the number is easy to read.
+      pen.fillStyle = 'rgb(0 0 0 / 0.36)'; // Darkens the food, so the number is easy to read.
       pen.fillRect(0, 0, size, size);
       pen.fillStyle = '#fff';
       pen.font = `700 ${size * 0.68}px Allo`;

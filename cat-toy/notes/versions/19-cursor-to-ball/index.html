@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kengo: five sounds for the cursor turning into the ball</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <style>
+    /* The two colours are set by night.js. */
+    :root { color-scheme: light; --sky: #fff; --ground: #dbdbdb; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    html, body { height: 100%; margin: 0; background: var(--sky); }
+    /* The page never scrolls, zooms or selects: every touch belongs to the cat. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: var(--safe-bottom); box-sizing: border-box; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    /* Safari on the iPhone paints its bars in the colour of whatever is pinned to the edge of the page: the sky above, the ground below.
+       It needs 5px to go by. From https://joshpuckett.me/seamless-mobile-safari. */
+    .edge { display: none; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; }
+    .edge.top { top: -7px; background: var(--sky); }
+    .edge.bottom { bottom: -7px; background: var(--ground); }
+    @supports (-webkit-touch-callout: none) { .edge { display: block; } }
+    /* The top right corner: X, the sound, and the moon that turns it into night. Each one is bigger than its picture, so it's easy to hit. */
+    #corner { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); display: flex; color: #6b6b6b; transition: opacity .4s ease; }
+    #corner[hidden] { display: none; }
+    @starting-style { #corner { opacity: 0; } }
+    #corner.dark { color: #d2d2d7; }
+    #corner > * { width: 48px; height: 48px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: color .2s ease, transform .16s ease-out; }
+    #corner > :active { transform: scale(.94); }
+    #corner > :focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    #corner svg { grid-area: 1 / 1; width: 24px; height: 24px; }
+    /* Every icon has a soft body and one crisp detail: the speaker its waves, the moon a star, the sun its rays. After https://www.rauldronca.com/craft/system-settings. */
+    #corner .soft { opacity: .6; }
+    /* The sun takes the moon's place. They turn as they swap, and the star or the rays come out last. */
+    #night svg, #night .star, #night .rays { transition: opacity .2s ease-out, transform .35s cubic-bezier(.23, 1, .32, 1); }
+    #night .star { transform-origin: 17.6px 6.4px; transition-delay: .1s; }
+    #night .rays { transform-origin: 12px 12px; transition-delay: .06s; }
+    #night .sun, #night[aria-pressed="true"] .moon { opacity: 0; transform: scale(.6) rotate(-45deg); }
+    #night[aria-pressed="true"] .sun { opacity: 1; transform: none; }
+    #night[aria-pressed="true"] .star, #night[aria-pressed="false"] .rays { transform: scale(.4); transition-delay: 0s; }
+    /* With the sound off, the waves go back into the speaker, it moves to the middle, a little bigger, and a line is drawn through it. The wider line under it, in the colour of the sky, keeps the two apart. */
+    #sound .soft { transform-origin: 8.1px 12px; transition: transform .25s cubic-bezier(.23, 1, .32, 1); }
+    #sound .wave { transform-origin: 12.6px 12px; transition: opacity .2s ease-out .05s, transform .3s cubic-bezier(.23, 1, .32, 1) .05s; }
+    #sound .wave + .wave { transition-delay: .11s; }
+    #sound .line { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .25s cubic-bezier(.23, 1, .32, 1), opacity .1s ease-out; }
+    #sound[aria-pressed="true"] .line { stroke-dashoffset: 1; opacity: 0; }
+    #sound[aria-pressed="false"] .soft { transform: translateX(3.9px) scale(1.12); }
+    #sound[aria-pressed="false"] .wave { opacity: 0; transform: scale(.3); transition-duration: .15s; transition-delay: 0s; }
+    @media (hover: hover) and (pointer: fine) { #corner > :hover { color: #0b0b0b; } #corner.dark > :hover { color: #fff; } }
+    @media (prefers-reduced-motion: reduce) { #corner *, #corner > * { transition: opacity .2s ease, color .2s ease !important; } #corner > :active, #night svg, #night .star, #night .rays { transform: none !important; } }
+  </style>
+  <style>
+    #try { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 6px; font: 500 13px/1 -apple-system, "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
+    #try > * { pointer-events: auto; } #try fieldset { display: flex; margin: 0; padding: 2px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .6); }
+    #try label { position: relative; } #try input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } #try span, #try button { display: block; padding: 9px 8.5px; border-radius: 8px; color: #4a4a4a; white-space: nowrap; }
+    #try input:checked + span { background: #0b0b0b; color: #fff; } #try input:focus-visible + span, #try button:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+    #try button { border: 0; font: inherit; background: #fff; color: #0b0b0b; padding: 11px 10px; border-radius: 10px; cursor: pointer; } #try button:active { transform: scale(.97); }
+  </style>
+</head>
+<body>
+  <canvas id="cat" role="img" aria-label="Meet Kengo, a black cat you can pet, or pick up by the neck and drop. He always lands on his feet. He steals the letters of his name, and chases any letter you wave at him."></canvas>
+  <div id="corner" hidden>
+    <a id="x" href="https://x.com/yahyazephyr" target="_blank" rel="noopener" aria-label="@yahyazephyr on X">
+      <svg viewBox="-4 -4 32 32" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <button id="sound" type="button" aria-label="Sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="soft" d="M4.4 10h3l4.4-3.3v10.6L7.4 14h-3z" fill="currentColor" stroke-width="2.8"/><path class="wave" d="M16.4 9.7a3.7 3.7 0 0 1 0 4.6"/><path class="wave" d="M18.9 7.2a7.4 7.4 0 0 1 0 9.6"/><path class="line" pathLength="1" d="M4.4 19.6 19.6 4.4" stroke="var(--sky)" stroke-width="4.6"/><path class="line" pathLength="1" d="M4.4 19.6 19.6 4.4"/></svg>
+    </button>
+    <button id="night" type="button" aria-label="Night" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="soft" d="M8.9 4.72A8.4 8.4 0 1 0 19.1 15.65A.95 .95 0 0 0 17.74 14.5A5.88 5.88 0 0 1 9.96 6.15A.95 .95 0 0 0 8.9 4.72Z"/><path class="star" d="M17.6 2.9Q18.3 5.7 21.1 6.4Q18.3 7.1 17.6 9.9Q16.9 7.1 14.1 6.4Q16.9 5.7 17.6 2.9Z" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle class="soft" cx="12" cy="12" r="4.9" stroke="none"/><path class="rays" d="M20.3 12L21.5 12M17.87 17.87L18.72 18.72M12 20.3L12 21.5M6.13 17.87L5.28 18.72M3.7 12L2.5 12M6.13 6.13L5.28 5.28M12 3.7L12 2.5M17.87 6.13L18.72 5.28"/></svg>
+    </button>
+  </div>
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="edge bottom" aria-hidden="true"></div>
+  <script src="../clips/clips-7.js"></script>
+  <script src="things.js"></script>
+  <script src="sound.js"></script>
+  <script src="night.js"></script>
+  <script src="hearts.js"></script>
+  <script src="hint.js"></script>
+  <script src="cat.js"></script>
+  <div id="try">
+    <fieldset aria-label="How the cursor turns into the ball"><label><input type="radio" name="turn" value="now"><span>Now</span></label><label><input type="radio" name="turn" value="drop"><span>Drop</span></label><label><input type="radio" name="turn" value="slide" checked><span>Slide</span></label><label><input type="radio" name="turn" value="double"><span>Double</span></label><label><input type="radio" name="turn" value="spring"><span>Spring</span></label><label><input type="radio" name="turn" value="key"><span>Key</span></label><label><input type="radio" name="turn" value="none"><span>None</span></label></fieldset>
+    <button type="button" id="ball">Turn into the ball</button><button type="button" id="all">Play it all</button>
+  </div>
+  <script>
+    { const box = document.getElementById('try'), pick = () => box.querySelector(':checked').value; box.addEventListener('change', () => TRY.turn(pick())); document.getElementById('ball').addEventListener('click', () => TRY.turn(pick())); document.getElementById('all').addEventListener('click', () => TRY.again(pick())); }
+  </script>
+</body>
+</html>

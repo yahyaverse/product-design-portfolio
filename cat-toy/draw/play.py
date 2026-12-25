@@ -97,14 +97,15 @@ S["flop"] = but({k: S["loaf"][k] * .45 + S["back"][k] * .55 for k in S["loaf"]},
     b1=((178, 164, 22), (180, 172, 13), (168, 184, 9), (154, 188, 8)), b2=((172, 166, 19), (170, 176, 12), (158, 186, 8.8), (146, 189, 8)))
 paws = lambda a, b, c, d: dict(f1=S["back"]["f1"] + np.outer([0, .5, 1, 1.2], [a, abs(a) * .25, 0]), f2=S["back"]["f2"] + np.outer([0, .5, 1, 1.2], [b, abs(b) * .25, 0]), b1=S["back"]["b1"] + np.outer([0, .5, 1, 1.2], [c, 0, 0]), b2=S["back"]["b2"] + np.outer([0, .5, 1, 1.2], [d, 0, 0]))
 S["wrig0"] = but(S["back"], hrot=S["back"]["hrot"] + 9, **paws(-9, 7, 8, -6)); S["wrig1"] = but(S["back"], hrot=S["back"]["hrot"] - 7, **paws(8, -8, -7, 7))
-# Turning round on its feet: the head comes round first, the body follows, and in the middle it stands facing you. That drawing is the same on both sides, so the other half is this one mirrored and backwards.
-S["veer"] = but(stood, body=((163, 129, 35), (147, 122, 37), (130, 120, 36), (114, 117.5, 32), (102, 104, 28)), head=(90, 86), hrot=-1, turn=.35, tail=(177, 118, 98, 40, 34, 20, 52, 16, 12.5, 16), crease=(20, 7, 26),
-    b1=hind(162, 130, 136), b2=hind(162, 130, 168, th=.95), f1=fore(114, 125, 104), f2=fore(118, 125, 134, th=.95))
-two = lambda x: ((126 + (x - 126) * .8, 128, 21), (126 + (x - 126) * .92, 154, 13), (x, 175, 9.2), (x, 191, 8.4))
-S["facing"] = but(stood, body=((126, 134, 33), (126, 128, 35.5), (126, 121, 35), (126, 113, 32), (126, 101, 28)), head=(126, 85), hrot=0, turn=0, tail=(126, 122, 40, 90, 0, 0, 0, 12, 11, 12), crease=(14, 7, 22), b1=two(113), f1=two(113), b2=two(139), f2=two(139))
+ALL.update(S)
+# ---------- being petted ----------
+# He pushes his head up into your hand: forwards when it is in front of him, back when it is behind his ears. The page blends between the two, so his head follows your hand.
+S["nuz0"] = but(S["sit"], body=reaching(-7, -3), head=S["sit"]["head"] + A(-12, -1), hrot=-12, turn=.62, ears=(.86, .94), tail=(176, 184, 118, -2, 24, 80, 66, 15, 12.5, 17))
+S["nuz1"] = but(S["sit"], body=reaching(6, -6), head=S["sit"]["head"] + A(9, -8), hrot=13, turn=.5, ears=(.94, .84), tail=(176, 184, 118, -2, 24, 80, 66, 15, 12.5, 17))
 ALL.update(S)
 PLAY.update(
-    about=([(0, "stood"), (.04, "stood"), (.27, "veer"), (.5, "facing"), (.57, "facing")], [(0, "open"), (.32, "open"), (.46, "asleep"), (.57, "asleep")]),
+    pet0=([(0, "nuz0"), (4.4, "nuz0")], [(0, "content"), (4.4, "content")], dict(sway=1, loop=1)),
+    pet1=([(0, "nuz1"), (4.4, "nuz1")], [(0, "content"), (4.4, "content")], dict(sway=1, loop=1)),
     stretch=([(0, "sit"), (.1, "sit"), (.62, "heave"), (1.1, "stretch"), (1.75, "bow"), (2.1, "bow"), (2.5, "unfold"), (2.92, "gather"), (3.42, "settle"), (3.68, "sit"), (3.8, "sit")], [(0, "open"), (.25, "open"), (.6, "content"), (2.45, "content"), (2.8, "sleepy"), (3.2, "open")]),
     lie=([(0, "sit"), (.08, "sit"), (.9, "loaf"), (1.05, "loaf")], [(0, "open"), (.2, "open"), (.6, "calm"), (1.05, "calm")]),
     loaf=([(0, "loaf"), (5.2, "loaf")], [(0, "calm"), (.7, "calm"), (1.3, "asleep"), (2.1, "asleep"), (2.7, "calm"), (3.6, "calm"), (4.0, "content"), (4.7, "content"), (5.2, "calm")], dict(breath=1, loop=1)),
@@ -121,7 +122,6 @@ STEPS = dict(
         b1=[(.08, .24, 152, 0), (.62, .84, 201), (2.54, 2.76, 152), (3.24, 3.4, END, 0)], b2=[(.08, .24, 136, 0), (.44, .68, 174), (2.8, 3.02, 136), (3.24, 3.4, END, 0)]),
     sitdown=dict(f1=[], f2=[(.3, .5, END)], b1=[(.7, .86, END, 0)], b2=[(.08, .34, 136), (.7, .86, END, 0)]),
     setoff=dict(f1=[], f2=[(.36, .56, END)], b1=[(.08, .22, END, 0)], b2=[(.08, .22, 136, 0), (.5, .76, END)]),
-    about=dict(f1=[(.1, .3, END)], f2=[(.34, .48, END)], b1=[(.2, .4, END)], b2=[(.03, .2, 164), (.32, .5, END)]),
     lie=dict(f1=[(.14, .4, END)], f2=[(.34, .6, END)], b1=[(.1, .5, END, 0)], b2=[(.1, .5, END, 0)]))
 HIGH = dict(f1=11, f2=9, b1=9, b2=8)                                   # how high each foot comes up
 def stepped(steps, st, t, first, last):

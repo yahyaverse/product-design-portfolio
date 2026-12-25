@@ -11,19 +11,19 @@ window.NIGHT = (() => {
   const MOON = { size: 30, wait: .25, rise: 1.3, from: 44 };          // how big it is, when it starts to come up, how long it takes, and from how far below. In px, on a big screen
   const STARS = { room: 8200, most: 120, wait: .5, spread: 1.8 };     // one star for every so many square px, the most there can be, when the first comes out, and how long until the last has
   const FALL = { first: [2.5, 4], rest: [8, 18], time: .85, tail: .34 };                    // seconds until the first shooting star, between the others, how long one takes, and how far behind it the end of its tail is
-  const SNORE = { at: [.25, 1.1, 1.95], size: [20, 26, 33], life: 3.3, up: 142, out: 50, sway: 4 };       // when in each breath a z leaves him, how big each one is, how long it lasts, and how far it goes up, outwards and from side to side
+  const SNORE = { at: [.25, 1.1, 1.95], size: [12, 15.5, 19.5], life: 3.3, up: 104, out: 38, sway: 3 };       // when in each breath a z leaves him, how big each one is, how long it lasts, and how far it goes up, outwards and from side to side
 
-  // The z is from Allo, like the letters in things.js. The moon is a circle with a smaller one bitten out of it, the same as on the button.
+  // The z is from Allo, like the letters in things.js. The moon is a circle with a smaller one bitten out of it and its two points rounded off, the same as on the button.
   const Z = new Path2D('M8.81 0Q6.3 0 5.27 -1.02Q4.24 -2.04 4.24 -4.6V-6.27Q4.24 -7.83 4.43 -8.81Q4.61 -9.79 5.14 -10.63Q5.68 -11.47 6.73 -12.61L29.11 -39.22L7.52 -39.25Q5.62 -39.25 4.79 -40.08Q3.96 -40.9 3.96 -42.75V-46.99Q3.96 -48.84 4.79 -49.69Q5.62 -50.54 7.52 -50.54H41.05Q43.61 -50.54 44.64 -49.51Q45.67 -48.49 45.67 -45.89V-43.87Q45.67 -42.29 45.48 -41.3Q45.3 -40.32 44.75 -39.47Q44.2 -38.62 43.14 -37.5L20.91 -11.25L42.29 -11.22Q44.15 -11.22 44.98 -10.39Q45.81 -9.56 45.81 -7.75V-3.52Q45.81 -1.65 44.98 -.83Q44.15 0 42.29 0Z');
-  const CRESCENT = new Path2D('M.0078 -1A1 1 0 1 0 .9583 .2859A.8 .8 0 0 1 .0078 -1Z');
+  const CRESCENT = new Path2D('M-.2733 -.9619A1 1 0 1 0 .9405 .3397A.1131 .1131 0 0 0 .7792 .2025A.7 .7 0 0 1 -.1476 -.7914A.1131 .1131 0 0 0 -.2733 -.9619Z');
 
   const night = { on: false, dark: 0, sky: COLOR.sky[0], ground: COLOR.ground[0], words: COLOR.words[0], note: COLOR.note[0], toggle, ready, place, tick, paintSky, paintSnores, snore };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), button = document.getElementById('night'), bar = document.querySelector('meta[name="theme-color"]'), root = document.documentElement.style;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), button = document.getElementById('night'), corner = document.getElementById('corner'), bar = document.querySelector('meta[name="theme-color"]'), root = document.documentElement.style;
   let u = 0, since = 0, heard = null, W = 0, line = 0, S = 1;           // u goes from day to night, and "since" is how long it has been dark
 
   // ---- The button ----
   function toggle(on = !night.on) { night.on = on; if (on && since > 0 && u === 0) since = 0; if (on) falling.wait = away(FALL.first); button?.setAttribute('aria-pressed', on); heard?.(on); }
-  function ready(then) { if (heard) return; heard = then; if (button) button.hidden = false; }        // it isn't there until Kengo is
+  function ready(then) { if (heard) return; heard = then; if (corner) corner.hidden = false; }        // it and its neighbours aren't there until Kengo is
   button?.addEventListener('click', () => toggle());
 
   // ---- The colours ----
@@ -31,16 +31,17 @@ window.NIGHT = (() => {
   function dye() {
     night.dark = ease(u); for (const [name, a, b] of pairs) night[name] = `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], night.dark))).join()})`;
     root.setProperty('--sky', night.sky); root.setProperty('--ground', night.ground); bar?.setAttribute('content', night.sky);         // the page behind the canvas, and the bars around it
+    corner?.classList.toggle('dark', night.dark > .45);         // the icons go from dark to light when the sky is halfway, so they never disappear into it
   }
 
   // ---- Where everything is ----
-  // The stars are always the same ones: each has its place as a share of the page. Those that would be behind the words, the moon or the button stay away.
+  // The stars are always the same ones: each has its place as a share of the page. Those that would be behind the words, the moon or the buttons stay away.
   const away = ([a, b]) => lerp(a, b, Math.random()); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) rnd();
   const all = Array.from({ length: 220 }, () => ({ u: rnd(), v: rnd(), big: rnd(), late: rnd(), slow: lerp(2.2, 5.5, rnd()), at: rnd() * TAU })), moon = { x: 0, y: 0, r: 0 }; let stars = [];
   function place(w, floor, scale, box) {      // box is what the words take up: [left, top, right, bottom]
     W = w; line = floor; S = scale; const k = clamp(scale, .72, 1); moon.r = MOON.size * k; moon.x = W * (box[2] < W * .72 ? .8 : .86); moon.y = Math.max(box[1] * .62, 62 + moon.r);
     if (moon.x - moon.r < box[2] + 12 && moon.y + moon.r > box[1] - 12) moon.y = Math.max(moon.r + 12, box[1] - moon.r - 14);       // on a low, wide screen it stays above them
-    const many = Math.min(STARS.most, W * line / STARS.room), clear = (x, y) => !(x > box[0] - 12 && x < box[2] + 12 && y > box[1] - 12 && y < box[3] + 12) && Math.hypot(x - moon.x, y - moon.y) > moon.r + 18 && !(x > W - 64 && y < 64);
+    const many = Math.min(STARS.most, W * line / STARS.room), clear = (x, y) => !(x > box[0] - 12 && x < box[2] + 12 && y > box[1] - 12 && y < box[3] + 12) && Math.hypot(x - moon.x, y - moon.y) > moon.r + 18 && !(x > W - 160 && y < 64);
     stars = []; for (const s of all) { if (stars.length >= many) break; const x = 8 + s.u * (W - 16), y = 10 + s.v ** 1.25 * (line - 34); if (clear(x, y)) stars.push({ ...s, x, y }); }
   }
 
@@ -50,10 +51,10 @@ window.NIGHT = (() => {
 
   // ---- The z's ----
   let snores = [], breath = -1;
-  // Called on every frame that he is asleep: (x, y) is just above his head, out is which way he faces, and t how far he is into this breath.
-  function snore(x, y, out, t) {
+  // Called on every frame that he is asleep: (x, y) is just above his head, out is which way he faces, and t how far he is into this breath. While he is being petted he makes hearts instead (hearts.js), so then it is quiet.
+  function snore(x, y, out, t, quiet) {
     if (!night.on || calm.matches) return; if (t < breath) breath = -1;
-    SNORE.at.forEach((at, i) => { if (breath < at && t >= at) snores.push({ x, y, out, t: 0, here: 1, size: SNORE.size[i], turn: Math.random() * TAU }); }); breath = t;
+    SNORE.at.forEach((at, i) => { if (breath < at && t >= at && !quiet) snores.push({ x, y, out, t: 0, here: 1, size: SNORE.size[i], turn: Math.random() * TAU }); }); breath = t;
   }
 
   // ---- One moment ----

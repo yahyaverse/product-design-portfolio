@@ -1,4 +1,4 @@
-"""Bakes the toy's own copy of the cat's motion: the moves it shares with the homepage cat, plus being lifted, held, falling, landing, leaping, pouncing and batting.
+"""Bakes the toy's own copy of the cat's motion: the moves it shares with the homepage cat, plus turning round, being lifted, held, falling, landing, leaping, pouncing and batting.
 
 Run:  python bake.py ../cat-clips.js              every move, about 40 seconds
       python bake.py ../cat-clips.js drop land    only the moves you changed
@@ -7,11 +7,12 @@ Needs numpy and shapely. It only reads from cat-character/, so the homepage cat 
 import gzip, json, math, sys
 from multiprocessing import Pool
 from play import *
+from turns import half, pins, spans
 import moves as m
 from moves import J, FPS, KEYS, GAITS, NEAR, FAR, FACES, pchip, thin, pack, filled, near_pins, far_pins, ring, STRIDE, SLIP, SETTLE
 
 m.TOL = .4                                                         # how far a saved outline may be from the drawing: finer than the homepage, because here he is drawn bigger
-SHARED = ["rise", "sit", "look", "wash", "turn", "setoff", "sitdown", "doze", "sleep", "stir", "rouse"]
+SHARED = ["rise", "sit", "look", "wash", "setoff", "sitdown", "doze", "sleep", "stir", "rouse"]
 for name in list(J):
     if name not in SHARED: del J[name]
 GROUND0 = float(S["brace"]["f1"][-1, 1] + 8.6)                     # brace is drawn just above the line; land starts with the paws on it
@@ -21,7 +22,9 @@ m.clip("land", [(t, "brace_down" if n == "brace" else n) for t, n in LAND],
 S["plunge_down"] = lift(S["plunge"], 200 - float(S["plunge"]["f1"][-1, 1] + 8.6)); ALL.update(S)      # and a pounce ends with its paws on it
 for name, (poses_, faces, *more) in PLAY.items(): m.clip(name, poses_, faces, **(more[0] if more else {}))
 timed = m.at
+HALVES = spans()                                                    # turning round is worked out, not drawn pose by pose: see turns.py
 def at(name, t):
+    if name in HALVES: st = half(name, t); return st, [*st["head"], st["hsize"], st["hrot"], st["turn"], st["lift"], *FACES["open"], 0.]
     if name == "aim": st, eye = timed(name, t); return wiggled(st, t), eye
     if name in STEPS: st, eye = timed(name, t); keys = J[name]["main"]; return stepped(STEPS[name], st, t, ALL[keys[0][1]], ALL[keys[-1][1]]), eye
     if name not in SCRUBS: return timed(name, t)
@@ -53,8 +56,9 @@ def frame(job):
     if name == "roll":                                                 # upside down, the far outline goes the long way round behind his belly: leave out the part nobody sees
         u = min(1, max(0, -float(st["hrot"]) / 108)); f = f.intersection(shapely.box(-900, -900, 1200, 200 - 52 * u)); f = max(f.geoms, key=lambda g: g.area) if f.geom_type == "MultiPolygon" else f
         over = [upturned(n, near_pins(st), "near") if u > .82 else None, upturned(f, far_pins(st), "far") if u > .7 else None]
+    where = (pins(st, "near"), pins(st, "far")) if name in HALVES else (near_pins(st), far_pins(st))
     ok = not n.is_empty and n.area > 60; okf = ok and not f.is_empty and f.area > 60
-    turned = [o is not None for o in over]; a = over[0] if turned[0] else ring(n, near_pins(st), NEAR) if ok else None; b = over[1] if turned[1] else ring(f, far_pins(st), FAR) if okf else None
+    turned = [o is not None for o in over]; a = over[0] if turned[0] else ring(n, where[0], NEAR) if ok else None; b = over[1] if turned[1] else ring(f, where[1], FAR) if okf else None
     hidden = b is None or shapely.Polygon(b).buffer(0).difference(n.buffer(.6)).area < 1.5
     return a, b, hidden, [float(v) for v in eye], [float(v) for v in nape(st)], turned
 
@@ -102,7 +106,7 @@ def rig():
         limbs={n: dict(line=r2(l[:, :2]), long=round(float(d), 2), cuts=CUTS[n]) for n, (l, d) in limbs.items()}, eyes=r2([*s["head"], s["hsize"], s["hrot"], s["turn"], s["lift"], *FACES["open"], 0]), neck=r2(s["head"] + A(17, 19)))
 
 def main(out, only=()):
-    ends = {**{n: J[n]["end"] for n in J}, **{n: k[-1][0] for n, k in SCRUBS.items()}, **{n: 1. for n in GAITS}}; ends = {n: e for n, e in ends.items() if not only or n in only}
+    ends = {**{n: J[n]["end"] for n in J}, **{n: k[-1][0] for n, k in SCRUBS.items()}, **{n: 1. for n in GAITS}, **HALVES}; ends = {n: e for n, e in ends.items() if not only or n in only}
     jobs = [(n, i) for n, e in ends.items() for i in range(int(round(e * FPS)) + 1)]
     with Pool() as pool:
         by = {}

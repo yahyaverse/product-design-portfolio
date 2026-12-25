@@ -1,7 +1,7 @@
 // A baking timer inside the Bake step. Slide the ticks to set it, press Start, and it rings when it is time to check.
 // The idea comes from Raul Dronca's timer (rauldronca.com/craft/timer-widget). The ticks move like the ruler's: they rise
 // into a wave, and its peak shows the time. The spring and the shape of the wave are from recipe.js, the rolling digits from digits.js.
-// The HTML only has <div class="timer" data-from="13" data-to="17" data-what="cookies" data-zoom="1.38">, with the shortest and
+// The HTML only has <div class="timer" data-from="12" data-to="15" data-what="cookies" data-zoom="1.38">, with the shortest and
 // longest time in minutes. The zoom is for the picture on your phone: how much bigger the food has to be to fill it.
 
 (() => {

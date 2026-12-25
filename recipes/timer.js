@@ -160,12 +160,39 @@
     sound.src = URL.createObjectURL(new Blob([quiet, ...Array(rounds).fill(bell)], { type: 'audio/mpeg' }));
     play();
   };
+  // The Dynamic Island has no room for words, but the picture in it is ours. So the minutes that are left are drawn on the food,
+  // and it is drawn again every minute. The background is black, like the island, so you only see the food. Without a background,
+  // an iPhone makes it white. When it is time, the number goes away and the food lights up.
+  const canvas = document.createElement('canvas'), size = 512, food = new Image(); // An iPhone likes a picture of 512 pixels.
+  canvas.width = canvas.height = size;
+  let drawn = 0; // The number in the picture. 0 is no number.
+  const picture = () => {
+    const pen = canvas.getContext('2d'), scale = size / Math.max(food.naturalWidth, food.naturalHeight);
+    const width = food.naturalWidth * scale, height = food.naturalHeight * scale;
+    pen.fillStyle = '#000';
+    pen.fillRect(0, 0, size, size);
+    pen.drawImage(food, (size - width) / 2, (size - height) / 2, width, height);
+    if (drawn) {
+      pen.fillStyle = 'rgb(0 0 0 / 0.42)'; // Darkens the food, so the number is easy to read.
+      pen.fillRect(0, 0, size, size);
+      pen.fillStyle = '#fff';
+      pen.font = `700 ${size * 0.68}px Allo`;
+      pen.textAlign = 'center';
+      const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = pen.measureText(drawn);
+      pen.fillText(drawn, size / 2, (size + up - down) / 2);
+    }
+    return { src: canvas.toDataURL('image/jpeg', 0.9), sizes: `${size}x${size}`, type: 'image/jpeg' };
+  };
   // What the phone shows. The bar under the name runs until the bell, not until the end of the ringing.
   const label = () => {
     const { mediaSession } = navigator;
     if (!mediaSession || !rings) return;
-    const picture = document.querySelector('.plate img');
-    mediaSession.metadata = new MediaMetadata({ title: state === 'done' ? `Check the ${what}` : `${what[0].toUpperCase()}${what.slice(1)} ready at ${clock()}`, artist: document.querySelector('h1').textContent, artwork: picture ? [{ src: picture.src }] : [] });
+    drawn = state === 'done' ? 0 : Math.ceil((end - Date.now()) / 60000);
+    if (!food.src) { // The first time, the painting and the digits still have to load. Then it does this again.
+      food.src = document.querySelector('.plate img').src;
+      food.onload = () => document.fonts.load('700 1em Allo', '0').then(label, () => {}); // Not food.decode(): that waits until you look at the page again.
+    }
+    mediaSession.metadata = new MediaMetadata({ title: state === 'done' ? `Check the ${what}` : `${what[0].toUpperCase()}${what.slice(1)} ready at ${clock()}`, artist: document.querySelector('h1').textContent, artwork: food.naturalWidth ? [picture()] : [] });
     try { mediaSession.setPositionState(state === 'done' ? undefined : { duration: rings, position: Math.min(sound.currentTime, rings) }); } catch { /* It only makes the bar less exact. */ }
   };
   // The phone's own buttons. A baking timer can't be paused, because the oven can't, so they only stop the bell.
@@ -202,6 +229,7 @@
     moveTo(1 - left / total);
     if (!seconds) { finish(); return; }
     if (rings && !sound.paused && Math.abs(rings - sound.currentTime - left / 1000) > 1.5) sound.currentTime = Math.max(rings - left / 1000, 0); // Someone moved the bar on their lock screen.
+    if (Math.ceil(seconds / 60) !== drawn) label(); // Another minute has passed.
     document.title = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · ${title}`;
     next = setTimeout(tick, (left % 1000) + 5); // Just after the next whole second.
   };

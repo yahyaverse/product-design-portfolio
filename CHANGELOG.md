@@ -3,6 +3,7 @@
 ## A better timer, and cookies eaten — 2026-12-25
 
 - The baking timer now rings when your phone is locked or you are in another app, as long as the page stays open. It rings for a minute, or until you stop it.
+- While it runs, an iPhone shows the minutes left on a small painting of the food, in the Dynamic Island and on the lock screen.
 - When it is time, the timer turns dark. If you have scrolled away, the time floats at the bottom of the window.
 - The timer is as wide as the box under it.
 - Each recipe now counts how many of its cookies, brownies, or slices everyone has eaten.

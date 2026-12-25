@@ -1,5 +1,14 @@
 # Changelog
 
+## A better timer, and cookies eaten — 2026-12-25
+
+- The baking timer now rings when your phone is locked or you are in another app, as long as the page stays open. It rings for a minute, or until you stop it.
+- When it is time, the timer turns dark. If you have scrolled away, the time floats at the bottom of the window.
+- The timer is as wide as the box under it.
+- Each recipe now counts how many of its cookies, brownies, or slices everyone has eaten.
+- What a step needs is now under its text on wide screens too, and a number sits closer to its word.
+- The ingredient checkboxes are only an outline.
+
 ## Recently baking — 2026-12-25
 
 - Added recipes for chocolate chunk cookies, espresso brownies, and salted caramel banana bread. Each page scales its amounts, times the bake, and ends with one you can eat.

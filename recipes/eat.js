@@ -2,6 +2,7 @@
 // The picture is an ordinary image in the HTML. This file draws it on a canvas, cuts the bites out of it, and lets the crumbs
 // fall. Any picture works, as long as the space around the food is see-through. The crumbs take their colors from it.
 // The springs are from recipe.js, the sound is from sounds.js, and the rolling number is from digits.js.
+// The number under it is everything that visitors have ever eaten. It is kept by eaten-counter/worker.js, on Cloudflare.
 
 (() => {
   // ---- Settings. Sizes are shares of the food's width, unless they say pixels ----
@@ -27,7 +28,10 @@
   // No two are the same. The first is the picture as it was painted. Every new one is turned, mirrored half of the time, and
   // clearly paler or darker. "shade" goes from pale to brown, 0 is as painted, and "apart" is the least it changes each time.
   const fresh = { shade: [-0.8, 1], apart: 0.55 };
-  const pause = 450;                      // Milliseconds between the last bite and the number.
+  const pause = 450;                      // Milliseconds between the last bite and one more on the counter.
+
+  // On this computer it has a counter of its own, so trying things out doesn't change the real number.
+  const counter = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8790' : 'https://eaten.yahyazephyr.com';
 
   const plate = document.querySelector('.plate');
   const picture = plate?.querySelector('img');
@@ -50,9 +54,8 @@
     const ending = document.createElement('div');
     ending.className = 'eaten';
     ending.hidden = true;
-    ending.innerHTML = '<p><b></b> <span></span></p><button type="button">Have another</button>';
-    const label = ending.querySelector('span'), another = ending.querySelector('button');
-    const roll = rollingNumber(ending.querySelector('b'));
+    ending.innerHTML = '<button type="button">Have another</button>';
+    const another = ending.querySelector('button');
     const { offsetLeft, offsetTop, offsetWidth: size, offsetHeight: tall } = picture;
     const ground = offsetTop + tall;
     // It is cut on a square board, a little bigger than the picture, so there is room to turn it.
@@ -270,14 +273,20 @@
     const go = () => { if (running) return; running = true; before = performance.now(); requestAnimationFrame(frame); };
 
     // ---- Eat ----
-    let eaten = 0;
-    try { eaten = Number(localStorage.getItem(`${name}s-eaten`)) || 0; } catch { /* Private windows may not allow it. */ }
-    roll(String(eaten), 1);
-    const show = () => {
-      label.textContent = `${name}${eaten === 1 ? '' : 's'} eaten`;
-      ending.hidden = false;
-      requestAnimationFrame(() => roll(String(eaten), 1));
+    // The number of everyone. If the counter can't be reached, it isn't there, and you can still eat.
+    const everyone = document.createElement('p');
+    everyone.className = 'everyone';
+    plate.after(everyone);
+    let eaten, roll;
+    const showEaten = (number) => {
+      if (eaten >= number) return; // Never backwards, when answers arrive in a different order.
+      if (!roll) { everyone.innerHTML = '<b></b><span></span>'; roll = rollingNumber(everyone.firstChild); }
+      eaten = number;
+      roll(String(eaten), 1);
+      everyone.lastChild.textContent = `${name}${eaten === 1 ? '' : 's'} eaten so far`;
     };
+    const ask = (method) => fetch(`${counter}/${name}`, { method, keepalive: true }).then((answer) => (answer.ok ? answer.json() : {})).then((answer) => { if ('eaten' in answer) showEaten(answer.eaten); }, () => {});
+    ask('GET');
     button.addEventListener('pointerdown', () => { if (amount) { pressed = true; go(); } });
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => { if (pressed) { pressed = false; go(); } });
     button.addEventListener('click', (event) => {
@@ -295,12 +304,15 @@
       go();
       if (amount) { said.textContent = `About ${Math.max(Math.round((amount / total) * 10), 1) * 10}% left`; return; }
 
-      eaten += 1;
-      try { localStorage.setItem(`${name}s-eaten`, eaten); } catch { /* Then it is only for this visit. */ }
-      said.textContent = `All gone. ${eaten} ${name}${eaten === 1 ? '' : 's'} eaten.`;
       const keyboard = event.detail === 0;
       button.disabled = true;
-      setTimeout(() => { show(); if (keyboard) another.focus(); }, calm.matches ? 0 : pause);
+      setTimeout(() => {
+        ending.hidden = false;
+        if (keyboard) another.focus();
+        if (roll) showEaten(eaten + 1); // Right away. The answer has the ones other people finished in the meantime.
+        said.textContent = `All gone.${roll ? ` ${eaten} ${name}${eaten === 1 ? '' : 's'} eaten so far.` : ''}`;
+        ask('POST');
+      }, calm.matches ? 0 : pause);
     });
     another.addEventListener('click', (event) => {
       ending.hidden = true;

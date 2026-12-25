@@ -135,8 +135,8 @@
         </ul>
       </section>
 
-      <!-- THE STEPS: three of them, each in a few parts. A part has its text, then what it needs. On a wide screen
-           what it needs sits in the margin, level with the text. The handwritten note says why the part matters.
+      <!-- THE STEPS: three of them, each in a few parts. A part has its text, then what it needs. The handwritten
+           note says why the part matters.
            Its data-about is the id of the amount it is about, and tips.js draws an arrow from one to the other.
            A short note can also sit inside the amount itself, as in the dry ingredients. -->
       <section class="step" id="dough" aria-labelledby="dough-heading">
@@ -149,7 +149,7 @@
             <p>Mix in the eggs one at a time, followed by the vanilla extract.</p>
             <p class="why" data-about="cold-butter">Cold butter helps maintain a thick cookie shape.</p>
           </div>
-          <ul class="uses weights" aria-label="Amounts">
+          <ul class="uses" aria-label="Amounts">
             <li id="cold-butter"><b data-amount="225" data-unit="g">225g</b> cold unsalted butter</li>
             <li><b data-amount="210" data-unit="g">210g</b> brown sugar</li>
             <li><b data-amount="105" data-unit="g">105g</b> white sugar</li>
@@ -162,7 +162,7 @@
             <h3>Dry ingredients</h3>
             <p>In a separate bowl, whisk together both flours, cornstarch, baking soda, baking powder and salt.</p>
           </div>
-          <ul class="uses weights" aria-label="Amounts">
+          <ul class="uses" aria-label="Amounts">
             <li><b data-amount="175" data-unit="g">175g</b> cake flour <span class="why">for tenderness</span></li>
             <li><b data-amount="190" data-unit="g">190g</b> bread flour <span class="why">for chewiness and structure</span></li>
             <li><b data-amount="2" data-unit="tsp">2 tsp</b> cornstarch <span class="why">for a soft centre</span></li>
@@ -176,7 +176,7 @@
             <h3>Combine</h3>
             <p>Fold the dry ingredients into the wet mixture. Add the chocolate chunks and mix until just combined. Avoid overmixing.</p>
           </div>
-          <ul class="uses weights" aria-label="Amounts">
+          <ul class="uses" aria-label="Amounts">
             <li><b data-amount="350" data-unit="g">350g</b> chocolate chips or chunks</li>
           </ul>
         </div>
@@ -246,7 +246,7 @@
 
       <!-- THE LAST COOKIE: eat.js lets you eat it, one bite at a time. Without JavaScript it is a picture. -->
       <section class="treat" aria-label="The last cookie">
-        <p class="why" data-about="last-cookie">You can eat this one.</p>
+        <p class="why" data-about="last-cookie">Tap to eat this.</p>
         <div class="plate" id="last-cookie" data-food="cookie" data-top="34">
           <img src="drawings/whole-cookie.webp" width="600" height="593" loading="lazy" alt="A whole chocolate chunk cookie, seen from above.">
         </div>

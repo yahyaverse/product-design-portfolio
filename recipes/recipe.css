@@ -2,7 +2,7 @@
 
 /* 1. LAYOUT: --shift moves the column aside to make room for the side list.
    A phone has no side list. A small laptop has the list and the column, centered together.
-   From 66rem there is room for all three: the list, the column in the middle, and a margin for what each step needs. */
+   From 66rem the column is in the middle of the window, with the list beside it. */
 .recipe { --shift: 0rem; }
 /* The top of the page shares one set of edges. The column is split in two halves, and each half has a box, an amount and a name.
    The times use the first and last of those, so they line up with the ingredients under them. */
@@ -113,13 +113,13 @@
 .groups .tall { grid-row: span 2; } /* As tall as the two short groups beside it. */
 .ingredients { margin: 0; padding: 0; list-style: none; }
 .ingredients label { display: grid; grid-template-columns: calc(var(--box) + 0.125rem) var(--amount) minmax(0, 1fr); align-items: baseline; column-gap: 0.5rem; padding-block: 0.25rem; cursor: pointer; }
-/* The boxes are small versions of the counter's buttons: the same grey, the same round corners, and a thick, round tick like
-   its minus and plus. */
-.ingredients input { appearance: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: calc((1lh - 1.25rem) / 2) 0 0; align-self: start; border: 1.5px solid rgb(var(--ink) / 0.1); border-radius: 0.4375rem; background: var(--color-surface); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) ease; }
+/* The boxes are only an outline, with the same round corners as the counter's buttons and a thick, round tick like its minus
+   and plus. */
+.ingredients input { appearance: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: calc((1lh - 1.25rem) / 2) 0 0; align-self: start; border: 1.5px solid rgb(var(--ink) / 0.2); border-radius: 0.4375rem; background: none; font: inherit; cursor: pointer; transition: border-color var(--duration-fast) ease; }
 .ingredients input::before { content: ""; width: 0.8125rem; height: 0.8125rem; background: var(--color-heading); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 4.75 9.25 10 3.25'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: scale(0.6); transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
 .ingredients input:checked::before { opacity: 1; transform: none; }
 .ingredients input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-@media (hover: hover) { .ingredients label:hover input { background: var(--color-surface-hover); } }
+@media (hover: hover) { .ingredients label:hover input { border-color: rgb(var(--ink) / 0.4); } }
 @media print, (prefers-contrast: more) { .ingredients input { border-color: var(--color-secondary); } } /* Soft grey would be hard to see here. */
 @media (forced-colors: active) { .ingredients input::before { background: CanvasText; } }
 .facts b, .groups b, .uses b { color: var(--color-heading); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -139,7 +139,6 @@
 .recipe .part + .part .why { rotate: -1.75deg; }
 /* Short notes inside the amounts. They sit in the empty half of the box, in a loose column of up to three. */
 .uses { position: relative; }
-.uses:has(.why) { columns: auto; }
 .recipe .part .uses .why { position: absolute; left: min(58%, 15rem); width: max-content; max-width: 7rem; margin: 0; font-size: 1.3125rem; }
 .recipe .part .uses li:nth-child(1) .why { top: 0.25rem; rotate: -3deg; }
 .recipe .part .uses li:nth-child(2) .why { top: 2.125rem; rotate: -1.5deg; }
@@ -148,14 +147,21 @@
 .why.flat, .why.flat span { rotate: none !important; transform: none !important; } /* For a moment, while tips.js measures. */
 .arrow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: rgb(var(--ink)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.66; }
 @media not print { .unwritten { -webkit-text-fill-color: transparent; } }
-.uses { margin: 0; padding: 0.75rem var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; font-size: var(--text-small); columns: 2 12rem; }
-/* Amounts and names in two columns, like the ingredients, so a long name wraps under itself. Times are wider than weights. */
-.uses li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 0.5rem; align-items: baseline; break-inside: avoid; }
+.uses { margin: 0; padding: 0.75rem var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; font-size: var(--text-small); }
+/* Amounts and names line up, and a long name wraps under itself. The amounts are only as wide as the longest one in the list, so
+   a name is never far from its number. */
+.uses { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.75rem; }
+.uses li { display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: baseline; }
 .uses b { white-space: nowrap; }
-.uses.sizes li { grid-template-columns: 5rem minmax(0, 1fr); } /* Room for "22 × 22 cm". */
-.weights li { grid-template-columns: 3rem minmax(0, 1fr); }
+@media (min-width: 30rem) { /* Side by side, filled from the top down: three on the left and two on the right, for example. */
+  .uses:not(:has(.why)) { --rows: 2; grid-template: repeat(var(--rows), auto) / repeat(2, max-content minmax(0, 1fr)); grid-auto-flow: column; }
+  .uses:not(:has(.why)):not(:has(> :nth-child(3))) { grid-template: auto / repeat(2, minmax(0, 1fr)); } /* Two of them: one in each half. */
+  .uses:not(:has(.why)):not(:has(> :nth-child(3))) li { grid-column: auto; grid-template-columns: max-content minmax(0, 1fr); column-gap: inherit; }
+  .uses:not(:has(.why)):has(> :nth-child(5)) { --rows: 3; }
+  .uses:not(:has(.why)):has(> :nth-child(7)) { --rows: 4; }
+}
 @media (max-width: 23rem) { /* The smallest phones: smaller notes, further from the names, so the arrows still have room. */
-  .weights li { grid-template-columns: 2.875rem minmax(0, 1fr); column-gap: 0.375rem; }
+  .uses { column-gap: 0.5rem; }
   .recipe .part .uses .why { left: 62%; font-size: 1.125rem; }
   .recipe .part .uses li:nth-child(3) .why { top: 4.875rem; }
 }
@@ -164,26 +170,19 @@
 .shapes img { display: block; width: 100%; height: auto; margin-bottom: 0.5rem; }
 .shapes li:not(.chosen) img { opacity: 0.5; }
 .range { white-space: nowrap; } /* Keeps "5–10 minutes" on one line. */
-/* With room beside the column, what a part needs moves into the margin, level with its text. */
-@media (min-width: 66rem) {
-  .part { grid-template-columns: 100% 12.25rem; gap: 2rem; }
-  /* Its line is level with the one under the heading, so the text and what it needs start at the same height. */
-  .uses { align-self: start; margin-top: 2rem; padding: 0.75rem 0 0; border-top: 1px solid var(--color-rule); border-radius: 0; background: none; columns: auto; }
-  .recipe .part .why { margin-inline: auto 1.5rem; } /* Closer to the margin it points at. */
-  /* The short notes move into the column, under the text, and point back at the margin. */
-  .recipe .part .uses .why { left: auto; right: calc(100% + 4.25rem); max-width: none; font-size: 1.4375rem; }
-  .recipe .part .uses li:nth-child(1) .why { top: 3.75rem; }
-  .recipe .part .uses li:nth-child(2) .why { top: 5.75rem; right: calc(100% + 5.5rem); }
-  .recipe .part .uses li:nth-child(3) .why { top: 7.75rem; right: calc(100% + 4.75rem); }
-  .uses li { text-wrap: balance; } /* An amount that wraps splits evenly, with no single word left over. */
-}
 .equipment { margin: 0; padding: 0; list-style: none; columns: 2 15rem; column-gap: var(--space-5); }
 
-/* 5. THE BAKING TIMER: timer.js builds it. The time, a button, and a row of ticks to slide along. */
-.timer { margin-top: var(--space-5); padding: var(--space-4) var(--space-4) 0.875rem; border-radius: var(--radius-card); background: var(--color-surface); }
+/* 5. THE BAKING TIMER: timer.js builds it. The time, a row of ticks to slide along, and a button. It is as wide as the box with
+   the settings under it. On a phone the ticks get a row of their own. */
+.timer { display: grid; grid-template: "time buttons" auto "ticks ticks" auto "note note" auto / 1fr auto; align-items: center; margin-top: var(--space-5); padding: var(--space-4) var(--space-4) 0.875rem; border-radius: var(--radius-card); background: var(--color-surface); transition: background-color 300ms ease; }
 .timer:empty { display: none; }
-@media (min-width: 40rem) { .timer { width: calc(50% - var(--space-5) / 2); } } /* Half the column, like a group of ingredients. */
-.timer-top, .timer-buttons { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+@media (min-width: 40rem) { .timer { grid-template: "time ticks buttons" auto "time note buttons" auto / auto 1fr auto; column-gap: var(--space-5); padding-bottom: var(--space-4); } }
+.timer > .time { grid-area: time; min-width: 2.8em; } /* As wide as 10:00, so nothing moves at 9:59. */
+.timer .strip { grid-area: ticks; }
+.timer p { grid-area: note; }
+.timer-buttons { grid-area: buttons; display: flex; gap: 0.5rem; }
+/* When it is time, the whole timer turns dark, so you notice it from the other side of the kitchen. */
+.timer[data-state="done"], .floating { --color-surface: rgb(var(--ink)); --color-heading: white; --color-secondary: rgb(255 255 255 / 0.8); --color-nav-current: rgb(255 255 255 / 0.18); }
 .time { margin-inline-start: -0.05em; color: var(--color-heading); font-family: Allo, sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; }
 /* Every digit is as wide as the widest, so the time doesn't wobble as it counts down. */
 .time .digits > span { width: 0.62em; text-align: center; }
@@ -194,14 +193,21 @@
 /* The real slider is there for the keyboard and for screen readers. The ticks are what you see and touch. */
 .timer input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .timer input:focus-visible + .strip { outline: 2px solid var(--color-accent); outline-offset: 5px; border-radius: 2px; }
-.strip { position: relative; height: 1.75rem; margin-top: 1.125rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.strip { position: relative; height: 1.75rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .strip:active { cursor: grabbing; }
 .timer:not([data-state="set"]) .strip { cursor: default; }
 .strip::after { content: ""; position: absolute; inset: -0.5rem -0.625rem; } /* 44px to touch, without looking bigger. */
 .strip i { position: absolute; bottom: 0; width: 1px; height: 8px; margin-left: -0.5px; background: var(--color-heading); opacity: 0.28; transform-origin: 50% 100%; }
 .strip .long { height: 13px; opacity: 0.55; }
-.timer p { margin-top: 0.625rem; color: var(--color-secondary); font-size: var(--text-small); }
-@media print { .timer { display: none; } }
+.recipe .timer p { margin-top: 0.5rem; color: var(--color-secondary); font-size: var(--text-small); }
+@media (max-width: 39.99rem) { .strip { margin-top: 1.125rem; } }
+/* The time that floats at the bottom of the window while the timer is out of sight. */
+.floating { position: fixed; z-index: 2; bottom: max(1rem, env(safe-area-inset-bottom)); left: 50%; translate: -50%; display: grid; place-items: center; min-width: 6.5rem; min-height: 2.75rem; padding-inline: 1.25rem; border: 0; border-radius: 1.375rem; background: var(--color-surface); color: var(--color-heading); font: inherit; font-size: var(--text-small); font-weight: 500; white-space: nowrap; cursor: pointer; touch-action: manipulation; visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 150ms ease, transform 150ms ease, visibility 0s 150ms; }
+.floating[data-on] { visibility: visible; opacity: 1; transform: none; transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out), visibility 0s; }
+.floating[data-on]:active { transform: scale(0.97); }
+.floating .time { font-size: 1.375rem; }
+.floating[data-state="done"] .time, .floating:not([data-state="done"]) .ready { display: none; }
+@media print { .timer, .floating { display: none; } }
 
 /* 6. THE LAST ONE: eat.js cuts the bites and drops the crumbs. The space under the food is where they land.
    A square looks bigger than a circle that is just as wide, so the brownie is a little smaller than the cookie. */
@@ -217,9 +223,7 @@
 .food:disabled { cursor: default; }
 .food canvas { display: block; width: 100%; height: 100%; }
 /* It appears in the space it leaves behind. */
-.eaten { position: absolute; inset: 1rem 0 3.5rem; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; }
-.eaten p { display: grid; gap: 0.25rem; justify-items: center; color: var(--color-secondary); font-size: var(--text-small); }
-.eaten b { color: var(--color-heading); font-family: Allo, sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; }
+.eaten { position: absolute; inset: 1rem 0 3.5rem; display: grid; place-content: center; }
 .eaten button { min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-heading); font: inherit; font-size: var(--text-small); font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out); }
 .eaten button:active { transform: scale(0.96); }
 .plate [hidden] { display: none; }
@@ -228,6 +232,10 @@
   .eaten { transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
   @starting-style { .eaten { opacity: 0; transform: translateY(0.5rem); } }
 }
+body:has(.floating[data-on]) .treat { padding-bottom: 4rem; } /* Room for the floating time, so it doesn't cover the number. */
+/* How many everyone has eaten. Its place is kept while the number is on its way. */
+.recipe .everyone { display: grid; gap: 0.25rem; justify-items: center; min-height: 4.625rem; margin-top: 0.5rem; color: var(--color-secondary); font-size: var(--text-small); }
+.everyone b { color: var(--color-heading); font-family: Allo, sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; }
 @media print { .treat { display: none; } }
 
 /* 7. RESPONSIVE RULES */
@@ -243,6 +251,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .counter button, .timer button, .sounds, .sounds path, .ingredients input::before { transition: none; }
+  .floating, .floating[data-on], .floating[data-on]:active { transform: none; }
   .counter button:not([aria-disabled="true"]):active, .timer button:active, .sounds:active, .eaten button:active { transform: none; }
 }
 @media (pointer: coarse) {

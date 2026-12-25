@@ -1,0 +1,13 @@
+// The counter's settings on Cloudflare. To update it, run this from this folder: npx wrangler deploy
+// To try it on this computer, with numbers of its own: npx wrangler dev --port 8790
+{
+  "name": "eaten-counter",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "TALLY", "class_name": "Tally" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "8790", "simple": { "limit": 20, "period": 60 } }],
+  "routes": [{ "pattern": "eaten.yahyazephyr.com", "custom_domain": true }],
+  "workers_dev": false,                      // eaten.yahyazephyr.com is the only address
+  "preview_urls": false
+}

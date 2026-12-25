@@ -39,6 +39,7 @@ command. There are no packages to install.
 product-design-portfolio/
 ├── index.html                 Homepage content and structure
 ├── recipes/                   The list of recipes, a page for each one, and their paintings
+├── eaten-counter/             Counts how many of each everyone has eaten. Runs on Cloudflare (not published by Vercel)
 ├── building.html              Story of building this portfolio (hidden)
 ├── styles.css                 Shared design tokens, layout, and mobile rules
 ├── assets/
@@ -80,6 +81,8 @@ All paths are relative, so the site can also live under a subdirectory.
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Rename or describe a recipe on the homepage | A `.card` in the `.project-list` in `index.html` |
 | Add a recipe | Copy a page in `recipes/`, then add it to `recipes/index.html` and `index.html` |
+| Change the baking timer | The settings at the top of `recipes/timer.js`, and section 5 of `recipes/recipe.css` |
+| Change the bell | `recipes/draw/bell.py`, then run it |
 | Bring back a hidden part or page | Follow the notes in `docs/hidden-homepage-parts.html` |
 | Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
 | Move the homepage cat to other cards | `data-ledge` in `index.html` |
@@ -110,6 +113,21 @@ The build script copies only the files in its `websiteFiles` list to `dist/`. It
 compile, or transform them. It stops with an error if a page links to something that isn't in
 the list, so a hidden page can't be linked by accident. The preview runs on
 <http://127.0.0.1:4173>. Hosting uses `dist/` as its public root.
+
+## The eaten counter
+
+The number under the last cookie is the same for every visitor, so it can't be kept in the
+browser. `eaten-counter/` is a small program on Cloudflare that keeps it, at
+`eaten.yahyazephyr.com`. On your own computer the page uses a separate counter, so trying
+things out never changes the real number. Start it in a second terminal:
+
+```sh
+cd eaten-counter
+npx wrangler dev --port 8790
+```
+
+Without it, everything else on the page still works, and there is no number. To update the
+real one, run `npx wrangler deploy` in the same folder.
 
 ## The locked case study
 

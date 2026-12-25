@@ -7,7 +7,7 @@
   // ---- Settings ----
   const longest = 26, reach = 3.5, rest = 0.8;     // The wave: how long a tick gets, how many ticks it touches on each side, and how high it is when nothing moves.
   const fullSpeed = 45;                            // Ticks a second for the highest wave.
-  const rings = 6;                                 // How many times the bell plays, 2.2 seconds apart.
+  const rounds = 27;                               // How many times the bell plays, 2.2 seconds apart. That is a minute, unless you stop it.
 
   const box = document.querySelector('.timer');
   const least = Number(box.dataset.from), most = Number(box.dataset.to), what = box.dataset.what;
@@ -19,29 +19,41 @@
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', 'Baking timer');
   box.innerHTML = `
-    <div class="timer-top">
-      <div class="time" role="timer"></div>
-      <div class="timer-buttons"><button type="button" hidden>+1 min</button><button type="button"></button></div>
-    </div>
+    <div class="time" role="timer"></div>
     <input type="range" min="${least}" max="${most}" step="${by}" value="${least}" aria-label="Baking time">
     <div class="strip" aria-hidden="true"></div>
-    <p role="status"></p>`;
+    <p role="status"></p>
+    <div class="timer-buttons"><button type="button" hidden>+1 min</button><button type="button"></button></div>`;
   const [more, main] = box.querySelectorAll('button');
   const input = box.querySelector('input'), strip = box.querySelector('.strip'), note = box.querySelector('p');
   const roll = rollingNumber(box.querySelector('.time'));
   const title = document.title;
+
+  // While it runs, the time also floats at the bottom of the window whenever the timer itself is out of sight. Tap it to go back.
+  const small = document.createElement('button');
+  small.type = 'button';
+  small.className = 'floating';
+  small.innerHTML = '<span class="spoken">Go to the timer.</span><span class="time"></span><span class="ready"></span>';
+  small.querySelector('.ready').textContent = `Check the ${what}`;
+  const rollSmall = rollingNumber(small.querySelector('.time'));
+  document.body.append(small);
+  let away = false; // Is the timer out of sight?
+  const float = () => { const on = away && state !== 'set'; small.toggleAttribute('data-on', on); small.inert = !on; };
+  new IntersectionObserver(([{ isIntersecting }]) => { away = !isIntersecting; float(); }, { threshold: 0.5 }).observe(box);
+  small.addEventListener('click', () => { box.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); main.focus({ preventScroll: true }); });
 
   let state = 'set';        // Then 'running', then 'done'.
   let minutes = least;      // What it is set to.
   let end = 0, total = 0;   // When it will ring, and how long that takes, in milliseconds.
 
   // ---- The time ----
+  const clock = () => new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   let shown = -1;
   const showTime = (seconds) => {
     if (seconds === shown) return;
     const m = Math.floor(seconds / 60), s = seconds % 60;
-    roll(`${m}:${String(s).padStart(2, '0')}`, seconds > shown ? 1 : -1, `${count(m, 'minute')}${s ? ` ${count(s, 'second')}` : ''}`);
+    for (const number of [roll, rollSmall]) number(`${m}:${String(s).padStart(2, '0')}`, seconds > shown ? 1 : -1, `${count(m, 'minute')}${s ? ` ${count(s, 'second')}` : ''}`);
     shown = seconds;
   };
 
@@ -119,32 +131,49 @@
   });
   strip.addEventListener('pointercancel', () => { from = null; if (dragging) { dragging = false; choose(minutes); } });
 
-  // ---- The bell: three soft notes. It is planned ahead, so it rings on time even when this tab is in the background ----
-  let audio, bell, ringsAt;
-  const ring = (seconds) => {
-    if (!window.AudioContext) return;
-    audio ??= new AudioContext();
-    audio.resume();
-    bell = audio.createGain();
-    bell.gain.value = 0.3;
-    bell.connect(audio.destination);
-    ringsAt = audio.currentTime + seconds;
-    for (let i = 0; i < rings; i++) {
-      [880, 1109, 1319].forEach((pitch, k) => {
-        const at = ringsAt + i * 2.2 + k * 0.18, note = audio.createOscillator(), loud = audio.createGain();
-        note.frequency.value = pitch;
-        loud.gain.setValueAtTime(0.0001, at);
-        loud.gain.exponentialRampToValueAtTime(1, at + 0.01);
-        loud.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
-        note.connect(loud).connect(bell);
-        note.start(at);
-        note.stop(at + 1.5);
-      });
-    }
+  // ---- The bell ----
+  // A page is not allowed to do much once you lock your phone or open another app. But it may keep playing sound, like a song.
+  // So the whole timer is one sound: silence for as long as the baking takes, and then the bell. The phone also shows it as if it
+  // were a song, on the lock screen and in the Dynamic Island. Closing the page stops it, as it would stop a song.
+  // It is an MP3 made of pieces of 72 bytes that last 36 milliseconds each. A piece with nothing in it is silent. bell.mp3 is 61 pieces.
+  const piece = 0.036, silent = new Uint8Array(72);
+  silent.set([0xff, 0xf3, 0x28, 0xc4]);
+  const sound = new Audio();
+  let bell, rings = 0; // The bell, and when it starts in the sound, in seconds. 0 means that there is no sound.
+  fetch('bell.mp3').then((file) => (file.ok ? file.arrayBuffer() : undefined)).then((data) => { bell = data; }, () => {}); // Without it the timer is quiet, but still works.
+  const hush = () => {
+    if (!rings) return;
+    rings = 0;
+    sound.pause();
+    URL.revokeObjectURL(sound.src);
+    sound.removeAttribute('src');
+    sound.load();
+    if (navigator.mediaSession) navigator.mediaSession.metadata = null;
   };
-  const hush = () => { bell?.disconnect(); bell = null; };
+  const play = () => sound.play().catch(() => {}); // Not allowed without a tap, or the page was closed.
+  const ring = (seconds) => {
+    hush();
+    if (!bell) return;
+    const pieces = Math.max(Math.round(seconds / piece), 1), quiet = new Uint8Array(pieces * silent.length);
+    for (let i = 0; i < pieces; i++) quiet.set(silent, i * silent.length);
+    rings = pieces * piece;
+    sound.src = URL.createObjectURL(new Blob([quiet, ...Array(rounds).fill(bell)], { type: 'audio/mpeg' }));
+    play();
+  };
+  // What the phone shows. The bar under the name runs until the bell, not until the end of the ringing.
+  const label = () => {
+    const { mediaSession } = navigator;
+    if (!mediaSession || !rings) return;
+    const picture = document.querySelector('.plate img');
+    mediaSession.metadata = new MediaMetadata({ title: state === 'done' ? `Check the ${what}` : `${what[0].toUpperCase()}${what.slice(1)} ready at ${clock()}`, artist: document.querySelector('h1').textContent, artwork: picture ? [{ src: picture.src }] : [] });
+    try { mediaSession.setPositionState(state === 'done' ? undefined : { duration: rings, position: Math.min(sound.currentTime, rings) }); } catch { /* It only makes the bar less exact. */ }
+  };
+  // The phone's own buttons. A baking timer can't be paused, because the oven can't, so they only stop the bell.
+  for (const press of ['pause', 'stop']) {
+    try { navigator.mediaSession?.setActionHandler(press, () => { if (state === 'done') reset(); }); } catch { /* This browser doesn't have that button. */ }
+  }
 
-  // ---- Keep the screen on while it runs, because a locked phone stops the timer from ringing ----
+  // ---- Keep the screen on while it runs, so you can read the next step with dough on your hands ----
   let awake;
   const mayLock = () => { awake?.release(); awake = null; };
   const stayAwake = async () => {
@@ -156,7 +185,8 @@
   const remember = () => { try { if (state === 'running') localStorage.setItem(memory, JSON.stringify({ minutes, end, total })); else localStorage.removeItem(memory); } catch { /* Private windows may not allow it. */ } };
   const show = (to, text) => {
     state = to;
-    box.dataset.state = state;
+    box.dataset.state = small.dataset.state = state;
+    float();
     main.textContent = { set: 'Start', running: 'Stop', done: 'Reset' }[state];
     more.hidden = state !== 'done';
     input.disabled = state !== 'set';
@@ -171,27 +201,28 @@
     showTime(seconds);
     moveTo(1 - left / total);
     if (!seconds) { finish(); return; }
+    if (rings && !sound.paused && Math.abs(rings - sound.currentTime - left / 1000) > 1.5) sound.currentTime = Math.max(rings - left / 1000, 0); // Someone moved the bar on their lock screen.
     document.title = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · ${title}`;
     next = setTimeout(tick, (left % 1000) + 5); // Just after the next whole second.
   };
   const run = () => {
-    const clock = new Date(end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    show('running', `Ready at ${clock}`);
+    show('running', rings ? `Rings at ${clock()}. Keep this page open.` : `Ready at ${clock()}`);
+    label();
     stayAwake();
     tick();
   };
   const begin = (time) => {
     total = time;
     end = Date.now() + time;
-    hush();
     ring(time / 1000);
     run();
   };
   const finish = () => {
     show('done', `Time to check the ${what}.`);
     document.title = `Check the ${what} · ${title}`;
-    // If the computer slept, the bell is late. Then it rings now.
-    if (bell && ringsAt - audio.currentTime > 1) { hush(); ring(0); }
+    // If the computer slept, or another app stopped the sound, the bell is late. Then it rings now.
+    if (rings && (sound.paused || rings - sound.currentTime > 1)) { sound.currentTime = rings; play(); }
+    label();
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([300, 150, 300]); // Only allowed after a tap.
     mayLock();
   };
@@ -218,6 +249,7 @@
     ({ minutes, end, total } = saved);
     run();
     // A page may only make a sound after a tap, so the bell waits for the next one.
-    addEventListener('pointerup', () => { if (state === 'running' && !bell) ring((end - Date.now()) / 1000); }, { once: true });
+    if (state === 'running') note.textContent = `Tap here so it can ring at ${clock()}`;
+    addEventListener('click', () => { if (state !== 'running' || rings) return; ring((end - Date.now()) / 1000); run(); }, { once: true });
   }
 })();

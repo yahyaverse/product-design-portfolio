@@ -47,7 +47,7 @@
     return { svg, line: drawing('path', svg), tip: drawing('path', svg) };
   };
   // Works out the curve from the note to its amount. An amount below the note: it swings out and comes back in from the right.
-  // An amount in the margin: it goes across and comes in from the left. A note to the right of its amount: it goes straight back to it.
+  // A note to the right of its amount: it goes straight back to it.
   const aim = ({ part, about, words, arrow }) => {
     const zero = part.getBoundingClientRect();
     const text = (el) => { // The first line of an element's text
@@ -55,7 +55,7 @@
       const inside = el.querySelector('.why');
       if (inside) range.setEndBefore(inside); // Only the amount, not the note in it.
       const boxes = [...range.getClientRects()].filter((box) => box.width), top = boxes[0].top, first = boxes.filter((box) => Math.abs(box.top - top) < 8);
-      return { left: Math.min(...first.map((b) => b.left)) - zero.left, right: Math.max(...first.map((b) => b.right)) - zero.left, y: (Math.min(...first.map((b) => b.top)) + Math.max(...first.map((b) => b.bottom))) / 2 - zero.top };
+      return { right: Math.max(...first.map((b) => b.right)) - zero.left, y: (Math.min(...first.map((b) => b.top)) + Math.max(...first.map((b) => b.bottom))) / 2 - zero.top };
     };
     // Where each line of the note starts and ends
     const edges = (side, next) => words.filter(({ span }, i) => words[i + next]?.span.offsetTop !== span.offsetTop).map(({ span }) => {
@@ -65,7 +65,7 @@
     const ends = edges('right', 1), starts = edges('left', -1);
     const nearest = (list, y) => list.reduce((best, edge) => (Math.abs(edge.y - y) < Math.abs(best.y - y) ? edge : best));
     const picture = about.classList.contains('plate'); // The food at the end is a picture, so it has no line of text to point at.
-    const row = picture ? {} : text(about), beside = row.left > zero.width, back = !beside && about.contains(words[0].span);
+    const row = picture ? {} : text(about), back = about.contains(words[0].span);
     let from, by, to, bend;
     if (picture) { // Over the top, and down onto its right shoulder. "data-top" says how far down that is, in pixels.
       const box = about.getBoundingClientRect();
@@ -73,12 +73,6 @@
       from = ends.at(-1);
       by = { x: from.x + (to.x - from.x) * 0.9, y: from.y - 6 };
       bend = { x: to.x + 8, y: to.y - 22 };
-    } else if (beside) {
-      to = { x: row.left - 7, y: row.y };
-      from = nearest(ends, to.y);
-      const across = to.x - from.x, up = Math.abs(from.y - to.y) < 40 ? 12 : 0; // Nearly level, so it needs a bit of an arc.
-      by = { x: from.x + across * 0.55, y: from.y - up };
-      bend = { x: to.x - Math.min(across * 0.5, 40), y: to.y - up };
     } else if (back) {
       to = { x: row.right + 8, y: row.y };
       from = nearest(starts, to.y);

@@ -8,6 +8,7 @@
     "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
     "build": "node scripts/build.mjs",
     "lock": "node scripts/lock.mjs",
+    "activity": "node scripts/activity.mjs",
     "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist"
   },
   "engines": { "node": ">=20" }

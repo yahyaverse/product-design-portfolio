@@ -1,5 +1,29 @@
 # Changelog
 
+## Recently baking — 2026-12-25
+
+- Added recipes for chocolate chunk cookies, espresso brownies, and salted caramel banana bread. Each page scales its amounts, times the bake, and ends with one you can eat.
+- Added a page that lists the recipes, and a Recipes tab in place of Journal.
+- The homepage now shows the recipes, under “Recently baking”.
+- Rewrote the introduction.
+- Added a link to my Instagram in the homepage footer.
+- Hid the case studies, the journal, More projects, the GitHub chart, and my contact links for now. Their old addresses open the homepage.
+
+## GitHub activity — 2026-12-23
+
+- Added a chart to the homepage with a square for each day of the last 30 weeks. Busier days are darker.
+- Pointing at a day rounds it into a circle and says how many contributions it had. Arrow keys work too.
+- Added `npm run activity`, which gets the numbers from my public GitHub profile. Publishing the site also refreshes them.
+
+## Projects only — 2026-12-22
+
+- Removed the card about building this site from the homepage. The journal is still in the navigation.
+- Simplified the project cards to a title and a description.
+- Moved my email and X account to the footer, next to a clock that shows the time in Tokyo.
+- Took the site updates link and, for now, the “Let the cat sleep” button out of the footer.
+- Added a More projects section with placeholder lines to fill in later.
+- Moved the cat to the first card under each heading.
+
 ## Awake eyes — 2026-12-22
 
 - The cat's eyes are now open when it's up and about, instead of half asleep.

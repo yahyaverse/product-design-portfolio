@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage with cat</title>
+<meta name="claude:search" content="A minimal black and white portfolio homepage draft with a small black cat living on it. The cat sleeps beside a project, wakes now and then, washes, stretches, leaps up to the heading, and sometimes steals a letter from it. Text in square brackets is still to be filled in. A test panel triggers each behaviour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light; --ink: #0b0b0b; --soft: #5c5c5c; --line: #d4d4d4; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/26px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+main { position: relative; width: min(100% - 40px, 544px); margin: 0 auto; padding: clamp(56px, 13vh, 128px) 0 160px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; }
+ul { list-style: none; }
+h1 { font-size: 34px; line-height: 38px; font-weight: 600; letter-spacing: -.022em; }
+.intro { margin-top: 16px; font-size: 17px; line-height: 28px; color: var(--soft); text-wrap: pretty; }
+section { margin-top: 72px; }
+/* The heading's baseline sits 8px above its line, so a stolen letter lands on the line. */
+h2 { font-size: 22px; line-height: 22px; font-weight: 500; padding-bottom: 5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+h2 span { display: inline-block; white-space: pre; transform-origin: 50% 59%; }
+h2 .loose { position: relative; z-index: 2; text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff, .7px .7px #fff, -.7px .7px #fff, .7px -.7px #fff, -.7px -.7px #fff; }
+li { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-content: center; min-height: 96px; padding: 21px 0; border-bottom: 1px solid var(--line); }
+li h3 { font-weight: 500; }
+li p { grid-row: 2; color: var(--soft); text-wrap: pretty; }
+li time { color: var(--soft); font-variant-numeric: tabular-nums; }
+.home { padding-right: 140px; }        /* room for the cat to sleep in */
+.short li { min-height: 0; padding: 14px 0; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: var(--line); }
+a[href]:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+footer { margin-top: 72px; display: flex; flex-wrap: wrap; gap: 0 24px; align-items: center; color: var(--soft); }
+footer button { margin-left: auto; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+footer button:hover { color: var(--ink); }
+.cat { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1; will-change: transform; }
+
+/* ---- Test panel: delete this block, the <details> below, and test-panel.js before launch ---- */
+.test { position: fixed; z-index: 5; right: 16px; bottom: 16px; width: min(100% - 32px, 296px); background: #fff; border: 1px solid var(--ink); border-radius: 14px; font-size: 14px; line-height: 20px; }
+.test summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 500; cursor: pointer; list-style: none; }
+.test summary::-webkit-details-marker { display: none; }
+.test summary::after { content: "Show"; font-weight: 400; color: var(--soft); }
+.test[open] summary::after { content: "Hide"; }
+.test > div { padding: 0 14px 14px; display: grid; gap: 12px; }
+.test output { color: var(--soft); font-variant-numeric: tabular-nums; }
+.test .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.test button, .test select { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.test button:hover, .test select:hover { border-color: var(--ink); }
+.test .acts button:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
+.test .acts button { line-height: 18px; padding: 4px 8px; }
+.test label span { display: flex; justify-content: space-between; }
+.test label b { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.test input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--ink); }
+.test label { display: grid; gap: 4px; }
+.test select { font-size: 16px; padding: 0 10px; }
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>[Your name]</h1>
+  <p class="intro">[What you do, and where you do it.] [One more line about the kind of work you like, or what you are working on now.]</p>
+
+  <section>
+    <h2 id="shelf">Selected projects</h2>
+    <ul>
+      <li class="home" id="floor">
+        <h3>A black cat</h3>
+        <p>Designing the one asleep here.</p>
+      </li>
+      <li>
+        <h3><a>[Project two]</a></h3>
+        <time>[Year]</time>
+        <p>[One line about it]</p>
+      </li>
+      <li>
+        <h3><a>[Project three]</a></h3>
+        <time>[Year]</time>
+        <p>[One line about it]</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Writing</h2>
+    <ul class="short">
+      <li><h3><a>[Post title]</a></h3><time>[Date]</time></li>
+      <li><h3><a>[Another post title]</a></h3><time>[Date]</time></li>
+    </ul>
+  </section>
+
+  <footer>
+    <a>[Email]</a>
+    <a>[Social link]</a>
+    <button type="button" id="sleep">Let the cat sleep</button>
+  </footer>
+</main>
+
+<details class="test" id="test" open>
+  <summary>Test the cat</summary>
+  <div>
+    <output id="now">Loading</output>
+    <div class="acts">
+      <button type="button" data-do="thief">Steal the letter</button>
+      <button type="button" data-do="travel" id="travel">Jump up</button>
+      <button type="button" data-do="wash">Wash</button>
+      <button type="button" data-do="stretch">Stretch</button>
+      <button type="button" data-do="look">Look around</button>
+      <button type="button" id="again">Start from the puddle</button>
+    </div>
+    <label for="gravity"><span>Jump gravity <b id="gravity-is"></b></span>
+      <input id="gravity" type="range" min="600" max="2400" step="50">
+    </label>
+    <label for="clear"><span>Jump height over the line <b id="clear-is"></b></span>
+      <input id="clear" type="range" min="4" max="40" step="1">
+    </label>
+    <label for="style">Walks and jumps
+      <select id="style">
+        <option value="smooth" selected>Smoothly</option>
+        <option value="drawn">Like held drawings, 12 a second</option>
+      </select>
+    </label>
+    <label for="pace">Wakes up
+      <select id="pace">
+        <option value="rarely">Every minute or two</option>
+        <option value="sometimes" selected>Every 20 to 40 seconds</option>
+        <option value="often">Every 5 to 10 seconds</option>
+      </select>
+    </label>
+  </div>
+</details>
+
+<script src="cat-clips.js" defer></script>
+<script src="cat.js" defer></script>
+<script src="test-panel.js" defer></script>
+</body>
+</html>

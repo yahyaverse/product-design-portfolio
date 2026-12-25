@@ -7,8 +7,8 @@ Start with the homepage, then change one visual rule and see what happens.
 The browser reads `index.html`. Its stylesheet link loads `styles.css`, and its
 image tag loads `assets/mark.svg`. The browser builds a document from the HTML,
 applies the CSS rules, and paints the page. There is no database or application
-server. The journal uses no JavaScript. The homepage uses it for the cat, and the black cat
-case study uses it for its figures.
+server. The journal uses no JavaScript. The homepage uses it for the cat and the GitHub chart,
+and the black cat case study uses it for its figures.
 
 ## 2. HTML is the content and its meaning
 
@@ -87,19 +87,21 @@ The width is whichever is smaller: the preferred reading width or the available
 space minus side margins. Automatic inline margins center the column.
 
 Each project sits in a `.card`, which supplies the background, rounded corners, and
-padding. Inside it, each case study uses a two-column Grid:
+padding. A case study card holds only a title and a description, one above the other.
+
+The short projects share one card, which uses a three-column Grid:
 
 ```css
-grid-template-columns: 2.75rem minmax(0, 1fr);
+grid-template-columns: auto minmax(0, 1fr) auto;
 ```
 
-The first column holds the icon. The second takes the remaining width and may
-shrink. Flexbox arranges the title and status within that second column.
+The name and year are as wide as their text. The description takes the remaining
+width and may shrink.
 
-Below `30rem`, a media query stacks the title and status. This is a responsive
-rule: it changes layout based on available space.
+Below `30rem`, a media query moves the description under the name. This is a
+responsive rule: it changes layout based on available space.
 
-**Try it:** narrow the browser window. Watch the status move below the title
+**Try it:** narrow the browser window. Watch the description move below the name
 without changing the HTML order.
 
 ## 5. Links, placeholders, and accessibility
@@ -120,7 +122,7 @@ Project placeholders should not take keyboard focus.
 
 ### The navigation
 
-The same `nav` is at the top of both HTML files. `aria-current="page"` marks the page
+The same `nav` is at the top of every page. `aria-current="page"` marks the page
 you are on. Screen readers announce it, and CSS uses it to draw the white pill:
 
 ```css
@@ -146,14 +148,14 @@ watch the pill move slowly.
 
 ### The homepage review changes
 
-The `.intro` paragraph says what I do and where I work. The
-`Currently building` section comes before `Selected work` in `index.html`, so
-both visual readers and screen readers encounter the working project first.
-Moving a whole `section` changes this order without needing a CSS positioning rule.
+The `.intro` paragraph says what I am up to. `Recently baking` holds a card for
+each recipe. Moving a card in `index.html` changes the order for both visual readers and
+screen readers, without a CSS positioning rule.
 
-The two case study placeholders stay as headings with a `Coming soon` label.
-Only the build journal and site updates have links, because those destinations
-exist. Link labels describe what visitors will find there.
+Each painting is on white paper, but the cards are grey. `mix-blend-mode: multiply` lets the
+grey show through the white, so there is no white box around the food.
+
+The parts that are hidden for now are in `docs/hidden-homepage-parts.html`.
 
 ```css
 @media (hover: hover) {
@@ -167,7 +169,8 @@ from `:focus-visible`, which gives keyboard users a focus ring, and from
 
 ### The homepage cat
 
-Two cards in `index.html` have a `data-ledge` attribute. It changes nothing by itself. It
+The first card in `index.html` has a `data-ledge` attribute. A second card under another
+heading can have one too, and then the cat leaps between them. The space above them is where the cat sits. It changes nothing by itself. It
 is a label that `black-cat/home-cat.js` looks for to know where the cat can sit.
 
 The script measures each card's top edge, the end of the heading above it, and where the
@@ -179,11 +182,38 @@ links underneath. If the script doesn't load, the page is complete without it.
 
 **Try it:** change `STROLL` near the top of the script and watch the cat walk.
 
+### The GitHub chart (hidden for now)
+
+`activity/contributions.js` is a list of numbers, one for each day of the past year.
+`activity/activity.js` reads it, makes a square for each day, and gives each square a shade
+from 0 to 4. CSS turns the shade into a color with the same `--ink` as the rest of the page:
+
+```css
+.day { --strength: 0.06; background: rgb(var(--ink) / var(--strength)); }
+.day[data-shade="4"] { --strength: 0.92; }
+```
+
+The squares are a CSS Grid with seven rows. `grid-auto-flow: column` fills it downward first,
+so each column is a week. When the chart scrolls into view, every square plays the same short
+animation. Each diagonal starts 12 milliseconds after the one before, which makes the wave.
+
+`npm run activity` gets new numbers from the public GitHub profile. Without JavaScript, the
+section stays hidden.
+
+**Try it:** change `WEEKS` or `WAVE` near the top of `activity/activity.js`.
+
+### The Tokyo clock
+
+The footer clock is a few lines of JavaScript in `index.html`. The browser's
+`Intl.DateTimeFormat` turns the current moment into Tokyo time, so it is right for every
+visitor. Without JavaScript, the clock stays hidden.
+
 ## 6. The build script
 
 `scripts/build.mjs` runs in Node.js on your computer. It is not sent to visitors.
 It imports file tools supplied by Node, makes `dist/`, and copies a short list
-of website files into it.
+of website files into it. Then it checks that every link on those pages leads to a file
+that is also in `dist/`.
 
 `package.json` gives commands short names. `npm run build` means "run the command
 stored under scripts.build." There are no downloaded dependencies. `npm run dev`

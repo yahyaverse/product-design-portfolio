@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Yahya Zephyr is a designer based in Tokyo, Japan. Selected work, and a journal about building this portfolio.">
-    <title>Yahya Zephyr, Designer</title>
+    <meta name="description" content="Yahya Zephyr is a product designer in Tokyo, Japan. Recipes for cookies, brownies and banana bread.">
+    <title>Yahya Zephyr, Product designer</title>
     <link rel="icon" href="assets/favicon.ico" sizes="32x32">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -15,10 +15,10 @@
     <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": ".site-nav a" }, "eagerness": "moderate" }] }</script>
   </head>
   <body>
-    <!-- NAVIGATION: the same on both pages. aria-current marks the page you are on. -->
+    <!-- NAVIGATION: the same on every page. aria-current marks the page you are on. -->
     <nav class="site-nav" aria-label="Site">
       <a href="index.html" aria-current="page">Work</a>
-      <a href="building.html">Journal</a>
+      <a href="recipes/">Recipes</a>
     </nav>
 
     <main class="page home">
@@ -26,71 +26,67 @@
       <header>
         <img class="personal-mark" src="assets/mark.svg" width="42" height="42" alt="">
         <h1>Yahya Zephyr</h1>
-        <p class="role">Designer based in Tokyo, Japan</p>
+        <p class="role">Product designer</p>
         <div class="intro">
-          <p>I design products and prototype them in code. Currently working on digital asset treasury at <a href="https://www.curvegrid.com/">Curvegrid</a>.</p>
+          <p>Designing in Tokyo. Ex-architecture.<br> Cooking in Claude, in the studio, and in my kitchen.</p>
         </div>
-        <nav class="contact" aria-label="Find me online">
-          <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
-          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
-        </nav>
       </header>
 
-      <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first.
-           data-ledge marks a card the cat can sit on. It can be on up to two cards. -->
-      <section class="building" aria-labelledby="building-heading">
-        <h2 id="building-heading">Currently building</h2>
-        <div class="card" data-ledge>
-          <div class="building-head">
-            <h3>Designing and building this portfolio</h3>
-            <span class="status">In progress</span>
-          </div>
-          <p>My portfolio, from first sketch to working site. A place to share the design decisions, the code, and what changes along the way.</p>
-          <p><a href="building.html">Read the build journal</a></p>
-        </div>
-      </section>
-
-      <!-- SELECTED WORK: a finished row links to its page. A placeholder has no link. -->
-      <section aria-labelledby="work-heading">
-        <h2 id="work-heading">Selected work</h2>
+      <!-- RECENTLY BAKING: a card for each recipe, in the same order as the recipes page.
+           data-ledge marks a card the cat can sit on. It can be on up to two cards,
+           each one the first card under its own heading. -->
+      <section aria-labelledby="baking-heading">
+        <h2 id="baking-heading">Recently baking</h2>
         <ul class="project-list">
-          <li class="card project-row" data-ledge>
-            <div class="project-tile" aria-hidden="true">
-              <img src="black-cat/stills/icon.svg" width="32" height="32" alt="">
-            </div>
+          <li class="card with-picture" data-ledge>
+            <img src="recipes/drawings/chocolate-chunk-cookies-small.webp" width="720" height="473" alt="" style="view-transition-name: cookies">
             <div>
-              <div class="project-top">
-                <h3><a href="black-cat.html">A black cat</a></h3>
-                <span class="status">In progress</span>
-              </div>
-              <p class="project-description">Designing a small, sleepy character that naps on a web page and sometimes steals a letter.</p>
+              <h3><a href="recipes/chocolate-chunk-cookies.html">Chocolate chunk cookies</a></h3>
+              <p class="project-description">Thick and golden, with gooey centres and crispy edges.</p>
             </div>
           </li>
-          <li class="card project-row">
-            <div class="project-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                <rect x="6.5" y="3" width="11" height="18" rx="3"/>
-                <path d="M10 6h4M10 18h4"/>
-              </svg>
-            </div>
+          <li class="card with-picture">
+            <img src="recipes/drawings/espresso-brownies-small.webp" width="720" height="485" alt="" style="view-transition-name: brownies">
             <div>
-              <div class="project-top">
-                <h3><a href="neocb.html">NeoCB</a></h3>
-                <span class="status">Password needed</span>
-              </div>
-              <p class="project-description">Designing how a team approves payments together in a business wallet for digital assets.</p>
+              <h3><a href="recipes/espresso-brownies.html">Fudgy espresso brownies</a></h3>
+              <p class="project-description">Dense and fudgy, with a crackly top and a little espresso.</p>
+            </div>
+          </li>
+          <li class="card with-picture">
+            <img src="recipes/drawings/salted-caramel-banana-bread-small.webp" width="720" height="556" alt="" style="view-transition-name: bread">
+            <div>
+              <h3><a href="recipes/salted-caramel-banana-bread.html">Salted caramel banana bread</a></h3>
+              <p class="project-description">A moist, buttery loaf with ribbons of homemade caramel.</p>
             </div>
           </li>
         </ul>
       </section>
 
+      <!-- FOOTER: the time where you are, and a link to Instagram. -->
       <footer>
-        <span>Designed &amp; built with care.</span>
-        <!-- Hidden until the cat has loaded. -->
-        <button type="button" id="sleep" hidden>Let the cat sleep</button>
-        <a href="building.html#updates">View site updates</a>
+        <!-- Hidden until the script below fills in the time. -->
+        <p class="clock" id="clock" hidden><time></time> in Tokyo</p>
+        <a class="instagram" href="https://www.instagram.com/filmzephyr/" aria-label="@filmzephyr on Instagram">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <rect width="24" height="24" rx="6.8"/>
+            <circle class="ring" cx="12" cy="12" r="5.05"/>
+            <circle class="dot" cx="18.4" cy="5.55" r="1.48"/>
+          </svg>
+        </a>
       </footer>
     </main>
+
+    <!-- THE CLOCK: always Tokyo time, wherever the visitor is. -->
+    <script>
+      {
+        const clock = document.getElementById('clock'), time = clock.querySelector('time');
+        const tokyo = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: '2-digit' });
+        const tick = () => { const now = tokyo.format(new Date()); if (time.textContent !== now) time.textContent = now; };
+        tick();
+        clock.hidden = false;
+        setInterval(tick, 1000);
+      }
+    </script>
 
     <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
     <script src="black-cat/cat-clips.js" defer></script>

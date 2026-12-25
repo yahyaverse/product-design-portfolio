@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Yahya Zephyr is a designer based in Tokyo, Japan. Selected work, and a journal about building this portfolio.">
+    <title>Yahya Zephyr, Designer</title>
+    <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Fetch the other page while someone reaches for its link, so it opens without a wait. -->
+    <script type="speculationrules">{ "prefetch": [{ "where": { "selector_matches": ".site-nav a" }, "eagerness": "moderate" }] }</script>
+    <link rel="stylesheet" href="test-panel.css">
+  </head>
+  <body>
+    <!-- NAVIGATION: the same on both pages. aria-current marks the page you are on. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="index.html" aria-current="page">Work</a>
+      <a href="building.html">Journal</a>
+    </nav>
+
+    <main class="page home">
+      <!-- INTRODUCTION: your name, role, and a short description of your work. -->
+      <header>
+        <img class="personal-mark" src="assets/mark.svg" width="42" height="42" alt="">
+        <h1>Yahya Zephyr</h1>
+        <p class="role">Designer based in Tokyo, Japan</p>
+        <div class="intro">
+          <p>I design products and prototype them in code. Currently working on digital asset treasury at <a href="https://www.curvegrid.com/">Curvegrid</a>.</p>
+        </div>
+        <nav class="contact" aria-label="Find me online">
+          <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
+          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
+        </nav>
+      </header>
+
+      <!-- THE SITE IS A PROJECT TOO: give visitors something to explore first.
+           data-ledge marks a card the cat can sit on. It can be on up to two cards. -->
+      <section class="building" aria-labelledby="building-heading">
+        <h2 id="building-heading">Currently building</h2>
+        <div class="card" data-ledge>
+          <div class="building-head">
+            <h3>Designing and building this portfolio</h3>
+            <span class="status">In progress</span>
+          </div>
+          <p>My portfolio, from first sketch to working site. A place to share the design decisions, the code, and what changes along the way.</p>
+          <p><a href="building.html">Read the build journal</a></p>
+        </div>
+      </section>
+
+      <!-- SELECTED WORK: a finished row links to its page. A placeholder has no link. -->
+      <section aria-labelledby="work-heading">
+        <h2 id="work-heading">Selected work</h2>
+        <ul class="project-list">
+          <li class="card project-row" data-ledge>
+            <div class="project-tile" aria-hidden="true">
+              <img src="black-cat/stills/icon.svg" width="32" height="32" alt="">
+            </div>
+            <div>
+              <div class="project-top">
+                <h3><a href="black-cat.html">A black cat</a></h3>
+                <span class="status">In progress</span>
+              </div>
+              <p class="project-description">Designing a small, sleepy character that naps on a web page and sometimes steals a letter.</p>
+            </div>
+          </li>
+          <li class="card project-row">
+            <div class="project-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="6.5" y="3" width="11" height="18" rx="3"/>
+                <path d="M10 6h4M10 18h4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="project-top">
+                <h3><a href="neocb.html">NeoCB</a></h3>
+                <span class="status">Password needed</span>
+              </div>
+              <p class="project-description">Designing how a team approves payments together in a business wallet for digital assets.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        <span>Designed &amp; built with care.</span>
+        <!-- Hidden until the cat has loaded. -->
+        <button type="button" id="sleep" hidden>Let the cat sleep</button>
+        <a href="building.html#updates">View site updates</a>
+      </footer>
+    </main>
+
+    <!-- THE CAT: its drawings, then its behavior. The page works the same without them. -->
+    <script src="black-cat/cat-clips.js" defer></script>
+    <script src="black-cat/home-cat.js" defer></script>
+<details class="test" id="test" open>
+  <summary>Test the cat</summary>
+  <div>
+    <output id="now">Loading</output>
+    <div class="acts">
+      <button type="button" data-do="thief">Steal the letter</button>
+      <button type="button" data-do="hop" id="travel">Jump down</button>
+      <button type="button" data-do="wash">Wash</button>
+      <button type="button" data-do="stretch">Stretch</button>
+      <button type="button" data-do="look">Look around</button>
+      <button type="button" id="again">Start from the puddle</button>
+    </div>
+    <label for="gravity"><span>Jump gravity <b id="gravity-is"></b></span>
+      <input id="gravity" type="range" min="600" max="2400" step="50">
+    </label>
+    <label for="clear"><span>Jump height over the edge <b id="clear-is"></b></span>
+      <input id="clear" type="range" min="4" max="40" step="1">
+    </label>
+    <label for="style">Walks and jumps
+      <select id="style">
+        <option value="smooth" selected>Smoothly</option>
+        <option value="drawn">Like held drawings, 12 a second</option>
+      </select>
+    </label>
+    <label for="pace">Wakes up
+      <select id="pace">
+        <option value="rarely">Every minute or two</option>
+        <option value="sometimes" selected>Every 20 to 40 seconds</option>
+        <option value="often">Every 5 to 10 seconds</option>
+      </select>
+    </label>
+  </div>
+</details>
+    <script src="test-panel.js" defer></script>
+  </body>
+</html>

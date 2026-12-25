@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kengo</title>
+  <meta name="claude:search" content="A small toy. The words Meet Kengo appear on a white page; the solid black middle of the o drops out, splats on the grey ground and gets up as Kengo, a black cat. Drag him with a mouse or finger to pick him up by the neck, swing him, and drop or throw him. He always lands on his feet. The first time he sits down, a handwritten note with an arrow, you can pick me up, writes itself next to him and then unwrites. Once he has been picked up and dropped, a second one says grab a letter to play with me. He leaps up to steal the letters of his name, which you can drag back into place, and he chases, swipes at and pounces on any letter you wave at him. A small moon in the top right corner turns the page to night: a dark sky with a moon, twinkling stars and now and then a shooting star, and Kengo asleep with z's floating up.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://kengo.ca/">
+  <meta name="description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <meta property="og:title" content="Meet Kengo">
+  <meta property="og:description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kengo.ca/">
+  <meta property="og:image" content="https://kengo.ca/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words Meet Kengo, with a solid black circle for the o, above grey ground.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    /* The two colours are set by night.js. */
+    :root { color-scheme: light; --sky: #fff; --ground: #dbdbdb; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    html, body { height: 100%; margin: 0; background: var(--sky); }
+    /* The page never scrolls, zooms or selects: every touch belongs to the cat. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: var(--safe-bottom); box-sizing: border-box; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    /* Safari on the iPhone paints its bars in the colour of whatever is pinned to the edge of the page: the sky above, the ground below.
+       It needs 5px to go by. From https://joshpuckett.me/seamless-mobile-safari. */
+    .edge { display: none; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; }
+    .edge.top { top: -7px; background: var(--sky); }
+    .edge.bottom { bottom: -7px; background: var(--ground); }
+    @supports (-webkit-touch-callout: none) { .edge { display: block; } }
+    /* The moon that turns it into night, and the sun that takes its place. The button is bigger than the picture, so it's easy to hit. */
+    #night { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); width: 48px; height: 48px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: #6b6b6b; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: color .2s ease, transform .16s ease-out, opacity .4s ease; }
+    #night[hidden] { display: none; }
+    @starting-style { #night { opacity: 0; } }
+    #night[aria-pressed="true"] { color: #d2d2d7; }
+    #night:active { transform: scale(.94); }
+    #night:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    #night svg { grid-area: 1 / 1; width: 24px; height: 24px; transition: opacity .2s ease-out, transform .35s cubic-bezier(.23, 1, .32, 1); }
+    #night .sun, #night[aria-pressed="true"] .moon { opacity: 0; transform: scale(.5) rotate(-45deg); }
+    #night[aria-pressed="true"] .sun { opacity: 1; transform: none; }
+    @media (hover: hover) and (pointer: fine) { #night:hover { color: #0b0b0b; } #night[aria-pressed="true"]:hover { color: #fff; } }
+    @media (prefers-reduced-motion: reduce) { #night, #night svg { transition: opacity .2s ease, color .2s ease; } #night:active, #night svg { transform: none !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="cat" role="img" aria-label="Meet Kengo, a black cat you can pick up by the neck and drop. He always lands on his feet. He steals the letters of his name, and chases any letter you wave at him."></canvas>
+  <button id="night" type="button" aria-label="Night" aria-pressed="false" hidden>
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.06 3.8A8.2 8.2 0 1 0 19.86 14.34A6.56 6.56 0 0 1 12.06 3.8Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="none"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6M5.92 5.92l1.13 1.13M16.95 16.95l1.13 1.13M5.92 18.08l1.13-1.13M16.95 7.05l1.13-1.13"/></svg>
+  </button>
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="edge bottom" aria-hidden="true"></div>
+  <script src="cat-clips.js"></script>
+  <script src="things.js"></script>
+  <script src="night.js"></script>
+  <script src="hint.js"></script>
+  <script src="cat.js"></script>
+</body>
+</html>

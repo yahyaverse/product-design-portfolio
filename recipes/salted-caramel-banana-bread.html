@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Moist, buttery banana bread with ribbons of homemade salted caramel. No mixer required.">
+    <title>Salted caramel banana bread — Yahya</title>
+    <!-- What chat apps show when someone shares the link. They need the picture's full address. -->
+    <meta property="og:title" content="Salted caramel banana bread">
+    <meta property="og:description" content="Moist, buttery banana bread with ribbons of homemade salted caramel. No mixer required.">
+    <meta property="og:image" content="https://yahyazephyr.com/recipes/previews/salted-caramel-banana-bread.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../assets/favicon.ico" sizes="32x32">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <!-- Animate between pages. This one rule stays here because the browser needs it before the stylesheet is ready. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="preload" href="allo-digits.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../case-study.css">
+    <link rel="stylesheet" href="recipe.css">
+    <script src="recipe.js" defer></script>
+    <script src="sounds.js" defer></script>
+    <script src="digits.js" defer></script>
+    <script src="servings.js" defer></script>
+    <script src="timer.js" defer></script>
+    <script src="pen-strokes.js" defer></script>
+    <script src="tips.js" defer></script>
+    <script src="eat.js" defer></script>
+  </head>
+  <body>
+    <!-- NAVIGATION: Recipes is only on these pages while they are drafts. It goes back to the list. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html">Work</a>
+      <a href="./" aria-current="true">Recipes</a>
+    </nav>
+
+    <!-- SIDE LIST: recipe.js marks the step you are on, and draws the ruler beside the names. -->
+    <nav class="contents" aria-label="On this page">
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#ingredients">Ingredients</a></li>
+        <li><a href="#caramel">Make the caramel</a></li>
+        <li><a href="#batter">Make the batter</a></li>
+        <li><a href="#bake">Bake and finish</a></li>
+      </ol>
+    </nav>
+
+    <main class="page case recipe">
+      <header id="overview">
+        <h1>Salted caramel banana bread</h1>
+        <p class="lede">Moist, buttery banana bread with ribbons of homemade salted caramel.</p>
+        <!-- THE PAINTING: phones get the small one unless their screen is very sharp. The paper is the page's own white. -->
+        <img class="painting" style="view-transition-name: bread" src="drawings/salted-caramel-banana-bread.webp" srcset="drawings/salted-caramel-banana-bread-small.webp 720w, drawings/salted-caramel-banana-bread.webp 1308w" sizes="(max-width: 32rem) calc(80vw - 2.4rem), 23.5rem" width="1308" height="1010" fetchpriority="high" alt="A loaf of banana bread with one slice cut off. Two long slices of banana, dripping caramel and flakes of sea salt are on top, and there are ribbons of caramel inside.">
+
+        <!-- servings.js turns the 1 into a counter. Every amount with a data-amount follows it. -->
+        <dl class="facts">
+          <div><dt>Loaves</dt><dd data-makes="1" data-what="loaves" data-least="1" data-most="3" data-by="1">1</dd></div>
+          <div><dt>Prep</dt><dd><b>20 min</b></dd></div>
+          <div><dt>Bake</dt><dd><b>50–65 min</b></dd></div>
+          <div><dt>Slices</dt><dd><b>8–10</b> a loaf</dd></div>
+        </dl>
+      </header>
+
+      <!-- INGREDIENTS: each one can be ticked off. Nothing is saved. -->
+      <section id="ingredients" aria-labelledby="ingredients-heading">
+        <h2 id="ingredients-heading">Ingredients</h2>
+        <div class="groups">
+          <div>
+            <h3 id="wet">Wet</h3>
+            <ul class="ingredients" aria-labelledby="wet">
+              <li><label><input type="checkbox"> <b data-amount="300" data-unit="g">300g</b> <span>very ripe bananas, about&nbsp;<span data-amount="3" data-unit="count">3</span></span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="115" data-unit="g">115g</b> <span>unsalted butter, melted</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="120" data-unit="g">120g</b> <span>brown sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="2" data-unit="egg">2</b> <span data-egg-name>large eggs</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="1" data-unit="tsp">1 tsp</b> <span>vanilla extract</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="60" data-unit="g">60g</b> <span>plain Greek yogurt</span></label></li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="dry">Dry</h3>
+            <ul class="ingredients" aria-labelledby="dry">
+              <li><label><input type="checkbox"> <b data-amount="200" data-unit="g">200g</b> <span>all-purpose flour</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="1" data-unit="tsp">1 tsp</b> <span>baking soda</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>baking powder</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>fine salt</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>cinnamon, optional</span></label></li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="salted-caramel">Salted caramel</h3>
+            <ul class="ingredients" aria-labelledby="salted-caramel">
+              <li><label><input type="checkbox"> <b data-amount="150" data-unit="g">150g</b> <span>granulated sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="60" data-unit="g">60g</b> <span>unsalted butter, cubed</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="90" data-unit="ml">90ml</b> <span>heavy cream, warmed</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>fine sea salt</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>vanilla extract</span></label></li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="toppings">Toppings</h3>
+            <ul class="ingredients" aria-labelledby="toppings">
+              <li><label><input type="checkbox"> <small>A pinch</small> <span>flaky sea salt</span></label></li>
+              <li><label><input type="checkbox"> <small>Optional</small> <span><span data-each="1 banana|2 bananas|3 bananas">1 banana</span>, sliced lengthwise</span></label></li>
+            </ul>
+          </div>
+          <div class="wide">
+            <h3>With Japanese flour</h3>
+            <p>Use <b data-amount="150" data-unit="g">150g</b> cake flour <span lang="ja">薄力粉</span> and <b data-amount="50" data-unit="g">50g</b> bread flour <span lang="ja">強力粉</span> instead of the all-purpose flour.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="equipment" aria-labelledby="equipment-heading">
+        <h2 id="equipment-heading">Equipment</h2>
+        <ul class="equipment">
+          <li><span data-each="Loaf pan, 23 × 13 cm|Two loaf pans, 23 × 13 cm|Three loaf pans, 23 × 13 cm">Loaf pan, 23 × 13 cm</span></li>
+          <li>Parchment paper</li>
+          <li>Digital kitchen scale</li>
+          <li>Heavy-bottomed saucepan</li>
+          <li>Mixing bowls</li>
+          <li>Whisk</li>
+          <li>Fork</li>
+          <li>Silicone spatula</li>
+          <li>Cooling rack</li>
+        </ul>
+      </section>
+
+      <!-- THE STEPS: built like the ones in chocolate-chunk-cookies.html, which explains the parts and the handwritten notes. -->
+      <section class="step" id="caramel" aria-labelledby="caramel-heading">
+        <h2 id="caramel-heading"><span class="label">Step 1</span> Make the caramel</h2>
+        <div class="part">
+          <div>
+            <h3>Melt the sugar</h3>
+            <p>Put the sugar in a heavy-bottomed saucepan over medium-low heat. Let it melt gradually, stirring gently, until it is a smooth, deep amber liquid.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amount">
+            <li><b data-amount="150" data-unit="g">150g</b> granulated sugar</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Butter and cream</h3>
+            <p>Carefully add the butter and whisk until combined. Slowly pour in the warm cream while whisking. The mixture will bubble vigorously.</p>
+            <p>Simmer for <span class="range">1–2 minutes</span>, until smooth.</p>
+          </div>
+          <ul class="uses" aria-label="Amounts and time">
+            <li><b data-amount="60" data-unit="g">60g</b> unsalted butter, cubed</li>
+            <li><b data-amount="90" data-unit="ml">90ml</b> heavy cream, warmed</li>
+            <li><b>1–2 min</b> simmering</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Salt and vanilla</h3>
+            <p>Take the pan off the heat and stir in the salt and vanilla. Pour the caramel into a heatproof container, and let it cool before it goes into the batter.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> fine sea salt</li>
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> vanilla extract</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" id="batter" aria-labelledby="batter-heading">
+        <h2 id="batter-heading"><span class="label">Step 2</span> Make the batter</h2>
+        <div class="part">
+          <div>
+            <h3>Oven and pan</h3>
+            <p>Preheat the oven. Line the loaf pan with parchment paper, leaving some overhang so the bread is easy to lift out.</p>
+          </div>
+          <ul class="uses sizes" aria-label="Settings">
+            <li><b>170°C</b> oven</li>
+            <li><b>160°C</b> if convection</li>
+            <li><b>23 × 13 cm</b> <span data-each="loaf pan|loaf pans, two of them|loaf pans, three of them">loaf pan</span></li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Mash the bananas</h3>
+            <p>In a large bowl, mash the bananas with a fork. Leave a few small chunks for texture.</p>
+            <p class="why" data-about="bananas">Bananas with lots of spots are the sweetest.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amount">
+            <li id="bananas"><b data-amount="300" data-unit="g">300g</b> very ripe bananas</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Wet ingredients</h3>
+            <p>Whisk the melted butter and brown sugar into the bananas. Add the eggs, vanilla extract and yogurt, and mix until smooth.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="115" data-unit="g">115g</b> butter, melted</li>
+            <li><b data-amount="120" data-unit="g">120g</b> brown sugar</li>
+            <li><b data-amount="2" data-unit="egg">2</b> <span data-egg-name>large eggs</span></li>
+            <li><b data-amount="1" data-unit="tsp">1 tsp</b> vanilla extract</li>
+            <li><b data-amount="60" data-unit="g">60g</b> plain Greek yogurt</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Dry ingredients</h3>
+            <p>In a separate bowl, whisk together the flour, baking soda, baking powder, salt and cinnamon, if you are using it.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="200" data-unit="g">200g</b> all-purpose flour</li>
+            <li><b data-amount="1" data-unit="tsp">1 tsp</b> baking soda</li>
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> baking powder</li>
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> fine salt</li>
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> cinnamon, optional</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Combine</h3>
+            <p>Gently fold the dry ingredients into the wet ingredients with a silicone spatula, until no streaks of flour remain. Avoid overmixing.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="bake" aria-labelledby="bake-heading">
+        <h2 id="bake-heading"><span class="label">Step 3</span> Bake and finish</h2>
+        <div class="part">
+          <div>
+            <h3>Layer</h3>
+            <p>Pour half of the batter into the pan and drizzle caramel over it. Pour in the rest, drizzle more caramel on top, and swirl it gently with a knife or a skewer.</p>
+            <p>Keep the caramel away from the edges, where it browns too much. Add the sliced banana on top, if you like.</p>
+            <p class="why" data-about="swirl">Don’t swirl too much, so pockets of caramel stay.</p>
+          </div>
+          <ul class="uses weights" aria-label="Caramel">
+            <li><b>40g</b> caramel a loaf, in the middle</li>
+            <li id="swirl"><b>30g</b> caramel a loaf, on top</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Bake</h3>
+            <p>Bake on the middle rack for <span class="range">50–65 minutes</span>, and start checking at <span class="range">50 minutes</span>. If the top browns too quickly, cover it loosely with foil.</p>
+            <p>A skewer in the centre should come out with a few moist crumbs and no raw batter. Don’t test through a pocket of caramel.</p>
+            <!-- timer.js fills this in. The numbers are the shortest and longest time, in minutes. -->
+            <div class="timer" data-from="50" data-to="65" data-what="banana bread"></div>
+          </div>
+          <ul class="uses" aria-label="Settings">
+            <li><b>170°C</b> middle rack</li>
+            <li><b>160°C</b> if convection</li>
+            <li><b>50–65 min</b> in total</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Cool</h3>
+            <p>Leave the bread in the pan for <span class="range">15–20 minutes</span>. Move it to a cooling rack, and let it cool before slicing.</p>
+            <p class="why" data-about="overnight">The banana flavour develops further overnight.</p>
+          </div>
+          <ul class="uses" aria-label="Times">
+            <li><b>15–20 min</b> in the pan</li>
+            <li id="overnight"><b>Overnight</b> best flavour</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Finish</h3>
+            <p>Warm the rest of the caramel slightly, until it pours easily. Drizzle it over the cooled bread, and finish with a small pinch of flaky sea salt.</p>
+            <p>Serve slightly warm, with butter and extra caramel.</p>
+          </div>
+          <ul class="uses" aria-label="Toppings">
+            <li><b>The rest</b> salted caramel</li>
+            <li><b>A pinch</b> flaky sea salt</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- THE LAST SLICE: eat.js lets you eat it, one bite at a time. Without JavaScript it is a picture. -->
+      <section class="treat" aria-label="The last slice">
+        <p class="why" data-about="last-slice">You can eat this one.</p>
+        <div class="plate" id="last-slice" data-food="slice" data-top="19">
+          <img src="drawings/whole-slice.webp" width="600" height="404" loading="lazy" alt="A slice of banana bread with ribbons of caramel inside, and two pieces of banana and flakes of sea salt on top.">
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dense, fudgy brownies with a crackly top and a delicate espresso flavour. No cocoa powder required.">
+    <title>Fudgy espresso brownies — Yahya</title>
+    <!-- What chat apps show when someone shares the link. They need the picture's full address. -->
+    <meta property="og:title" content="Fudgy espresso brownies">
+    <meta property="og:description" content="Dense, fudgy brownies with a crackly top and a delicate espresso flavour. No cocoa powder required.">
+    <meta property="og:image" content="https://yahyazephyr.com/recipes/previews/espresso-brownies.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../assets/favicon.ico" sizes="32x32">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <!-- Animate between pages. This one rule stays here because the browser needs it before the stylesheet is ready. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="preload" href="allo-digits.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../case-study.css">
+    <link rel="stylesheet" href="recipe.css">
+    <script src="recipe.js" defer></script>
+    <script src="sounds.js" defer></script>
+    <script src="digits.js" defer></script>
+    <script src="servings.js" defer></script>
+    <script src="timer.js" defer></script>
+    <script src="pen-strokes.js" defer></script>
+    <script src="tips.js" defer></script>
+    <script src="eat.js" defer></script>
+  </head>
+  <body>
+    <!-- NAVIGATION: Recipes is only on these pages while they are drafts. It goes back to the list. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html">Work</a>
+      <a href="./" aria-current="true">Recipes</a>
+    </nav>
+
+    <!-- SIDE LIST: recipe.js marks the step you are on, and draws the ruler beside the names. -->
+    <nav class="contents" aria-label="On this page">
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#ingredients">Ingredients</a></li>
+        <li><a href="#prepare">Get ready</a></li>
+        <li><a href="#batter">Make the batter</a></li>
+        <li><a href="#bake">Bake and cool</a></li>
+      </ol>
+    </nav>
+
+    <main class="page case recipe">
+      <header id="overview">
+        <h1>Fudgy espresso brownies</h1>
+        <p class="lede">Dense, fudgy brownies with a crackly top and a delicate espresso flavour.</p>
+        <!-- THE PAINTING: phones get the small one unless their screen is very sharp. The paper is the page's own white. -->
+        <img class="painting" style="view-transition-name: brownies" src="drawings/espresso-brownies.webp" srcset="drawings/espresso-brownies-small.webp 720w, drawings/espresso-brownies.webp 1085w" sizes="(max-width: 32rem) calc(80vw - 2.4rem), 23.5rem" width="1085" height="731" fetchpriority="high" alt="A thick square brownie with a thin, crackly top, a dark, dense centre and a few flakes of sea salt. Two coffee beans lie next to it.">
+
+        <!-- servings.js turns the 16 into a counter. Every amount with a data-amount follows it. It counts in eights, because then the
+             brownies are always 5.5 cm squares in a pan that exists: 2 by 4, 4 by 4, 4 by 6, or two pans of 4 by 4. -->
+        <dl class="facts">
+          <div><dt>Brownies</dt><dd data-makes="16" data-what="brownies" data-least="8" data-most="32" data-by="8">16</dd></div>
+          <div><dt>Prep</dt><dd><b>15 min</b></dd></div>
+          <div><dt>Bake</dt><dd><b>25–30 min</b></dd></div>
+          <div><dt>Cool</dt><dd><b>1–2 hours</b></dd></div>
+        </dl>
+      </header>
+
+      <!-- INGREDIENTS: each one can be ticked off. Nothing is saved. -->
+      <section id="ingredients" aria-labelledby="ingredients-heading">
+        <h2 id="ingredients-heading">Ingredients</h2>
+        <div class="groups">
+          <div>
+            <h3 id="base">Chocolate base</h3>
+            <ul class="ingredients" aria-labelledby="base">
+              <li><label><input type="checkbox"> <b data-amount="150" data-unit="g">150g</b> <span>unsalted butter</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="220" data-unit="g">220g</b> <span>dark chocolate, 60–70%</span></label></li>
+            </ul>
+          </div>
+          <div class="tall">
+            <h3 id="wet">Wet</h3>
+            <ul class="ingredients" aria-labelledby="wet">
+              <li><label><input type="checkbox"> <b data-amount="200" data-unit="g">200g</b> <span>granulated sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="50" data-unit="g">50g</b> <span>brown sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="3" data-unit="egg">3</b> <span data-egg-name>large eggs</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="30" data-unit="ml">30ml</b> <span>fresh espresso</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="1" data-unit="tsp">1 tsp</b> <span>vanilla extract</span></label></li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="dry">Dry</h3>
+            <ul class="ingredients" aria-labelledby="dry">
+              <li><label><input type="checkbox"> <b data-amount="100" data-unit="g">100g</b> <span>cake flour <span lang="ja">薄力粉</span></span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.5" data-unit="tsp">½ tsp</b> <span>fine salt</span></label></li>
+            </ul>
+          </div>
+          <div class="wide">
+            <h3 id="extras">Extras</h3>
+            <ul class="ingredients" aria-labelledby="extras">
+              <li><label><input type="checkbox"> <small>Optional</small> <span>flaky sea salt</span></label></li>
+              <li><label><input type="checkbox"> <small>Optional</small> <span>extra dark chocolate chunks</span></label></li>
+            </ul>
+          </div>
+          <div class="wide">
+            <h3>With cocoa powder</h3>
+            <p>Use <b data-amount="180" data-unit="g">180g</b> dark chocolate and <b data-amount="85" data-unit="g">85g</b> cake flour, and add <b data-amount="25" data-unit="g">25g</b> unsweetened cocoa powder with the flour. Bake for <span class="range">23–29 minutes</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="equipment" aria-labelledby="equipment-heading">
+        <h2 id="equipment-heading">Equipment</h2>
+        <ul class="equipment">
+          <li><span data-each="Loaf pan, 22 × 11 cm|Baking pan, 22 × 22 cm|Baking pan, 22 × 33 cm|Two baking pans, 22 × 22 cm">Baking pan, 22 × 22 cm</span></li>
+          <li>Parchment paper</li>
+          <li>Digital kitchen scale</li>
+          <li>Mixing bowls</li>
+          <li>Whisk</li>
+          <li>Silicone spatula</li>
+          <li>Fine-mesh sieve</li>
+          <li>Espresso machine</li>
+          <li>Sharp knife</li>
+        </ul>
+      </section>
+
+      <!-- THE STEPS: built like the ones in chocolate-chunk-cookies.html, which explains the parts and the handwritten notes. -->
+      <section class="step" id="prepare" aria-labelledby="prepare-heading">
+        <h2 id="prepare-heading"><span class="label">Step 1</span> Get ready</h2>
+        <div class="part">
+          <div>
+            <h3>Oven and pan</h3>
+            <p>Preheat the oven to 170°C. Line the pan with parchment paper, leaving some overhang so the brownies are easy to lift out.</p>
+          </div>
+          <ul class="uses sizes" aria-label="Settings">
+            <li><b>170°C</b> oven</li>
+            <li><b data-each="22 × 11 cm|22 × 22 cm|22 × 33 cm|22 × 22 cm">22 × 22 cm</b> <span data-each="loaf pan|baking pan|baking pan|baking pans, two of them">baking pan</span></li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Chocolate and butter</h3>
+            <p>Chop the chocolate into small pieces. Melt it with the butter in a double boiler, or in a microwave in <span class="range">20-second</span> intervals, stirring in between.</p>
+            <p>Mix until completely smooth and glossy, then leave to cool slightly.</p>
+            <p class="why" data-about="chocolate">High-quality chocolate gives a richer flavour.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="150" data-unit="g">150g</b> unsalted butter</li>
+            <li id="chocolate"><b data-amount="220" data-unit="g">220g</b> dark chocolate</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Espresso</h3>
+            <p>Brew a fresh shot of espresso and let it cool slightly.</p>
+            <p class="why" data-about="espresso">Espresso deepens the chocolate flavour.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amount">
+            <li id="espresso"><b data-amount="30" data-unit="ml">30ml</b> fresh espresso</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" id="batter" aria-labelledby="batter-heading">
+        <h2 id="batter-heading"><span class="label">Step 2</span> Make the batter</h2>
+        <div class="part">
+          <div>
+            <h3>Eggs and sugars</h3>
+            <p>In a large bowl, whisk the eggs and both sugars vigorously for <span class="range">4–5 minutes</span>, until pale, thick and glossy.</p>
+            <p class="why" data-about="whisking">Whisking this long makes the shiny, crackly top.</p>
+          </div>
+          <ul class="uses" aria-label="Amounts and time">
+            <li><b data-amount="3" data-unit="egg">3</b> <span data-egg-name>large eggs</span></li>
+            <li><b data-amount="200" data-unit="g">200g</b> granulated sugar</li>
+            <li><b data-amount="50" data-unit="g">50g</b> brown sugar</li>
+            <li id="whisking"><b>4–5 min</b> whisking</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Combine</h3>
+            <p>Slowly pour the melted chocolate and butter into the eggs while gently whisking. Add the espresso and vanilla extract, and mix until smooth.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="30" data-unit="ml">30ml</b> espresso</li>
+            <li><b data-amount="1" data-unit="tsp">1 tsp</b> vanilla extract</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Flour</h3>
+            <p>Sift the flour and salt into the bowl. Fold gently with a silicone spatula until no streaks of flour remain. Avoid overmixing.</p>
+            <p>Fold in the extra chocolate chunks, if you are using them.</p>
+            <p class="why" data-about="flour">Cake flour gives a softer texture.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="0.5" data-unit="tsp">½ tsp</b> fine salt</li>
+            <li id="flour"><b data-amount="100" data-unit="g">100g</b> cake flour</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" id="bake" aria-labelledby="bake-heading">
+        <h2 id="bake-heading"><span class="label">Step 3</span> Bake and cool</h2>
+        <div class="part">
+          <div>
+            <h3>Bake</h3>
+            <p>Pour the batter into the pan and spread it into the corners. Tap the pan gently on the counter to release large air bubbles.</p>
+            <p>Bake on the middle rack for <span class="range">25–30 minutes</span>, and start checking at <span class="range">23 minutes</span>. The top should be glossy and crackly, the edges set, and the centre soft but no longer liquid.</p>
+            <p>A toothpick should come out with moist crumbs. If there is wet batter on it, bake for longer.</p>
+            <!-- timer.js fills this in. The numbers are the shortest and longest time, in minutes. -->
+            <div class="timer" data-from="23" data-to="30" data-what="brownies"></div>
+          </div>
+          <ul class="uses" aria-label="Settings">
+            <li><b>170°C</b> middle rack</li>
+            <li><b>23 min</b> first check</li>
+            <li><b>25–30 min</b> in total</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Cool</h3>
+            <p>Sprinkle with flaky sea salt, if you like. Leave the brownies in the pan until they are completely cool.</p>
+            <p>For an even denser, fudgier texture, refrigerate them for another hour before slicing.</p>
+            <p class="why" data-about="cooling">They firm up as they cool, so don’t judge them while they are warm.</p>
+          </div>
+          <ul class="uses" aria-label="Times and finish">
+            <li><b>Optional</b> flaky sea salt</li>
+            <li id="cooling"><b>1–2 hours</b> in the pan</li>
+            <li><b>+1 hour</b> in the fridge</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Slice</h3>
+            <p>Lift the brownies out by the parchment paper. For clean edges, dip a sharp knife in hot water and wipe it dry before each cut.</p>
+          </div>
+          <ul class="uses" aria-label="Size">
+            <li><b data-amount="16" data-unit="count">16</b> equal squares</li>
+            <li><b>5.5 cm</b> a side</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- THE LAST BROWNIE: eat.js lets you eat it, one bite at a time. Without JavaScript it is a picture. -->
+      <section class="treat" aria-label="The last brownie">
+        <p class="why" data-about="last-brownie">You can eat this one.</p>
+        <div class="plate" id="last-brownie" data-food="brownie" data-top="8">
+          <img src="drawings/whole-brownie.webp" width="600" height="609" loading="lazy" alt="A whole square brownie with a crackly top and four flakes of sea salt, seen from above.">
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

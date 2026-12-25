@@ -1,0 +1,14 @@
+// Kengo's own site, on Cloudflare. To update it, run this from this folder: npx wrangler deploy
+{
+  "name": "kengo",
+  "compatibility_date": "2026-12-01",
+  // Only these ten files go online. They are copied into .site first.
+  "build": { "command": "rm -rf .site && mkdir .site && cp index.html cat.js things.js night.js hint.js cat-clips.js preview.png favicon.svg favicon.ico apple-touch-icon.png .site/" },
+  "assets": { "directory": ".site" },
+  "routes": [
+    { "pattern": "kengo.ca", "custom_domain": true },
+    { "pattern": "www.kengo.ca", "custom_domain": true }
+  ],
+  "workers_dev": false,                      // kengo.ca is the only address
+  "preview_urls": false
+}

@@ -1,0 +1,34 @@
+<details class="test" id="test" open>
+  <summary>Test the cat</summary>
+  <div>
+    <output id="now">Loading</output>
+    <div class="acts">
+      <button type="button" data-do="thief">Steal the letter</button>
+      <button type="button" data-do="hop" id="travel">Jump down</button>
+      <button type="button" data-do="wash">Wash</button>
+      <button type="button" data-do="stretch">Stretch</button>
+      <button type="button" data-do="look">Look around</button>
+      <button type="button" id="again">Start from the puddle</button>
+    </div>
+    <label for="gravity"><span>Jump gravity <b id="gravity-is"></b></span>
+      <input id="gravity" type="range" min="600" max="2400" step="50">
+    </label>
+    <label for="clear"><span>Jump height over the edge <b id="clear-is"></b></span>
+      <input id="clear" type="range" min="4" max="40" step="1">
+    </label>
+    <label for="style">Walks and jumps
+      <select id="style">
+        <option value="smooth" selected>Smoothly</option>
+        <option value="drawn">Like held drawings, 12 a second</option>
+      </select>
+    </label>
+    <label for="pace">Wakes up
+      <select id="pace">
+        <option value="rarely">Every minute or two</option>
+        <option value="sometimes" selected>Every 20 to 40 seconds</option>
+        <option value="often">Every 5 to 10 seconds</option>
+      </select>
+    </label>
+  </div>
+</details>
+    <script src="test-panel.js" defer></script>

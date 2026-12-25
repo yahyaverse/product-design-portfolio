@@ -1,0 +1,18 @@
+/* Only for trying the cat out. Not part of the site. */
+.test { position: fixed; z-index: 5; right: 16px; bottom: 16px; width: min(100% - 32px, 296px); background: #fff; border: 1px solid #0b0b0b; border-radius: 14px; font-size: 14px; line-height: 20px; }
+.test summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 500; cursor: pointer; list-style: none; }
+.test summary::-webkit-details-marker { display: none; }
+.test summary::after { content: "Show"; font-weight: 400; color: #5c5c5c; }
+.test[open] summary::after { content: "Hide"; }
+.test > div { padding: 0 14px 14px; display: grid; gap: 12px; }
+.test output { color: #5c5c5c; font-variant-numeric: tabular-nums; }
+.test .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.test button, .test select { min-height: 44px; border: 1px solid #d4d4d4; border-radius: 10px; background: #fff; color: #0b0b0b; font: inherit; cursor: pointer; }
+.test button:hover, .test select:hover { border-color: #0b0b0b; }
+.test .acts button:first-child { background: #0b0b0b; border-color: #0b0b0b; color: #fff; }
+.test .acts button { line-height: 18px; padding: 4px 8px; }
+.test label span { display: flex; justify-content: space-between; }
+.test label b { font-weight: 400; color: #5c5c5c; font-variant-numeric: tabular-nums; }
+.test input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: #0b0b0b; }
+.test label { display: grid; gap: 4px; }
+.test select { font-size: 16px; padding: 0 10px; }

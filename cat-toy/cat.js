@@ -118,7 +118,7 @@
 
   // ---- The page ----
   const canvas = document.getElementById('cat'), ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS, NIGHT = window.NIGHT, HINT = window.HINT;
+  let W = 0, H = 0, S = 1, line = 0, was0 = 0, dpr = 1; const T = window.THINGS, NIGHT = window.NIGHT, HINT = window.HINT, SOUND = window.SOUND;
   function measure() {
     const w = innerWidth, h = innerHeight, safe = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     if (!w || !h) return;
@@ -188,10 +188,10 @@
     const steps = [], me = { x: X, dir }, add = (clip, more) => steps.push({ clip, x: me.x, dir: me.dir, ...more });
     const a = {
       me, play: add,
-      face(d, speed = 1) { if (me.dir === d) return; add('turn', { speed }); me.dir = d; add('turn', { back: true, speed }); },
+      face(d, speed = 1) { if (me.dir === d) return; add('turn', { speed }); me.dir = d; add('turn2', { speed }); },          // the second half is drawn the other way round, so it carries straight on
       walk(n, more) { if (n < 1) return; add('walk', { pace: wander(n, more?.chase, more?.steady), ...more }); me.x -= me.dir * n * DATA.stride * S; },
       stroll(n, d) { a.face(d); add('setoff'); a.walk(n); add('sitdown'); },
-      about() { add('about'); me.dir = -me.dir; add('about', { back: true }); },          // turns round without sitting down
+      about() { add('about'); me.dir = -me.dir; add('about2'); },          // turns round without sitting down
       room: (d, side = edge()) => Math.max(0, Math.floor((d > 0 ? me.x - side : W - side - me.x) / (DATA.stride * S) + .001)),
     };
     write(a); return steps;
@@ -215,7 +215,7 @@
   }
   // Something came up while it was on its way out: it turns round, or carries on in, until all of it can be seen
   function comeIn(a, more) {
-    const d = X < W / 2 ? -1 : 1, far = d < 0 ? edge() - X : X - W + edge(); if (dir !== d) { a.play('about', { coming: true }); a.me.dir = d; a.play('about', { back: true, coming: true }); }
+    const d = X < W / 2 ? -1 : 1, far = d < 0 ? edge() - X : X - W + edge(); if (dir !== d) { a.play('about', { coming: true }); a.me.dir = d; a.play('about2', { coming: true }); }
     a.walk(Math.max(1, Math.ceil(far / (DATA.stride * S))), { coming: true, ...more });
   }
   // Everything it does when nobody is playing with it, and how often. In between it mostly just sits.
@@ -231,6 +231,7 @@
   let lately = ['stretch'], sat = true, still = 3;      // the last few things it did, so it doesn't repeat itself, and how many since it last went for a walk. It starts with one, because most people only watch for a minute
   const WALKS = /^(stroll|pace|round)$/, RESTLESS = .8, MOST = 3, weigh = (k) => IDEAS[k][0] * (WALKS.test(k) ? 1 + RESTLESS * still : 1);          // the longer it has stayed put, the more it feels like a walk, and after three things it always goes for one
   function think() {
+    if (pet.on && !outside() && !inMouth()) return plan((a) => { if (STANDS.test(step.clip)) a.play('sitdown', { mood: 'content' }); sitForIt(a); });
     if (outside() && !calm.matches) return plan((a) => { if (!STANDS.test(step.clip)) a.play('setoff'); comeIn(a, { steady: true }); });
     if (NIGHT.on) return bedtime(); if (due() && !inMouth() && !toy()) return hint(due());
     const something = playing(); if (something) return something;
@@ -240,9 +241,9 @@
     lately = [...lately, idea].slice(-3); return plan(IDEAS[idea][1]);
   }
   // ---- The notes ----
-  // The first time it has nothing to do, it sits still while "you can pick me up" is written next to it. Once you have picked it up and dropped it, it sits down for "grab a letter to play with me".
+  // The first time it has nothing to do, it sits still while "you can pick me up" is written next to it. Once you have picked it up and dropped it, it sits down for "grab a letter to play with me". "Rub my head for purrs" comes last, when no note has been there for a while.
   // If something comes up before you can have read a note, it tries again later. If you have already done what it says, it never comes.
-  let dropped = false; const note = HINT.notes, due = () => (!note.pick.told ? 'pick' : dropped && !note.letters.told && pointAt().length ? 'letters' : null);
+  let dropped = false, noted = 0; const APART = 10, note = HINT.notes, due = () => (!note.pick.told ? 'pick' : dropped && !note.letters.told && pointAt().length ? 'letters' : !note.pet.told && clock - noted > APART ? 'pet' : null);
   const pointAt = () => LETTERS.filter((o) => o.state === 'home' && o.born && Math.abs(o.home.y - LETTERS[0].home.y) < word.size * .5).map((o) => ({ x: o.home.x, y: o.home.y + Math.min(...o.hull.map(([, v]) => v)) }));          // the letters on the top line that are in their place
   function placeHint(name) {
     if (name === 'letters') { const [left, top, right] = word.box; HINT.place(name, pointAt(), S, W, { high: top, middle: word.lines.length > 1 ? (left + LETTERS[HELLO.first.length - 1].home.x) / 2 : (left + right) / 2 }); return; }
@@ -251,7 +252,7 @@
   function hint(name) { X = clamp(X, edge(), W - edge()); placeHint(name); return plan((a) => a.play('sit', { hint: name, gaze: .5, wait: HINT.lasts })); }
   function writeHint(dt) {
     const sitting = state === 'free' && step.hint, name = calm.matches ? state === 'free' && !NIGHT.on && !fade && due() : (pressed || (t > HINT.wait && t < HINT.over)) && sitting, on = !!name && (!HINT.at || HINT.now === name);
-    if (on && !HINT.at) placeHint(name); if (sitting && t > HINT.over - 1) note[sitting].told = true; HINT.tick(dt, on, !sitting);
+    if (on && !HINT.at) placeHint(name); if (sitting && t > HINT.over - 1) note[sitting].told = true; if (HINT.at && !on) noted = clock; HINT.tick(dt, on, !sitting);
   }
   // ---- Bedtime ----
   // At night it only sleeps. Letters don't wake it. Being touched does: it gets up, or lands, gives you a look, and goes back to sleep.
@@ -274,15 +275,61 @@
     play.prey = null; if (inMouth()) { if (!/^(take|putdown)$/.test(c)) begin(bedtime(), .3); else queue = []; return; }
     if (c === 'doze' && step.back) return turnBack([...plan((a) => a.play('doze', { speed: 1 })), ...plan((a) => a.play('sleep', { times: 4 }))]);
     if (ASLEEP.test(c)) return void (queue = []); if (standUp((a) => a.play('doze'), 1.3)) return;
-    if (BUSY.test(c)) return void (queue = /^(turn|about)$/.test(c) && queue[0]?.clip === c ? [queue[0]] : []);
+    if (BUSY.test(c)) return void (queue = halves(c, queue[0]?.clip) ? [queue[0]] : []);
     if (step.coming) return void (queue = []); if (outside()) return begin(plan((a) => comeIn(a, { steady: true })), .25);          // it comes back in to sleep
     begin(plan((a) => { if (step.up || step.pace) a.play('sitdown', { speed: 1.1 }); a.play('doze'); }), .35);
+  }
+  // ---- The count ----
+  // The first time you play with him, one is added to a number that nothing on the page shows (counter.js). This browser remembers that it has been counted, and nothing about you is sent.
+  let counted = !/^((www\.)?kengo\.ca|localhost|127\.0\.0\.1)$/.test(location.hostname); const COUNTED = 'kengo-played';
+  function countMe() {
+    if (counted) return; counted = true; try { if (localStorage.getItem(COUNTED)) return; } catch {}
+    fetch('/played', { method: 'POST', keepalive: true }).then((r) => { if (r.ok) localStorage.setItem(COUNTED, 'yes'); }).catch(() => {});
+  }
+  // ---- Being petted ----
+  // A mouse strokes it by moving back and forth over it, without pressing. A finger strokes it by rubbing it any way you like. Only a clear pull upwards picks it up ("pulled", below).
+  // "is" is how much it is being petted right now, from 0 to 1, and "lean" is where your hand is: 0 in front of its face, 1 behind its ears. Both follow your hand a little late.
+  const pet = { id: null, on: false, is: 0, lean: .5, at: 0, path: 0, last: -9, since: 0, x: 0, y: 0, long: 0, rolled: false, off: false, from: null, tug: 0 };
+  const PET = { starts: 70, takes: .3, stops: .55, lingers: 1.1, lies: 6, rolls: 13, room: 34 };          // how far (in drawing units) and how long a mouse strokes before it counts, how long a pause ends it, how long it goes on purring, when it lies down and rolls over, and how far beside it a finger still counts as stroking
+  const pettable = () => state === 'free' && !outside() && !step.rush && !step.on && !/^(land|pinned|take|up|over|aim|hunker|getup|rise|bat\d)$/.test(step.clip);
+  function stroke(e) {
+    const far = Math.hypot(e.clientX - pet.x, e.clientY - pet.y); if (clock - pet.last > PET.stops) { pet.path = 0; pet.since = clock; }
+    pet.path += clock - pet.last > PET.stops ? 0 : far; pet.x = e.clientX; pet.y = e.clientY; pet.off = pet.id !== null && !near(pet.x, pet.y, PET.room * S); if (!pet.off && (far > .5 || pet.path === 0)) pet.last = clock;
+    pet.at = clamp(((e.clientX - X) * dir / S + 126 - 84) / 62, 0, 1);
+    if (!pet.on && pettable() && (pet.id !== null ? !pet.off && !rising() : pet.path > PET.starts * S && clock - pet.since > PET.takes)) { pet.on = true; pet.lean = pet.at; touched = clock; }
+  }
+  const unpet = () => { pet.on = pet.off = false; pet.id = pet.from = null; pet.last = -9; };
+  function petting(dt) {
+    if (pet.on && (!pettable() || ((pet.id === null || pet.off) && clock - pet.last > PET.stops))) pet.on = false;
+    pet.is += ((pet.on ? 1 : 0) - pet.is) * (1 - Math.exp(-dt * (pet.on ? 7 : 4))); if (pet.is < .002) pet.is = 0; pet.lean += (pet.at - pet.lean) * (1 - Math.exp(-dt * 5));
+    pet.long = pet.on ? pet.long + dt : clock - pet.last > 4 ? 0 : pet.long; if (!pet.long) pet.rolled = false;
+    pet.hum = clamp((pet.hum || 0) + (pet.on ? dt / .5 : -dt / PET.lingers), 0, 1); SOUND.purr(state === 'free' ? pet.hum : 0); if (state !== 'free') pet.hum = 0;
+    const tug = pet.id !== null && rising() && !calm.matches ? clamp((pet.from.y - pet.y) / (LIFT.far * S), 0, 1) : 0; pet.tug += (tug - pet.tug) * (1 - Math.exp(-dt * (tug > pet.tug ? 18 : 9))); if (pet.tug < .002) pet.tug = 0;
+    if (pet.on && (pet.long > 1 || (HINT.at && HINT.now === 'pet'))) { note.pet.told = true; countMe(); }
+    if (calm.matches) pet.is = 0; if (!pet.on || calm.matches) return; if (inMouth()) return;          // carrying a letter, it purrs and carries on
+    touched = clock; play.cool = Math.max(play.cool || 0, .4); play.next = Math.max(play.next, clock + 5);          // no thieving while it is being nice
+    if (step.hint === 'pet') return void begin(plan(sitForIt), .3);          // you did what the note says
+    const c = step.clip; if (step.pet || step.hint || ASLEEP.test(c) || c === 'loaf' || c === 'roll') { if (!NIGHT.on) enjoy(c); return; }
+    if (step.pace) return void begin(plan((a) => { a.play('sitdown', { speed: 1.1, mood: 'content' }); sitForIt(a); }), .3);          // it was walking: it sits down for this
+    if (/^(sit|look|wash)$/.test(c) || step.watch) { const up = step.up; return void begin(plan((a) => { if (up) a.play('sitdown', { speed: 1.2, mood: 'content' }); sitForIt(a); }), .35); }
+    if (!queue[0]?.pet) queue = halves(c, queue[0]?.clip) ? [queue[0]] : c === 'lie' && step.back ? plan(sitForIt) : c === 'lie' ? plan((a) => { a.play('loaf'); a.play('lie', { back: true, speed: 1.1 }); }) : [];          // it finishes what it is doing first
+  }
+  // Purring, it trembles: too little to see as movement, just enough to look alive. Its feet stay put.
+  function shiver(q) { const by = Math.sin(clock * 23 * TAU) * .5 * S * pet.hum; for (let i = 0; i < PTS + 2; i += 2) q[i] += by * clamp((line - q[i + 1]) / (60 * S), 0, 1); }
+  // Pulled up, it stretches a little towards the finger before it comes along, so you can tell that it is about to
+  const TUG = .1;
+  function reachFor(p, n) { const by = TUG * ease(pet.tug); for (let i = 0; i < n; i += 2) { p[i] = X + (p[i] - X) * (1 - by * .4); p[i + 1] -= Math.max(0, line - p[i + 1]) * by; } return p; }
+  const sitForIt = (a) => a.play('sit', { pet: true, wait: .9, mood: 'content' });
+  // It has had a while of this: it lies down, and after a while longer it rolls over
+  function enjoy(c) {
+    if (step.pet && c === 'sit' && pet.long > PET.lies) begin(plan((a) => { a.play('lie', { mood: 'content' }); a.play('loaf', { mood: 'content' }); a.play('lie', { back: true, speed: 1.1 }); }), .3);
+    else if (c === 'loaf' && pet.long > PET.rolls && !pet.rolled) { pet.rolled = true; begin(plan((a) => { a.play('roll'); a.play('loaf', { mood: 'content' }); a.play('lie', { back: true, speed: 1.1 }); }), .3); }
   }
   // It has just landed. It would like you to know that it meant to do that.
   function react() {
     drops = clock - lastDrop < 9 ? drops + 1 : 1; lastDrop = clock;
     if (NIGHT.on) return plan((a) => { a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross', wait: 1.1 }); });
-    if (due()) return plan((a) => a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }));            // there is a note to write first
+    if (due() && due() !== 'pet') return plan((a) => a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }));            // there is a note to write first
     if (drops > 2) { drops = 0; return plan((a) => { const l = a.room(1), r = a.room(-1), d = a.me.dir > 0 ? (l > 0 ? 1 : 0) : r > 0 ? -1 : 0; if (d) a.walk(Math.min(3, d > 0 ? l : r)); a.play('sitdown', { mood: 'cross' }); a.play('sit', { mood: 'cross' }); a.play('wash'); }); }     // that's enough: it walks off
     return plan((a) => { a.play('sitdown', { mood: drops > 1 ? 'cross' : 'calm' }); a.play(drops > 1 ? 'wash' : pick(['wash', 'wash', 'look'])); });
   }
@@ -308,12 +355,13 @@
     }
     return rows;
   }
-  const STANDS = /^(land|getup|take|putdown|setoff|walk|about)$/, SITS = /^(sit|look|wash|stretch|lie|doze|spy|hunker|turn|bat\d|setoff)$/;       // which moves end standing up, and which start sitting down
+  const halves = (a, b) => /^(turn|about)$/.test(a) && b === a + '2';          // both halves of turning round
+  const STANDS = /^(land|getup|take|putdown|setoff|walk|about2?)$/, SITS = /^(sit|look|wash|stretch|lie|doze|spy|hunker|turn|bat\d|setoff)$/;       // which moves end standing up, and which start sitting down
   const lasts = (s) => s.wait || s.rush || (s.pace ? s.pace.length / 60 : s.times > 1 ? clips[s.clip].length : (s.until ?? (s.back ? clips[s.clip].length - clips[s.clip].ends().wake / 60 : clips[s.clip].ends().rest / 60)) - (s.from || 0) + (s.hold || 0)) / (s.speed || 1);
   const along = (s) => { const u = t * (s.speed || 1) + (s.from || 0), h = s.hold || 0; return u < COCKED ? u : Math.max(COCKED, u - h); };        // how far into its drawing a step is. A swat can hang for a moment with the paw drawn back
   // From one step to the next: skip the standing still, and keep moving.
   function join(last, next) {
-    if (last.rush || next.rush || (last.clip === next.clip && /^(turn|about)$/.test(last.clip))) return;                // turning around swaps left and right, and a leap has its own run-up
+    if (last.rush || next.rush || halves(last.clip, next.clip)) return;                // turning around swaps left and right, and a leap has its own run-up
     if (next.bat === undefined && !next.wait && !next.watch && !next.pace && !next.from) next.from = (next.back ? clips[next.clip].frames - clips[next.clip].ends().rest : clips[next.clip].ends().wake) / 60;
     if (next.watch && last.bat !== undefined) Object.assign(play, { keen: last.paw === 'pat' ? .5 : 1, keenV: 0, tall: clamp(last.bat - 1, 0, 1) });
     carry(next.bat !== undefined ? .15 : JOIN, true);
@@ -325,8 +373,9 @@
       if (step.up && SITS.test(next[0].clip) && next[0].clip !== 'setoff') next.unshift({ clip: 'sitdown', x: next[0].x, dir: step.dir, speed: 1.5, gaze: .5 });
       begin(next, next[0].bat !== undefined ? .16 : .22);
     } }
+    if (step.pet && pet.on) step.wait = t + .9;          // it stays for as long as you go on
     for (let end; t >= (end = lasts(step)); ) {
-      t -= end;
+      t -= end; if (pet.on && step.clip === 'loaf' && step.times === undefined) continue;
       if (step.times > 1) { step.times--; continue; }
       const last = step; if (last.rush) return takeOff(last.clip, last.on); if (last.watch) t = 0;
       if (!queue.length) queue = last.clip === 'land' && !last.leapt && !toy() ? react() : think();
@@ -349,7 +398,7 @@
       for (let i = 0; i < 7; i++) d.p[PTS + 6 + i] = lerp(lerp(F.open[i], F.curious[i], keen), F.focus[i], low * .9);       // awake, then curious, then set on where it's going
       x -= s.dir * gone * DATA.stride * S; if (s.round && gone > s.round.at) x += s.round.by;          // out of sight, it goes round to the other side
     } else {
-      d = drawing(s.clip, f);
+      d = drawing(s.clip, f); if (s.clip === 'sit' && pet.is) d = blend(d, blend(drawing('pet0', f), drawing('pet1', f), ease(pet.lean)), ease(pet.is));          // its head goes to your hand
       if (s.clip === 'land') {               // a small drop barely bends its legs; a big one flattens it
         d = blend(drawing('land', clips.land.frames), d, s.hard);
         s.x += s.vx * dt; s.vx *= Math.exp(-dt / .07); const safe = clamp(s.x, edge(), W - edge()); if (safe !== s.x) { s.x = safe; s.vx = 0; }
@@ -358,10 +407,10 @@
       }
     }
     X = x; dir = s.dir; look(d, s, real);
-    feel(s.mood || mood.face, pressed ? 1 : s.mood ? 1 : 0); if (pressed) feel('startled');
+    const nice = pet.on && !pressed; feel(nice ? 'content' : s.mood || mood.face, pressed || nice || s.mood ? 1 : 0); if (pressed && clock - pressed.at > .12) feel('startled');
     if (!s.pace) d.p[PTS + 13] = pressed ? 0 : d.p[PTS + 13];
-    const q = place(d, x, dir); if (s.clip === 'sleep' && !pressed) NIGHT.snore(...brow(q), along(s)); if (s.bat !== undefined && !s.done && along(s) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false, PAWS[s.paw || 'bat']); }
-    return { q, nape: [x + dir * (d.nape[0] - 126) * S, line + (Math.min(d.nape[1], 190) - 200) * S] };
+    const q = place(d, x, dir), nape = [x + dir * (d.nape[0] - 126) * S, line + (Math.min(d.nape[1], 190) - 200) * S]; if (pet.tug) { reachFor(q, PTS + 2); reachFor(nape, 2); } if (pet.hum && !calm.matches) shiver(q); if (s.clip === 'sleep' && !pressed) NIGHT.snore(...brow(q), along(s), pet.on); if (s.bat !== undefined && !s.done && along(s) >= .2) { s.done = true; if (s.on) swipe(s.on, q, false, PAWS[s.paw || 'bat']); }
+    return { q, nape };
   }
 
   // ---- The held body: a skeleton that hangs from the hand ----
@@ -502,7 +551,7 @@
   // ---- Meet Kengo ----
   // The o starts out filled in. Its middle is the cat: it drops out, straight down, and the o stays where it is.
   // One line if the o has room under it for the cat to get up, otherwise two lines from the left.
-  const word = { t: 0, age: 0, bob: 0, bobv: 0, fill: [0, 0], tall: 0, hurry: false, keys: [], end: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
+  const word = { t: 0, age: 0, struck: 0, round: false, bob: 0, bobv: 0, fill: [0, 0], tall: 0, hurry: false, keys: [], end: 0, u: 0, v: 0, hit: -1, x: 0, y: 0, r: 0, to: 0, size: 0, lines: [] };
   const LETTERS = [...HELLO.first + HELLO.last].map((c) => T.add(c, T.shapeOf(c))), O = LETTERS.at(-1);
   function setWords() {
     const set = (size, text) => { const { wide, at } = T.SET[text], k = size / 100; return { size, wide: wide * k, o: (wide - at.at(-1)) * k / 2 }; };          // how wide the line is, and half of its o
@@ -514,11 +563,11 @@
     const [, left, top] = word.lines[0]; word.box = [left, top - 74 * k, left + Math.max(...word.lines.map(([text]) => T.SET[text].wide)) * k, word.lines.at(-1)[2] + 21 * k];
     const fill = O.shape.hole.map((v) => (v + 4) * k);         // a little bigger than the hollow, so no white shows round it
     Object.assign(word, { size: m.size, x: O.home.x, y: O.home.y, fill, tall: O.hull.reduce((most, [, v]) => Math.max(most, Math.abs(v)), 0), r: Math.sqrt(fill[0] * fill[1]) }); word.to = clamp(word.x, edge(), far);
-    // When each key is pressed, and where the cursor is after it: [when, x, the baseline]. A space or a new line is a key too. The o is never typed: that's him.
+    // When each key is pressed, and where the cursor is after it: [when, x, the baseline, and 'space' or 'enter' if it is one of those]. A space or a new line is a key too. The o is never typed: that's him.
     let t = HELLO.wait; const { wait, key, line: enter } = HELLO, [text0, x0, y0] = word.lines[0]; word.keys = [[0, x0, y0]]; i = 0;
     word.lines.forEach(([text, x, y], row) => {
-      if (row) { t += enter - key; word.keys.push([t, x, y]); t += key; }
-      const { at, wide } = T.SET[text]; [...text].forEach((c, n) => { if (c !== ' ' && LETTERS[i] === O) return; if (c !== ' ') LETTERS[i++].key = t; word.keys.push([t, x + (at[n + 1] ?? wide) * k, y]); t += key; });
+      if (row) { t += enter - key; word.keys.push([t, x, y, 'enter']); t += key; }
+      const { at, wide } = T.SET[text]; [...text].forEach((c, n) => { if (c !== ' ' && LETTERS[i] === O) return; if (c !== ' ') LETTERS[i++].key = t; word.keys.push([t, x + (at[n + 1] ?? wide) * k, y, c === ' ' ? 'space' : '']); t += key; });
     });
     word.end = t - key + HELLO.hold;
   }
@@ -562,6 +611,7 @@
   const LONG = 1.22;                         // how far its own speed draws it out by the time it lands
   function arrive(dt) {
     word.t += dt * (word.hurry && !written() ? 3 : 1); if (word.hurry && written()) { word.hurry = false; word.t = Math.max(word.t, falls()); }
+    if (!calm.matches) { const next = word.keys[word.struck + 1]; if (next && word.t >= next[0]) { word.struck++; SOUND.key(next[3]); } if (!word.round && word.t >= word.end + HELLO.squash) { word.round = true; SOUND.ball(); } }
     if (!written()) {                        // the same outline as the puddle, drawn as an oval. Until it's a dot, paintCaret draws it with flat ends
       typeOn(); const { x, y, a, b } = cursor, q = new Float32Array(PUDDLE.p); for (let i = 0; i < PTS; i += 2) { q[i] = x + ROUND[i] * a; q[i + 1] = y + ROUND[i + 1] * b; }
       q[PTS] = x; q[PTS + 1] = y; X = clamp(x, edge(), W - edge()); return { q, nape: [x, y] };
@@ -573,7 +623,7 @@
     if (after < 0) {                         // a drop: it slips out through the foot of the o, rounds off, and is drawn out by its own speed
       const go = fell / time, out = ease((hang + G * fell * fell / 2 - word.y) / (r * 2)); [rx, ry] = word.fill.map((v) => lerp(v, r, out)); tall = 1 + (LONG - 1) * go; wide = 1 / tall; x = lerp(word.x, word.to, go); y = hang + G * fell * fell / 2;
     } else {                                 // the splat: how hard it hit is how fast it spreads, a little too far and back again
-      if (word.hit < 0) { word.hit = 0; word.v = Math.min(G * time / (2 * r), 30); dt = after; }
+      if (word.hit < 0) { SOUND.land(); word.hit = 0; word.v = Math.min(G * time / (2 * r), 30); dt = after; }
       word.hit += dt; for (let n = Math.ceil(dt * 480), i = 0; i < n; i++) { word.v += (24 * 24 * (1 - word.u) - 2 * .6 * 24 * word.v) * dt / n; word.u += word.v * dt / n; }
       tall = LONG; wide = 1 / tall; u = word.u; y = line - r * tall;
     }
@@ -628,14 +678,14 @@
 
   // ---- Held ----
   const hand = { x: 0, y: 0, touch: false };             // where the pointer is
-  const grip = { x: 0, y: 0, ox: 0, oy: 0, since: 0 };       // where its neck is: the pointer, plus a gap that closes just after you pick it up
-  let stuck = true, fromAir = 9, wasAt = 0, drag = 0, heldFor = 0, liftedFor = 0, stillFor = 0, rattled = 0;
+  const grip = { x: 0, y: 0, ox: 0, oy: 0, since: 0, takes: .22 };       // where its neck is: the pointer, plus a gap that closes just after you pick it up
+  let stuck = true, fromAir = 9, wasAt = 0, drag = 0, heldFor = 0, liftedFor = 0, rattled = 0;
   const highOf = () => (line - grip.y) / S;              // how high its neck is, in drawing units
 
   function grab() {
-    letDrop(); play.prey = null; note.pick.told = true; const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = stillFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
-    grip.ox = n[0] - hand.x; grip.oy = n[1] - hand.y; grip.since = 0; grip.x = n[0]; grip.y = n[1];
-    righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(along(step) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf(); reached.v = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
+    letDrop(); play.prey = null; note.pick.told = true; countMe(); const n = napeNow, caught = state === 'air', o = state === 'word' && word.hit < 0, was = caught ? fall.kind : 'drop'; state = 'held'; heldFor = liftedFor = rattled = drag = 0; DOLL.effort = 0; Object.assign(DOLL.stretch, { y: 0, v: 0 }); Object.assign(DOLL.root, { vf: 0, vd: 0 });
+    grip.ox = n[0] - hand.x; grip.oy = n[1] - hand.y; grip.since = 0; grip.takes = clamp(Math.hypot(grip.ox, grip.oy - (hand.touch ? TOUCH_GAP : 0)) / 330, .22, .42); grip.x = n[0]; grip.y = n[1];          // the further it is from the hand, the longer it takes to get there
+    righting = !caught && !o && step?.clip === 'roll' ? { f: rollAt(along(step) * 60), t: 0 } : null; stuck = highOf() <= HIGH * 1.02; reached.y = highOf() / (1 + TUG * ease(pet.tug)); reached.v = pet.tug = 0; touched = clock; mood.next = 1.4; canvas.style.cursor = 'grabbing';
     if (!stuck) {                            // caught in the air: it hangs from whatever pose and angle it was at, and keeps some of its speed
       const vf = caught ? -dir * fall.vx / S : 0, vd = caught ? (fall.vy + fall.g * fall.t) / S : 0;
       if (caught && was === 'drop' && fall.t < Math.min(INTO, fall.time * .8)) { const back = TAU * Math.round(DOLL.whole / TAU); for (const c of DOLL.all) for (let i = 0; i < c.n; i++) c.a[i] -= back; DOLL.head.a -= back; hang(); }
@@ -656,7 +706,7 @@
     for (let i = 0; i < ALL; i++) q[i] = lerp(p[i], q[i], k); return q;
   }
   function moveGrip(dt) {
-    grip.since += dt; const k = 1 - ease(grip.since / .22), gap = hand.touch ? TOUCH_GAP : 0;
+    grip.since += dt; const k = 1 - ease(grip.since / grip.takes), gap = hand.touch ? TOUCH_GAP : 0;
     let x = hand.x + grip.ox * k, y = hand.y + lerp(gap, grip.oy, k);
     const soft = (v, a, b) => (v < a ? a - (a - v) * .15 : v > b ? b + (v - b) * .15 : v);       // near the edges it follows less and less
     x = soft(x, (dir > 0 ? 104 : 60) * S, W - (dir > 0 ? 60 : 104) * S); y = soft(y, 56 * S, line - LOW * S);
@@ -669,7 +719,7 @@
 
   function held(dt) {
     moveGrip(dt); heldFor += dt; liftedFor += dt; const { spine, stretch, root } = DOLL;
-    const fast = Math.hypot(grip.vx, grip.vy) / S; stillFor = fast < 60 ? stillFor + dt : fast > 300 ? 0 : stillFor;
+    const fast = Math.hypot(grip.vx, grip.vy) / S;
     if (fast > 1000) rattled = .7; rattled = Math.max(0, rattled - dt);
     const high = highOf(); let q, turns = null;
     if (stuck && high > HIGH * STICK) {      // pop: its feet leave the line, still stretched, from exactly the pose it was in
@@ -688,14 +738,13 @@
         const rig = skin(grip.x, grip.y, dt, (line - grip.y) / S); turns = rig.turns; for (let i = 1; i < PTS; i += 2) rig.q[i] = Math.min(rig.q[i], line); mixIn(q, rig.q, settled(fromAir));
       }
     } else {
-      const again = (liftedFor % 6) - 5.2, tries = again > 0 && stillFor < 7 ? .5 : 0;          // it kicks, gives up, and now and then tries again
+      const again = (liftedFor % 6) - 5.2, tries = again > 0 ? .5 : 0;          // it kicks, gives up, and now and then tries again
       wriggle(dt, calm.matches ? 0 : Math.max(liftedFor < .7 ? .85 : 0, tries, rattled ? .2 : 0), ease(1 - (high - clamp(root.vd, 0, 1100) * .16 - HIGH * 1.06) / 105));
       if (dt) swing(dt); ({ q, turns } = skin(grip.x, grip.y, dt, (line - grip.y) / S));
     }
     if (righting) q = rightItself(q, dt);
     pinch(q, ease(heldFor / .15 + (stuck ? 0 : 1)), grip.x, grip.y);
-    const sleepy = !stuck && stillFor > 8;
-    feel(rattled || heldFor < .7 || (!stuck && liftedFor < .7) || (stuck && heldFor < 1.6) ? 'startled' : sleepy ? 'asleep' : stillFor > 5 ? 'drowsy' : 'cross');
+    feel(rattled || heldFor < .7 || (!stuck && liftedFor < .7) || (stuck && heldFor < 1.6) ? 'startled' : 'cross');          // surprised at first, and then annoyed for as long as you hold it
     X = grip.x; return { q, nape: [grip.x, grip.y], turns };
   }
   // The skin where the fingers hold it is pulled up into a little peak.
@@ -783,7 +832,7 @@
   const watch = (a, more) => a.play('sit', { watch: true, gaze: 1, wait: 9, mood: 'open', ...more });
 
   // Every frame: has something come up that is worth stopping for?
-  const BUSY = /^(land|pinned|take|getup|turn|about|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
+  const BUSY = /^(land|pinned|take|getup|turn2?|about2?|rise|rouse|up|over|bat\d|hunker|lower|aim|putdown|setoff|sitdown)$/;
   function notice(dt) {
     if (NIGHT.on) return;
     const o = inHand(); play.still = o && Math.hypot(o.vx, o.vy) < 45 * S ? play.still + dt : 0;
@@ -859,7 +908,7 @@
       if (speed > 70 || clock < play.spring - 1.5) return null; if (play.tries++ > 2) return shrug();
       if (a > 40 && a < 135 && some(.4)) return plan((p) => { combo(p, o, arm.bat); watch(p); });          // or sends it skidding, to go after it again
       if (high < 130 && a - PIN > 20 && a - PIN < LEAP.pounce && play.tries === 1 && some(.2)) { play.leaps++; return plan((p) => spring(p, 'over', step.up, o)); }
-      return fetch(o) || shrug();
+      return goAndGet(o) || shrug();
     }
     if (play.cool > 0) return null;
     const wait = () => { play.cool = play.rest = away(play.still > 1.2 || some(.35) ? SWAT.slow : SWAT.quick); }, walk = (n) => { const l = Math.floor((dir > 0 ? X - reachable(1)[0] : reachable(-1)[1] - X) / (DATA.stride * S)); return Math.min(n, l); };
@@ -888,7 +937,7 @@
   }
   // Stroll over to a letter on the ground, put its nose down and pick it up. Nothing if it can't get its mouth to it.
   const DIP = (() => { const p = drawing('putdown', 25).p, c = Math.cos(p[PTS + 2]), q = Math.sin(p[PTS + 2]), k = p[PTS + 3]; return 126 - (p[PTS] - 29 * k * c - 15 * k * q); })();          // how far ahead of it its mouth is then
-  function fetch(o) {
+  function goAndGet(o) {
     let best = null, least = Infinity; const pace = DATA.stride * S;
     for (const d of [1, -1]) for (let n = 0; n < 14; n++) { const x = X - d * n * pace, off = Math.abs(d * (x - o.x) / S - DIP), cost = off * 1.5 + n * 8 + (d === dir ? 0 : 45); if (off < 44 && x >= edge() - 1 && x <= W - edge() + 1 && cost < least) { least = cost; best = { d, n }; } }
     if (!best) return null; const more = { gaze: .6, on: o };
@@ -914,19 +963,20 @@
   function swipe(o, q, leap, paw = PAW) {
     const x = q[paw], y = q[paw + 1]; if (o.state === 'mouth' || T.gap(o, x, y).d > (leap ? 38 : 30) * S) return false;
     const f = -dir * S, r = Math.random;
-    if (o.state === 'hand' && Math.random() < (leap ? KEEP : Math.max(.7, 1 - .022 * play.hits++))) { o.jvx += f * (420 + 260 * r()); o.jvy += S * (r() - .7) * 420; o.w += -dir * (7 + 6 * r()); return true; }        // still in your hand, but knocked
+    if (o.state === 'hand' && Math.random() < (leap ? KEEP : Math.max(.7, 1 - .022 * play.hits++))) { o.jvx += f * (420 + 260 * r()); o.jvy += S * (r() - .7) * 420; o.w += -dir * (7 + 6 * r()); SOUND.tap(.8); return true; }        // still in your hand, but knocked
     if (o.state !== 'loose') { for (const n of T.all) if (n !== o && n.state === 'home' && Math.hypot(n.home.x - o.home.x, n.home.y - o.home.y) < word.size * .95) n.wobv += (n.home.x < o.home.x ? -1 : 1) * 2.6; if (o.state === 'hand') lose(o); o.state = 'loose'; }
-    T.wake(); o.rest = 0; o.asleep = false; o.vx = f * (leap ? 90 + 130 * r() : 300 + 240 * r()); o.vy = leap ? 40 * S : -S * (120 + 190 * r()); o.w = -dir * (2 + 4 * r()); play.prey = o; return true;
+    T.wake(); o.rest = 0; o.asleep = false; o.vx = f * (leap ? 90 + 130 * r() : 300 + 240 * r()); o.vy = leap ? 40 * S : -S * (120 + 190 * r()); o.w = -dir * (2 + 4 * r()); play.prey = o; SOUND.tap(); return true;
   }
   const lose = (o) => { for (const [id, f] of fingers) if (f.o === o) { fingers.delete(id); canvas.style.cursor = ''; } };        // it is no longer in your hand
 
   // It has pounced. If the thing is under its paws, it takes it, even out of your hand.
   function landed() {
     const o = fall.on, x = X - dir * PIN * S, got = o && /loose|hand/.test(o.state) && T.gap(o, x, line - 8 * S).d < 46 * S;
-    if (got) { if (o.state === 'hand') lose(o); if (o.state === 'hand') T.release(o, 0, 0); Object.assign(o, { vx: 0, vy: Math.max(0, o.vy), w: 0 }); play.prey = o; play.leaps = 0; }
+    if (got) { if (o.state === 'hand') lose(o); if (o.state === 'hand') T.release(o, 0, 0); Object.assign(o, { vx: 0, vy: Math.max(0, o.vy), w: 0 }); play.prey = o; play.leaps = 0; SOUND.tap(); }
     begin(plan((a) => { a.play('pinned', got ? {} : { mood: 'startled' }); if (got) { a.play('take', { at: .34, act: () => bite(o) }); } else { a.play('getup', { speed: 1.3 }); watch(a, { up: true }); } }), .06); return free(0);
   }
-  const mouth = (p = shown) => { const c = Math.cos(p[PTS + 2]), s = Math.sin(p[PTS + 2]), k = S * p[PTS + 3], x = -dir * 29 * k, y = 15 * k; return [p[PTS] + x * c - y * s, p[PTS + 1] + x * s + y * c]; };
+  const noseAt = {}, headTo = (p) => { if (state !== 'free' || !/^(turn|about)2?$/.test(step.clip)) return -dir; const clip = step.clip.replace('2', ''), far = noseAt[clip] ??= 126 - drawing(clip, 0).p[PTS]; return clamp((p[PTS] - X) / (far * S), -1, 1); };          // which way its head points, -1 left and 1 right: turning round, it passes through 0
+  const mouth = (p = shown) => { const c = Math.cos(p[PTS + 2]), s = Math.sin(p[PTS + 2]), k = S * p[PTS + 3], x = headTo(p) * 29 * k, y = 15 * k; return [p[PTS] + x * c - y * s, p[PTS + 1] + x * s + y * c]; };
   function bite(o, calmly) {
     const [x, y] = mouth(); if (calmly && (o.state !== 'loose' || T.gap(o, x, y).d > 70 * S)) { play.prey = null; return; }          // not there any more
     if (!calmly && (o.state !== 'loose' || T.gap(o, x, y).d > 60 * S)) { play.prey = o.state === 'loose' ? o : null; return begin(plan((a) => { a.play('getup', { speed: 1.4 }); watch(a, { up: true }); }), .2); }
@@ -1003,7 +1053,7 @@
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (NIGHT.dark) { ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, H); NIGHT.paintSky(ctx); }
-    letOut(dt); paintWords(dt, false); HINT.paint(ctx, NIGHT.note); paintWords(dt, true); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
+    letOut(dt); paintWords(dt, false); HINT.paint(ctx, NIGHT.note); paintWords(dt, true); HEARTS.paint(ctx, S, W, [shown[PTS], shown[PTS + 1], state === 'free' ? pet.hum : 0]); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
     ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
@@ -1017,9 +1067,9 @@
   // ---- One moment ----
   let napeNow = [0, 0];
   function tick(dt) {
-    clock += dt; NIGHT.tick(dt, state === 'free' && ASLEEP.test(step.clip)); if (state !== 'word') NIGHT.ready(dusk); if (!pressed && state === 'free' && !calm.matches) notice(dt);
+    clock += dt; petting(dt); NIGHT.tick(dt, state === 'free' && ASLEEP.test(step.clip)); if (state !== 'word') NIGHT.ready(dusk); if (!pressed && state === 'free' && !calm.matches) notice(dt);
     const { q, nape, turns } = state === 'held' ? held(dt) : state === 'air' ? air(dt) : state === 'word' ? arrive(pressed ? 0 : dt) : free(pressed ? 0 : dt);
-    const moved = state === 'held' && heldFor > dt * 1.01 ? [nape[0] - napeNow[0], nape[1] - napeNow[1]] : null; setEyes(q, dt); if (bud.t < 1) sprout(q, nape, dt); napeNow = nape; show(q, dt, turns, moved); moveThings(dt); bob(dt); writeHint(dt); paint(dt);
+    const moved = state === 'held' && heldFor > dt * 1.01 ? [nape[0] - napeNow[0], nape[1] - napeNow[1]] : null; setEyes(q, dt); if (bud.t < 1) sprout(q, nape, dt); napeNow = nape; show(q, dt, turns, moved); moveThings(dt); bob(dt); writeHint(dt); HEARTS.tick(dt, pet.on && state === 'free' && step.clip !== 'roll', shown[PTS], shown[PTS + 1] - 14 * S); paint(dt);
   }
 
   // ---- The hand ----
@@ -1043,22 +1093,41 @@
   };
   const catching = (e) => { const f = fingers.get(e.pointerId); f.x = e.clientX; f.y = e.clientY; };
   canvas.addEventListener('pointerdown', (e) => {
+    SOUND.wake();
     const what = e.button || fingers.has(e.pointerId) ? null : pressing(e); if (!what) return;
     if (what !== 'cat') {
-      try { canvas.setPointerCapture(e.pointerId); } catch {} const o = what, mine = o.state === 'mouth'; fingers.set(e.pointerId, { o }); catching(e); note.letters.told = true; T.hold(o, 'hand', e.clientX, e.clientY, null, e.pointerType === 'mouse' ? 0 : LETTER_GAP); touched = clock; play.still = 0; play.cool = .3; play.bored = 0; canvas.style.cursor = 'grabbing';
+      try { canvas.setPointerCapture(e.pointerId); } catch {} const o = what, mine = o.state === 'mouth'; fingers.set(e.pointerId, { o }); catching(e); note.letters.told = true; countMe(); T.hold(o, 'hand', e.clientX, e.clientY, null, e.pointerType === 'mouse' ? 0 : LETTER_GAP); touched = clock; play.still = 0; play.cool = .3; play.bored = 0; canvas.style.cursor = 'grabbing';
       if (mine && state === 'free') feel('cross'); return;
     }
     point(e); try { canvas.setPointerCapture(e.pointerId); } catch {}
-    if (state === 'air') { holding = e.pointerId; grab(); } else pressed = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    unpet(); if (state === 'air') { holding = e.pointerId; grab(); } else pressed = { id: e.pointerId, x: e.clientX, y: e.clientY, at: clock };
     canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', (e) => {
     if (fingers.has(e.pointerId)) { catching(e); touched = clock; }
     else if (holding === e.pointerId) point(e);
-    else if (pressed?.id === e.pointerId) { if (Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > (e.pointerType === 'mouse' ? 3 : 6)) { point(e); pressed = null; holding = e.pointerId; grab(); } }
-    else if (e.pointerType === 'mouse' && holding === null && !pressed) canvas.style.cursor = pressing(e) ? 'grab' : '';
+    else if (pet.id === e.pointerId) { if (pulled(e)) pickUp(e); else stroke(e); }
+    else if (pressed?.id === e.pointerId) {
+      const dx = e.clientX - pressed.x, dy = e.clientY - pressed.y, mouse = e.pointerType === 'mouse'; if (Math.hypot(dx, dy) <= (mouse ? 3 : 8)) return;
+      if (mouse || state !== 'free') return pickUp(e);
+      Object.assign(pet, { id: e.pointerId, x: pressed.x, y: pressed.y, last: clock, since: clock, path: 0, from: { x: pressed.x, y: pressed.y, top: pressed.y, path: 0, first: true } }); pressed = null; if (pulled(e)) pickUp(e); else stroke(e);
+    } else if (e.pointerType === 'mouse' && holding === null && !pressed) { const what = e.buttons ? null : pressing(e); canvas.style.cursor = what ? 'grab' : ''; if (what === 'cat' && !fingers.size) stroke(e); }
   });
+  const pickUp = (e) => { unpet(); point(e); pressed = null; holding = e.pointerId; canvas.style.cursor = 'grabbing'; grab(); };
+  // Is a finger on it stroking, or lifting? Real strokes curve, wobble, go over its ears and run off its sides, so none of that lifts it. What does is a pull that goes mostly straight up:
+  // as the very first thing the finger does, until it is just over the top of its head, or for a good way in a really straight line; or at any time, well out over the top of its head.
+  // "from" is where the finger last began to go up. It moves along with the finger for as long as that goes sideways or down.
+  const LIFT = { over: 16, steep: 3.2, far: 64, straight: 4.5, later: 42, slant: 1.2 };          // in drawing units, and how many times further up than sideways. In pairs: over its head, in a straight line, and later on
+  const crown = () => { let top = Infinity; for (let i = 1; i < NEAR; i += 2) top = Math.min(top, shown[i]); top = line - (line - top) / (1 + TUG * ease(pet.tug)); return /^(walk|slink|creep|setoff|sitdown)$/.test(step?.clip) ? Math.min(top, line - 190 * S) : top; };          // walking, its head is lower, but it is about to sit down for this
+  const rising = () => { const f = pet.from; return !!f?.first && f.y - pet.y > 6 && f.y - pet.y > Math.abs(pet.x - f.x) * LIFT.slant; };          // it may be about to be lifted: it doesn't start to purr just yet
+  function pulled(e) {
+    const x = e.clientX, y = e.clientY; let f = pet.from; const side = Math.abs(x - f.x);
+    if (y >= f.y || side > Math.max(f.y - y, 10 * S) || y > f.top + 8 * S) f = pet.from = { x, y, top: y, path: pet.path, first: f.first && pet.path < 16 * S }; else f.top = Math.min(f.top, y);
+    const up = f.y - y, over = crown() - y; if (f.first && ((over > LIFT.over * S && up > side * LIFT.steep) || (up > LIFT.far * S && up > side * LIFT.straight))) return true;
+    return over > LIFT.later * S && up > LIFT.far * S && up > side * LIFT.slant;
+  }
   const letGo = (e) => {
+    SOUND.wake(); if (pet.id === e.pointerId) { pet.id = null; canvas.style.cursor = ''; return; }
     if (fingers.has(e.pointerId)) { const { o } = fingers.get(e.pointerId); fingers.delete(e.pointerId); canvas.style.cursor = ''; if (o.state === 'hand') putBack(o); }
     else if (holding === e.pointerId) { holding = null; drop(); }
     else if (pressed?.id === e.pointerId) {   // a tap: it looks up, or wakes up
@@ -1075,11 +1144,11 @@
   // ---- Run only while the tab is open ----
   let raf = 0, before = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - before) / 1000); before = now; if (dt > 0) tick(dt); };
-  const run = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { before = performance.now(); raf = requestAnimationFrame(loop); } };
-  measure(); X = word.to; tick(0); run();
+  const run = () => { SOUND.rest(document.hidden); if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { before = performance.now(); raf = requestAnimationFrame(loop); } };
+  measure(); X = word.to; tick(0); SOUND.wake(); run();
   addEventListener('resize', () => { measure(); tick(0); });
   document.addEventListener('visibilitychange', run);
 
   // For trying things in the console
-  window.cat = { tick, begin, plan, stop: () => { cancelAnimationFrame(raf); raf = 0; }, run, get now() { return { state, clip: step?.clip, t, X, dir, stuck, high: highOf(), S, line, nape: napeNow, W, H, fall, face: mood.face, shown, doll: DOLL, step, queue, play, things: T.all, words: LETTERS }; } };
+  window.cat = { tick, begin, plan, stop: () => { cancelAnimationFrame(raf); raf = 0; }, run, get now() { return { state, clip: step?.clip, t, X, dir, stuck, high: highOf(), S, line, nape: napeNow, W, H, fall, face: mood.face, pet, shown, doll: DOLL, step, queue, play, things: T.all, words: LETTERS }; } };
 }

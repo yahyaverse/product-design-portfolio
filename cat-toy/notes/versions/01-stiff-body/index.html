@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>1. Stiff body</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    :root { color-scheme: light; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    html, body { height: 100%; margin: 0; background: #fff; }
+    /* The page never scrolls, zooms or selects: every touch belongs to the cat. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: var(--safe-bottom); box-sizing: border-box; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body>
+  <canvas id="cat" role="img" aria-label="A black cat you can pick up by the neck and drop. It always lands on its feet."></canvas>
+  <script src="../clips/clips-1.js"></script>
+  <script src="cat.js"></script>
+</body>
+</html>

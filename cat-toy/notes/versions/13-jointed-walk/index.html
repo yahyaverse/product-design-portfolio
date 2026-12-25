@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>13. Jointed walk, with an old and new switch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A small black cat. Pick him up, drop him, and watch your letters.">
+  <style>
+    /* The two colours are set by night.js. */
+    :root { color-scheme: light; --sky: #fff; --ground: #dbdbdb; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    html, body { height: 100%; margin: 0; background: var(--sky); }
+    /* The page never scrolls, zooms or selects: every touch belongs to the cat. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: var(--safe-bottom); box-sizing: border-box; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    /* Safari on the iPhone paints its bars in the colour of whatever is pinned to the edge of the page: the sky above, the ground below.
+       It needs 5px to go by. From https://joshpuckett.me/seamless-mobile-safari. */
+    .edge { display: none; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; }
+    .edge.top { top: -7px; background: var(--sky); }
+    .edge.bottom { bottom: -7px; background: var(--ground); }
+    @supports (-webkit-touch-callout: none) { .edge { display: block; } }
+    /* The moon that turns it into night, and the sun that takes its place. The button is bigger than the picture, so it's easy to hit. */
+    #night { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); width: 48px; height: 48px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: #6b6b6b; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: color .2s ease, transform .16s ease-out, opacity .4s ease; }
+    #night[hidden] { display: none; }
+    @starting-style { #night { opacity: 0; } }
+    #night[aria-pressed="true"] { color: #d2d2d7; }
+    #night:active { transform: scale(.94); }
+    #night:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    #night svg { grid-area: 1 / 1; width: 24px; height: 24px; transition: opacity .2s ease-out, transform .35s cubic-bezier(.23, 1, .32, 1); }
+    #night .sun, #night[aria-pressed="true"] .moon { opacity: 0; transform: scale(.5) rotate(-45deg); }
+    #night[aria-pressed="true"] .sun { opacity: 1; transform: none; }
+    @media (hover: hover) and (pointer: fine) { #night:hover { color: #0b0b0b; } #night[aria-pressed="true"]:hover { color: #fff; } }
+    @media (prefers-reduced-motion: reduce) { #night, #night svg { transition: opacity .2s ease, color .2s ease; } #night:active, #night svg { transform: none !important; } }
+    /* Preview only: the buttons on the ground. */
+    .try { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 12px); display: flex; justify-content: center; gap: 8px; pointer-events: none; font: 500 15px/1 system-ui, sans-serif; }
+    .try > * { pointer-events: auto; } .try div { display: flex; background: #cbcbcb; border-radius: 12px; }
+    .try button { height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px; background: #cbcbcb; color: #3a3a3a; font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .try button[aria-pressed="true"] { background: #0b0b0b; color: #fff; } .try button:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+    @media (max-width: 380px) { .try { gap: 6px; } .try button { padding: 0 11px; } }
+  </style>
+</head>
+<body>
+  <canvas id="cat" role="img" aria-label="Meet Kengo, a black cat you can pick up by the neck and drop. He always lands on his feet. He steals the letters of his name, and chases any letter you wave at him."></canvas>
+  <button id="night" type="button" aria-label="Night" aria-pressed="false" hidden>
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.06 3.8A8.2 8.2 0 1 0 19.86 14.34A6.56 6.56 0 0 1 12.06 3.8Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="none"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6M5.92 5.92l1.13 1.13M16.95 16.95l1.13 1.13M5.92 18.08l1.13-1.13M16.95 7.05l1.13-1.13"/></svg>
+  </button>
+  <div class="edge top" aria-hidden="true"></div>
+  <div class="edge bottom" aria-hidden="true"></div>
+  <div class="try"><div role="group" aria-label="Which walk"><button type="button" id="old" aria-pressed="false">Old</button><button type="button" id="new" aria-pressed="true">New</button></div><button type="button" id="slow" aria-pressed="false">Slow</button><button type="button" id="keep" aria-pressed="true">Keep walking</button></div>
+  <script src="../clips/clips-6.js"></script>
+  <script src="new-walk.js"></script>
+  <script src="things.js"></script>
+  <script src="night.js"></script>
+  <script src="hint.js"></script>
+  <script src="cat.js"></script>
+  <script>{
+    const $ = (id) => document.getElementById(id), press = (id, on) => $(id).setAttribute('aria-pressed', on);
+    for (const which of ['old', 'new']) $(which).onclick = () => { TRY.set(which); press('old', which === 'old'); press('new', which === 'new'); };
+    $('slow').onclick = () => press('slow', TRY.slow = !TRY.slow); $('keep').onclick = () => press('keep', TRY.walk = !TRY.walk);
+  }</script>
+</body>
+</html>

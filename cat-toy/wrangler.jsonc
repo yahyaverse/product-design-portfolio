@@ -2,9 +2,14 @@
 {
   "name": "kengo",
   "compatibility_date": "2026-12-01",
-  // Only these ten files go online. They are copied into .site first.
-  "build": { "command": "rm -rf .site && mkdir .site && cp index.html cat.js things.js night.js hint.js cat-clips.js preview.png favicon.svg favicon.ico apple-touch-icon.png .site/" },
-  "assets": { "directory": ".site" },
+  // Only these twelve files go online. They are copied into .site first.
+  "build": { "command": "rm -rf .site && mkdir .site && cp index.html cat.js things.js sound.js night.js hearts.js hint.js cat-clips.js preview.png favicon.svg favicon.ico apple-touch-icon.png .site/" },
+  "assets": { "directory": ".site", "binding": "ASSETS" },
+  // The hidden count of people who have played with him, at kengo.ca/played. The files above are sent without it.
+  "main": "counter.js",
+  "durable_objects": { "bindings": [{ "name": "COUNT", "class_name": "Count" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Count"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "8788", "simple": { "limit": 10, "period": 60 } }],
   "routes": [
     { "pattern": "kengo.ca", "custom_domain": true },
     { "pattern": "www.kengo.ca", "custom_domain": true }

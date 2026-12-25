@@ -16,7 +16,7 @@
   --color-rule: rgb(var(--ink) / 0.09);
   --color-surface: rgb(var(--ink) / 0.04);     /* Cards */
   --color-surface-hover: rgb(var(--ink) / 0.07);
-  --color-accent: #506341;                     /* Moss: keyboard focus and link hover only */
+  --color-accent: #506341;                     /* Moss: keyboard focus and hover only */
   --color-nav: rgb(240 241 238 / 0.62);        /* See-through, so the page blurs behind it */
   --color-nav-current: #ffffff;
   --color-nav-hover: rgb(255 255 255 / 0.55);
@@ -85,7 +85,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); 
 .personal-mark { display: block; width: 2.625rem; height: 2.625rem; margin-bottom: 1.5625rem; }
 h1 { font-size: var(--text-body); font-weight: 550; letter-spacing: -0.0125em; line-height: 1.6; }
 .role { color: var(--color-secondary); }
-.intro { margin-top: 1.875rem; }
+.intro { margin-top: 1.875rem; text-wrap: pretty; } /* Pretty avoids leaving one word alone on the last line. */
 .intro p + p { margin-top: 1rem; }
 
 /* 4. PROJECTS: cards hold each project. Grid and Flexbox arrange what is inside. */
@@ -101,6 +101,9 @@ h2 { font-size: var(--text-small); font-weight: 400; color: var(--color-secondar
 h3 { font-size: var(--text-body); font-weight: 450; }
 .status { color: var(--color-secondary); font-size: var(--text-caption); }
 .project-description { font-size: var(--text-small); color: var(--color-secondary); margin-top: 0.1875rem; }
+/* A small painting beside the name. It is on white paper, and multiply lets the card's color through the white. */
+.with-picture { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.with-picture img { display: block; width: 100%; height: 3.75rem; object-fit: contain; mix-blend-mode: multiply; }
 /* Short projects share one card, a line each. Subgrid keeps their columns lined up. */
 .project-lines { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.625rem 0.875rem; margin: 0; list-style: none; }
 .project-lines li { position: relative; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
@@ -109,6 +112,12 @@ h3 { font-size: var(--text-body); font-weight: 450; }
 footer { margin-top: var(--section-space); border-top: 1px solid var(--color-rule); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.25rem; color: var(--color-secondary); font-size: var(--text-caption); }
 .contact { display: flex; flex-wrap: wrap; gap: 0.625rem 1.375rem; font-size: var(--text-small); }
 .clock { font-size: var(--text-small); font-variant-numeric: tabular-nums; } /* Every digit is the same width, so the time never shifts. */
+/* The logo is 20px, but the area you can click is 44px. The negative margins keep that extra room from moving anything. */
+.instagram { display: grid; place-items: center; align-self: center; width: 2.75rem; height: 2.75rem; margin: -0.75rem -0.75rem -0.75rem auto; padding: 0; color: #0b0b0b; } /* The same black as the cat and the circle at the top. */
+.instagram rect { fill: currentColor; }
+.instagram .ring { fill: none; stroke: var(--color-background); stroke-width: 2.24; }
+.instagram .dot { fill: var(--color-background); }
+.instagram:focus-visible { outline-offset: -4px; border-radius: var(--radius-pill); }
 
 /* 5. BUILD JOURNAL: shared typography with article-specific rules. */
 .journal h1 { font-size: var(--text-title); }
@@ -141,6 +150,7 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .site-nav { view-transition-name: nav; }
 .site-nav a[href="index.html"] { view-transition-name: nav-work; }
 .site-nav a[href="building.html"] { view-transition-name: nav-journal; }
+.site-nav a[href="recipes/"] { view-transition-name: nav-recipes; }
 .site-nav a[aria-current]::before { view-transition-name: nav-pill; }
 
 ::view-transition-group(*) { animation-duration: var(--duration-slide); animation-timing-function: var(--ease-move); }
@@ -148,11 +158,12 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 ::view-transition-old(root) { animation-duration: var(--duration-leave); }
 ::view-transition-new(root) { animation-duration: var(--duration-slide); }
 ::view-transition-old(nav-work), ::view-transition-new(nav-work),
-::view-transition-old(nav-journal), ::view-transition-new(nav-journal) { animation-duration: var(--duration-fast); }
+::view-transition-old(nav-journal), ::view-transition-new(nav-journal),
+::view-transition-old(nav-recipes), ::view-transition-new(nav-recipes) { animation-duration: var(--duration-fast); }
 /* Draw the moving pill as a plain shape, not a stretched picture, and keep the words above it. */
 ::view-transition-group(nav-pill) { z-index: 1; border-radius: var(--radius-pill); background: var(--color-nav-current); }
 ::view-transition-image-pair(nav-pill) { display: none; }
-::view-transition-group(nav-work), ::view-transition-group(nav-journal) { z-index: 2; }
+::view-transition-group(nav-work), ::view-transition-group(nav-journal), ::view-transition-group(nav-recipes) { z-index: 2; }
 /* With reduced motion, nothing slides. The pages still fade. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*) { animation-name: none; } /* Only the name: the fades inherit the rest. */
@@ -162,6 +173,8 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 /* 7. RESPONSIVE RULES: change arrangement when space gets tight. */
 @media (max-width: 30rem) {
   .page { padding-block: 7rem 1.875rem; }
+  .with-picture { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .with-picture[data-ledge] h3 { padding-right: 2.5rem; } /* The cat's tail hangs here. */
   .project-lines { grid-template-columns: minmax(0, 1fr) auto; }
   .project-lines p { grid-area: 2 / 1 / auto / -1; }
 }
@@ -191,4 +204,45 @@ footer button { padding: 0; border: 0; background: none; color: inherit; font: i
 }
 @media (prefers-reduced-motion: reduce) {
   footer button { transition: none; }
+}
+
+/* 9. GITHUB ACTIVITY: on the homepage only. Seven rows, filled a column at a time, so each column is a week. */
+.activity { position: relative; }
+.activity-days { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; touch-action: pan-y; }
+.activity-days:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 5px; border-radius: 2px; }
+/* The ink again: the busier the day, the stronger it is. */
+.day { --strength: 0.06; position: relative; aspect-ratio: 1; border-radius: 25%; background: rgb(var(--ink) / var(--strength)); transition: border-radius var(--duration-slide) var(--ease-out), scale var(--duration-slide) var(--ease-out); }
+.day[data-shade="1"] { --strength: 0.22; }
+.day[data-shade="2"] { --strength: 0.42; }
+.day[data-shade="3"] { --strength: 0.66; }
+.day[data-shade="4"] { --strength: 0.92; }
+/* The day you point at rounds into a smaller circle at once, and takes longer to go back. */
+.day.is-current { z-index: 1; border-radius: 50%; scale: 0.8; transition-duration: 80ms; }
+
+/* The dots fit in the room the smaller circle leaves, so they never touch the days around it.
+   They wait a moment, so they appear when you stop on a day and not while you pass over it. */
+.activity-ring { position: absolute; inset: -36%; width: 172%; height: 172%; overflow: visible; pointer-events: none; animation: ring-in 280ms var(--ease-out) 90ms backwards, ring-turn 16s linear infinite; }
+.activity-ring circle { fill: var(--color-accent); }
+@keyframes ring-in { from { opacity: 0; scale: 0.7; } }
+@keyframes ring-turn { to { rotate: 1turn; } }
+
+/* The label moves with the pointer without animating. Only showing and hiding it fades. */
+.activity-tip { position: absolute; z-index: 2; top: 0; left: 0; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--color-heading); color: var(--color-background); font-size: var(--text-caption); white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.97; transform-origin: 50% 100%; transition: opacity var(--duration-fast) ease, scale var(--duration-fast) var(--ease-out); }
+.activity-tip.is-shown { opacity: 1; scale: 1; }
+.activity-summary { margin-top: 0.75rem; color: var(--color-secondary); font-size: var(--text-small); }
+
+/* The squares arrive in a wave from the top left. The script gives each one its delay. */
+.is-waiting .day { opacity: 0; }
+.is-arriving .day { animation: day-in 480ms var(--ease-out) backwards; }
+@keyframes day-in { from { opacity: 0; scale: 0.6; } }
+
+/* Arrow keys are pressed quickly, so nothing animates for them. */
+.by-keyboard .day, .by-keyboard .activity-ring, .by-keyboard + .activity-tip { transition: none; animation: none; }
+@media (max-width: 30rem) {
+  .activity-days { gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day { transition: none; }
+  .activity-ring { animation: none; }
+  .activity-tip { scale: 1; transition: opacity var(--duration-fast) ease; }
 }

@@ -1,5 +1,23 @@
 # Design decisions
 
+## December 23, 2026 — GitHub activity
+
+**Purpose:** show that the site's owner builds as well as designs.
+
+**Reference:** Yahya chose the Building section on [Juliette's site](https://shedsgns.me/). The ideas
+borrowed are the wave as the chart appears, and a day that rounds into a circle with a ring of dots.
+
+**What differs:** the reference draws its chart with a graphics shader. This one is HTML and CSS, so
+it can be read and changed like the rest of the site. It uses the page's one ink instead of a new color,
+and nothing moves on its own, because the cat already does.
+
+**Honest numbers:** the chart shows only what the public GitHub profile shows, and the sentence below it
+counts exactly the days on screen.
+
+**Tradeoff:** the numbers are as new as the last time the site was published.
+
+**AI contribution:** Yahya chose the reference. Claude took it apart, designed this version, and wrote the code.
+
 ## December 22, 2026 — The cat on the homepage
 
 **Purpose:** give the homepage some life without asking anything of the visitor. The cat

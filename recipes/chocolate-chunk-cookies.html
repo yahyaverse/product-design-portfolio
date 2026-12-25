@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Thick, golden chocolate chunk cookies with gooey centres and crispy edges. Nut-free, no mixer required.">
+    <title>Chocolate chunk cookies — Yahya</title>
+    <!-- What chat apps show when someone shares the link. They need the picture's full address. -->
+    <meta property="og:title" content="Chocolate chunk cookies">
+    <meta property="og:description" content="Thick, golden chocolate chunk cookies with gooey centres and crispy edges. Nut-free, no mixer required.">
+    <meta property="og:image" content="https://yahyazephyr.com/recipes/previews/chocolate-chunk-cookies.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../assets/favicon.ico" sizes="32x32">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <!-- Animate between pages. This one rule stays here because the browser needs it before the stylesheet is ready. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="preload" href="allo-digits.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../case-study.css">
+    <link rel="stylesheet" href="recipe.css">
+    <script src="recipe.js" defer></script>
+    <script src="sounds.js" defer></script>
+    <script src="digits.js" defer></script>
+    <script src="servings.js" defer></script>
+    <script src="timer.js" defer></script>
+    <script src="pen-strokes.js" defer></script>
+    <script src="tips.js" defer></script>
+    <script src="eat.js" defer></script>
+  </head>
+  <body>
+    <!-- NAVIGATION: Recipes is only on these pages while they are drafts. It goes back to the list. -->
+    <nav class="site-nav" aria-label="Site">
+      <a href="../index.html">Work</a>
+      <a href="./" aria-current="true">Recipes</a>
+    </nav>
+
+    <!-- SIDE LIST: recipe.js marks the step you are on, and draws the ruler beside the names. -->
+    <nav class="contents" aria-label="On this page">
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#ingredients">Ingredients</a></li>
+        <li><a href="#dough">Make the dough</a></li>
+        <li><a href="#shape">Shape and chill</a></li>
+        <li><a href="#bake">Bake and rest</a></li>
+      </ol>
+    </nav>
+
+    <main class="page case recipe">
+      <header id="overview">
+        <h1>Chocolate chunk cookies</h1>
+        <p class="lede">Thick, golden cookies with gooey centres and crispy edges.</p>
+        <!-- THE PAINTING: phones get the small one unless their screen is very sharp. The paper is the page's own white. -->
+        <img class="painting" style="view-transition-name: cookies" src="drawings/chocolate-chunk-cookies.webp" srcset="drawings/chocolate-chunk-cookies-small.webp 720w, drawings/chocolate-chunk-cookies.webp 1294w" sizes="(max-width: 32rem) calc(80vw - 2.4rem), 23.5rem" width="1294" height="850" fetchpriority="high" alt="A thick chocolate chunk cookie broken in half, golden on the outside, with melted chocolate in its soft centre.">
+
+        <!-- THE SECTION, off the page for now: to bring it back, move the closing arrow after the figure to just before it.
+             A cookie cut in half. Each label links to the step that makes that part.
+             To use a painted picture, replace the img. It should have the same shape (568 by 250), with the cookie
+             in the same place, or the thin lines in the svg need to move.
+        <figure class="figure section-drawing">
+          <ul class="callouts">
+            <li><a href="#shape">Craggy top <span>Step 2</span></a></li>
+            <li><a href="#dough">Chocolate chunks <span>Step 1</span></a></li>
+          </ul>
+          <div class="drawing">
+            <img src="drawings/cookie-section.svg" width="568" height="250" alt="A thick cookie cut in half and seen from the side. It has a rough domed top, a thin crust, a soft centre and large chunks of chocolate.">
+            <svg viewBox="0 0 568 250" aria-hidden="true">
+              <path d="M142 0V92M426 0V72L409 102M95 250V208L114 194M284 250V160"/>
+              <path d="M473 57V226M466 57H480M466 226H480M473 226V250"/>
+              <g><circle cx="142" cy="93" r="2.5"/><circle cx="114" cy="194" r="2.5"/><circle cx="284" cy="160" r="2.5"/></g>
+              <circle class="on-dark" cx="409" cy="102" r="2.5"/>
+            </svg>
+          </div>
+          <ul class="callouts">
+            <li><a href="#bake">Crispy edges <span>Step 3</span></a></li>
+            <li><a href="#dough">Soft centre <span>Step 1</span></a></li>
+            <li><a href="#dough">Thick shape <span>Step 1</span></a></li>
+          </ul>
+        </figure> -->
+
+        <!-- servings.js turns the 12 into a counter. Every amount with a data-amount follows it. It counts in twos, because then
+             the baking soda, baking powder and salt always land on a spoon you can measure. -->
+        <dl class="facts">
+          <div><dt>Large cookies</dt><dd data-makes="12" data-what="cookies" data-least="4" data-most="24" data-by="2">12</dd></div>
+          <div><dt>Prep</dt><dd><b>20 min</b></dd></div>
+          <div><dt>Chill</dt><dd><b>2+ hours</b></dd></div>
+          <div><dt>Bake</dt><dd><b>13–17 min</b> a batch</dd></div>
+        </dl>
+      </header>
+
+      <!-- INGREDIENTS: each one can be ticked off. Nothing is saved. -->
+      <section id="ingredients" aria-labelledby="ingredients-heading">
+        <h2 id="ingredients-heading">Ingredients</h2>
+        <div class="groups">
+          <div>
+            <h3 id="wet">Wet</h3>
+            <ul class="ingredients" aria-labelledby="wet">
+              <li><label><input type="checkbox"> <b data-amount="225" data-unit="g">225g</b> <span>cold unsalted butter</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="210" data-unit="g">210g</b> <span>brown sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="105" data-unit="g">105g</b> <span>white sugar</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="2" data-unit="egg">2</b> <span data-egg-name>large eggs</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="1" data-unit="tsp">1 tsp</b> <span>vanilla extract</span></label></li>
+            </ul>
+          </div>
+          <div>
+            <h3 id="dry-heading">Dry</h3>
+            <ul class="ingredients" aria-labelledby="dry-heading">
+              <li><label><input type="checkbox"> <b data-amount="175" data-unit="g">175g</b> <span>cake flour <span lang="ja">薄力粉</span></span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="190" data-unit="g">190g</b> <span>bread flour <span lang="ja">強力粉</span></span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="2" data-unit="tsp">2 tsp</b> <span>cornstarch</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.75" data-unit="tsp">¾ tsp</b> <span>baking soda</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.75" data-unit="tsp">¾ tsp</b> <span>baking powder</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="0.75" data-unit="tsp">¾ tsp</b> <span>fine salt, plus a pinch</span></label></li>
+            </ul>
+          </div>
+          <div class="wide">
+            <h3 id="mix-ins">Mix-ins</h3>
+            <ul class="ingredients" aria-labelledby="mix-ins">
+              <li><label><input type="checkbox"> <b data-amount="350" data-unit="g">350g</b> <span>chocolate chips or chunks</span></label></li>
+              <li><label><input type="checkbox"> <small>Optional</small> <span>flaky sea salt</span></label></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="equipment" aria-labelledby="equipment-heading">
+        <h2 id="equipment-heading">Equipment</h2>
+        <ul class="equipment">
+          <li>Digital kitchen scale</li>
+          <li>Mixing bowls</li>
+          <li>Silicone spatula</li>
+          <li>Whisk</li>
+          <li>Baking tray</li>
+          <li>Parchment paper</li>
+        </ul>
+      </section>
+
+      <!-- THE STEPS: three of them, each in a few parts. A part has its text, then what it needs. On a wide screen
+           what it needs sits in the margin, level with the text. The handwritten note says why the part matters.
+           Its data-about is the id of the amount it is about, and tips.js draws an arrow from one to the other.
+           A short note can also sit inside the amount itself, as in the dry ingredients. -->
+      <section class="step" id="dough" aria-labelledby="dough-heading">
+        <h2 id="dough-heading"><span class="label">Step 1</span> Make the dough</h2>
+        <div class="part">
+          <div>
+            <h3>Wet ingredients</h3>
+            <p>Cut the cold butter into small cubes and leave at room temperature for <span class="range">5–10 minutes</span>.</p>
+            <p>Using a spatula, mash the butter with both sugars until combined. Avoid whipping or incorporating too much air.</p>
+            <p>Mix in the eggs one at a time, followed by the vanilla extract.</p>
+            <p class="why" data-about="cold-butter">Cold butter helps maintain a thick cookie shape.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li id="cold-butter"><b data-amount="225" data-unit="g">225g</b> cold unsalted butter</li>
+            <li><b data-amount="210" data-unit="g">210g</b> brown sugar</li>
+            <li><b data-amount="105" data-unit="g">105g</b> white sugar</li>
+            <li><b data-amount="2" data-unit="egg">2</b> <span data-egg-name>large eggs</span></li>
+            <li><b data-amount="1" data-unit="tsp">1 tsp</b> vanilla extract</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Dry ingredients</h3>
+            <p>In a separate bowl, whisk together both flours, cornstarch, baking soda, baking powder and salt.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="175" data-unit="g">175g</b> cake flour <span class="why">for tenderness</span></li>
+            <li><b data-amount="190" data-unit="g">190g</b> bread flour <span class="why">for chewiness and structure</span></li>
+            <li><b data-amount="2" data-unit="tsp">2 tsp</b> cornstarch <span class="why">for a soft centre</span></li>
+            <li><b data-amount="0.75" data-unit="tsp">¾ tsp</b> baking soda</li>
+            <li><b data-amount="0.75" data-unit="tsp">¾ tsp</b> baking powder</li>
+            <li><b data-amount="0.75" data-unit="tsp">¾ tsp</b> fine salt, plus a pinch</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Combine</h3>
+            <p>Fold the dry ingredients into the wet mixture. Add the chocolate chunks and mix until just combined. Avoid overmixing.</p>
+          </div>
+          <ul class="uses weights" aria-label="Amounts">
+            <li><b data-amount="350" data-unit="g">350g</b> chocolate chips or chunks</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" id="shape" aria-labelledby="shape-heading">
+        <h2 id="shape-heading"><span class="label">Step 2</span> Shape and chill</h2>
+        <div class="part">
+          <div>
+            <h3>Shape</h3>
+            <p>Divide the dough into <span class="range">110–115g</span> portions. Form tall, rough mounds and leave the surface uneven and craggy. Avoid rolling into smooth balls or flattening.</p>
+            <p class="why" data-about="portions">Tall, rough mounds create the signature craggy exterior.</p>
+            <!-- THE DOUGH SHAPES, off the page for now: to bring them back, move the closing arrow after the list to just before it.
+            <ul class="set three shapes">
+              <li class="chosen"><img src="drawings/dough-rough.svg" width="180" height="124" alt="">Tall and rough</li>
+              <li><img src="drawings/dough-smooth.svg" width="180" height="124" alt="">Not a smooth ball</li>
+              <li><img src="drawings/dough-flat.svg" width="180" height="124" alt="">Not flattened</li>
+            </ul> -->
+          </div>
+          <ul class="uses" aria-label="Amounts">
+            <li id="portions"><b data-amount="12" data-unit="count">12</b> portions</li>
+            <li><b>110–115g</b> each</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Chill</h3>
+            <p>Cover and refrigerate the dough.</p>
+            <p class="why" data-about="overnight">Overnight chilling develops a richer flavour.</p>
+          </div>
+          <ul class="uses" aria-label="Times">
+            <li><b>2 hours</b> minimum</li>
+            <li><b>4–6 hours</b> recommended</li>
+            <li id="overnight"><b>Overnight</b> best flavour</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step" id="bake" aria-labelledby="bake-heading">
+        <h2 id="bake-heading"><span class="label">Step 3</span> Bake and rest</h2>
+        <div class="part">
+          <div>
+            <h3>Bake</h3>
+            <p>Preheat the oven to 180°C convection. Line a baking tray with parchment paper and use the middle rack.</p>
+            <p>Bake straight from the fridge, <span class="range">2–3 cookies</span> at a time, for <span class="range">13–17 minutes</span>. Remove when the edges are golden brown and the centres are soft but set.</p>
+            <!-- timer.js fills this in. The numbers are the shortest and longest time, in minutes. -->
+            <div class="timer" data-from="13" data-to="17" data-what="cookies"></div>
+          </div>
+          <ul class="uses" aria-label="Settings">
+            <li><b>180°C</b> convection</li>
+            <li><b>13–17 min</b> a batch</li>
+            <li><b>2–3</b> cookies at a time</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div>
+            <h3>Rest</h3>
+            <p>Leave the cookies on the baking tray for <span class="range">15–20 minutes</span> before transferring them to a cooling rack. Finish with optional flaky sea salt.</p>
+            <p class="why" data-about="resting">Allow the cookies to rest so the centres can finish setting.</p>
+          </div>
+          <ul class="uses" aria-label="Time and finish">
+            <li id="resting"><b>15–20 min</b> on the tray</li>
+            <li><b>Optional</b> flaky sea salt</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- THE LAST COOKIE: eat.js lets you eat it, one bite at a time. Without JavaScript it is a picture. -->
+      <section class="treat" aria-label="The last cookie">
+        <p class="why" data-about="last-cookie">You can eat this one.</p>
+        <div class="plate" id="last-cookie" data-food="cookie" data-top="34">
+          <img src="drawings/whole-cookie.webp" width="600" height="593" loading="lazy" alt="A whole chocolate chunk cookie, seen from above.">
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!-- HIDDEN FOR NOW. These parts were on the homepage until 25 December 2026. This file is not published.
+     To bring one back, paste it into index.html where its note says, and publish the pages it links to
+     again by adding them to the list in scripts/build.mjs. Their styles are still in styles.css. -->
+
+<!-- In .site-nav, after Work: -->
+      <a href="building.html">Journal</a>
+
+<!-- The earlier introduction, in <header>: -->
+        <p class="role">Designer based in Tokyo, Japan</p>
+          <p>I design products and prototype them in code. Currently working on digital asset treasury at <a href="https://www.curvegrid.com/">Curvegrid</a>.</p>
+
+<!-- In <main>, after the introduction: -->
+      <!-- SELECTED WORK: a finished row links to its page. A placeholder has no link.
+           data-ledge marks a card the cat can sit on. It can be on up to two cards,
+           each one the first card under its own heading. -->
+      <section aria-labelledby="work-heading">
+        <h2 id="work-heading">Selected work</h2>
+        <ul class="project-list">
+          <li class="card" data-ledge>
+            <h3><a href="black-cat.html">A black cat</a></h3>
+            <p class="project-description">Designing a small, sleepy character that naps on a web page and sometimes steals a letter.</p>
+          </li>
+          <li class="card">
+            <h3><a href="neocb.html">NeoCB</a></h3>
+            <p class="project-description">Designing how a team approves payments together in a business wallet for digital assets.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- MORE PROJECTS: one line each. These are placeholders: replace the three pieces of text in a line.
+           To link a line, put the link inside its h3, like the titles above. -->
+      <section aria-labelledby="more-heading">
+        <h2 id="more-heading">More projects</h2>
+        <ul class="card project-lines" data-ledge>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+          <li>
+            <h3>Project name</h3>
+            <p>One line about the project</p>
+            <span class="status">Year</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- GITHUB ACTIVITY: a square for each day. activity/activity.js draws them and writes the sentence
+           below, so the section stays hidden until it runs. -->
+      <section id="activity" aria-labelledby="activity-heading" hidden>
+        <h2 id="activity-heading">GitHub activity</h2>
+        <div class="activity">
+          <div class="activity-days" role="application" tabindex="0" aria-label="GitHub activity by day. Use the arrow keys to read each day."></div>
+          <p class="activity-tip" aria-live="polite"></p>
+        </div>
+        <p class="activity-summary"></p>
+      </section>
+
+<!-- In <footer>, before the clock: -->
+        <nav class="contact" aria-label="Find me online">
+          <a href="mailto:yahyazephyr@gmail.com">yahyazephyr@gmail.com</a>
+          <a href="https://x.com/yahyazephyr">@yahyazephyr</a>
+        </nav>
+
+<!-- At the end of <body>, before the cat. The chart needs "activity" in the list in scripts/build.mjs.
+     That script can also fetch today's numbers: import saveActivity from ./activity.mjs, and after the
+     files are copied, run: await saveActivity(resolve(outputDirectory, 'activity/contributions.js')) -->
+    <!-- THE ACTIVITY CHART: its numbers, then how it is drawn. -->
+    <script src="activity/contributions.js" defer></script>
+    <script src="activity/activity.js" defer></script>

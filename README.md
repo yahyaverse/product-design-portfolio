@@ -1,13 +1,15 @@
 # Product design portfolio
 
-A small, light portfolio built with HTML and CSS. It starts with an introduction,
-a case study about designing a black cat, a private case study, and
-a journal about building the site itself.
+A small, light website built with HTML and CSS. Right now it has an introduction and
+three recipes. The case studies and the journal about building the site are still in this
+repository, but they are not published for now.
 
 This is also a learning project: the code should be understandable enough to
-change with confidence. There is no framework. The only browser
-JavaScript is in `black-cat/`, which runs the cat on the homepage and the figures in
-its case study, and in `neocb.html`, which unlocks a private case study.
+change with confidence. There is no framework. Browser JavaScript is in `recipes/`, which
+runs the counter, the timer, and the bites, in `black-cat/`, which runs the cat on the
+homepage and the figures in its case study, in `activity/`,
+which draws the hidden GitHub chart, and in `neocb.html`, which unlocks a
+private case study.
 
 ## Start here
 
@@ -36,23 +38,27 @@ command. There are no packages to install.
 ```text
 product-design-portfolio/
 ├── index.html                 Homepage content and structure
-├── building.html              Public story of building this portfolio
+├── recipes/                   The list of recipes, a page for each one, and their paintings
+├── building.html              Story of building this portfolio (hidden)
 ├── styles.css                 Shared design tokens, layout, and mobile rules
 ├── assets/
 │   ├── favicon.svg            Browser tab icon: the black cat's curious face
 │   ├── favicon.ico            The same icon for browsers that can't use SVG
 │   ├── apple-touch-icon.png   The same icon for phone home screens
 │   └── mark.svg               Homepage mark: a black circle
-├── black-cat.html             Case study: designing the black cat
-├── case-study.css             Extra styles for case studies, built on the tokens in styles.css
+├── black-cat.html             Case study: designing the black cat (hidden)
+├── case-study.css             Extra styles for case studies and recipes, built on the tokens in styles.css
 ├── black-cat/                 The live cat, the case study's figures, and their still pictures
-├── neocb.html                 Private case study, locked with a password
+├── activity/                  The GitHub chart, and the numbers it shows (hidden)
+├── neocb.html                 Private case study, locked with a password (hidden)
 ├── docs/
+│   ├── hidden-homepage-parts.html  What was taken off the homepage, and how to bring it back
 │   ├── code-walkthrough.md    How the code works, with small exercises
 │   └── design-decisions.md    Why the design and code look this way
 ├── CHANGELOG.md               Notable changes, written for people
 ├── package.json               Shortcuts for previewing and building
 ├── scripts/build.mjs          Copies website files into dist/
+├── scripts/activity.mjs       Gets the GitHub numbers for the homepage chart
 ├── scripts/lock.mjs           Locks the private case study into neocb.html
 ├── scripts/locked-page.html   The page that asks for the password
 ├── snow-cat/                  A saved footer animation, not on the site for now (not published)
@@ -72,10 +78,13 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change my name, introduction, or links | `index.html` |
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
-| Rename or describe a project | A `.card` in the `.project-list` in `index.html` |
-| Fill in a placeholder project | A line in `.project-lines` in `index.html` |
+| Rename or describe a recipe on the homepage | A `.card` in the `.project-list` in `index.html` |
+| Add a recipe | Copy a page in `recipes/`, then add it to `recipes/index.html` and `index.html` |
+| Bring back a hidden part or page | Follow the notes in `docs/hidden-homepage-parts.html` |
 | Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
 | Move the homepage cat to other cards | `data-ledge` in `index.html` |
+| Tune the GitHub chart | The settings at the top of `activity/activity.js`, and section 9 of `styles.css` |
+| Update the GitHub numbers | Run `npm run activity` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |
 | Edit the private case study | `neocb-draft.html` and `neocb/`, then lock it again (see below) |
 | Change the homepage mark | `assets/mark.svg` |
@@ -97,8 +106,9 @@ npm run build
 npm run preview
 ```
 
-The build script copies only public HTML, styles, browser JavaScript, and assets to `dist/`. It does
-not bundle, compile, or transform them. The preview runs on
+The build script copies only the files in its `websiteFiles` list to `dist/`. It does not bundle,
+compile, or transform them. It stops with an error if a page links to something that isn't in
+the list, so a hidden page can't be linked by accident. The preview runs on
 <http://127.0.0.1:4173>. Hosting uses `dist/` as its public root.
 
 ## The locked case study
@@ -122,7 +132,7 @@ the site the first time:
 
 1. Sign in to [Vercel](https://vercel.com) with GitHub and import this repository.
 2. Keep the settings it reads from `vercel.json`, then deploy.
-3. Open the link Vercel gives you and check both pages.
+3. Open the link Vercel gives you and check the pages.
 
 After that, pushing to `main` publishes the site. Pushing another branch creates
 a separate preview link. ChatGPT Sites is still deployed separately and does not

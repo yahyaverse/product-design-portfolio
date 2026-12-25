@@ -1,0 +1,269 @@
+/* RECIPES: adds to styles.css and case-study.css, and uses their tokens. */
+
+/* 1. LAYOUT: --shift moves the column aside to make room for the side list.
+   A phone has no side list. A small laptop has the list and the column, centered together.
+   From 66rem there is room for all three: the list, the column in the middle, and a margin for what each step needs. */
+.recipe { --shift: 0rem; }
+/* The top of the page shares one set of edges. The column is split in two halves, and each half has a box, an amount and a name.
+   The times use the first and last of those, so they line up with the ingredients under them. */
+.recipe { --box: 1.25rem; --amount: 3.375rem; --names: calc(var(--box) + 0.625rem + var(--amount) + 0.5rem); }
+@media (min-width: 54rem) and (max-width: 65.99rem) {
+  body:has(.recipe) { --shift: 7rem; }
+  .recipe { --shift: inherit; margin-inline-start: calc(50% - var(--content-width) / 2 + var(--shift)); }
+}
+@media (min-width: 54rem) {
+  .contents { position: fixed; top: 8rem; left: calc(50% - var(--content-width) / 2 - 14rem + var(--shift, 0rem)); display: block; width: 11rem; font-size: var(--text-small); }
+  .contents ol { margin: 0; padding: 0; list-style: none; }
+  .contents a { display: block; padding: 0.5625rem 0 0.5625rem 2.75rem; color: var(--color-secondary); text-decoration: none; }
+  .contents a::before { content: none; } /* The ruler replaces the case study's bar. */
+  .contents a[aria-current] { color: var(--color-heading); }
+  /* The ruler: recipe.js adds the ticks and moves them. The names cover it, so a tick can be clicked too. */
+  .ruler { position: absolute; inset: 0 auto 0 0; pointer-events: none; }
+  .ruler i { position: absolute; left: 0; width: 0.5rem; height: 1px; transform-origin: 0 50%; background: var(--color-heading); opacity: 0.28; }
+  .ruler .long { width: 0.875rem; opacity: 0.55; }
+}
+/* On a phone there is no room for the names, but the ruler alone fits in the empty margin on the right.
+   It only shows where you are: it can't be tapped, so it never gets in the way of scrolling. */
+@media (max-width: 53.99rem) {
+  .contents { position: fixed; z-index: 1; top: calc(50svh - 6rem); right: 0.25rem; display: block; width: 1.125rem; height: 12rem; pointer-events: none; }
+  .contents ol { display: none; }
+  .ruler { position: absolute; inset: 0; }
+  .ruler i { position: absolute; right: 0; width: 0.1875rem; height: 1px; transform-origin: 100% 50%; background: var(--color-heading); opacity: 0.28; }
+  .ruler .long { width: 0.3125rem; opacity: 0.55; }
+}
+.recipe section { margin-top: 5rem; }
+.recipe header { scroll-margin-top: 2rem; } /* Overview goes all the way back to the top. */
+
+/* The sound button: at the end of the title's first line, with its icon on the edge of the column. sounds.js adds it. */
+.recipe header { position: relative; }
+.recipe header:has(.sounds) h1 { padding-inline-end: 3rem; }
+.sounds { position: absolute; top: calc((var(--text-title) * 1.6 - 2.75rem) / 2); right: -0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--color-heading); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-fast) var(--ease-out); }
+.sounds:active { transform: scale(0.95); }
+.sounds svg { width: 1.25rem; height: 1.25rem; overflow: visible; opacity: 0.66; transition: opacity var(--duration-fast) ease; } /* The whole icon is lighter, so lines that overlap don't get darker. */
+.sounds .speaker { transform-origin: 8.1px 12px; transition: transform 250ms var(--ease-out); }
+.sounds .wave { transform-origin: 12.6px 12px; transition: opacity 150ms ease-out, transform 250ms var(--ease-out); }
+.sounds .slash { stroke-dasharray: 1; transition: stroke-dashoffset 250ms var(--ease-out), opacity 100ms ease-out; }
+.sounds .edge { stroke: var(--color-background); stroke-width: 4.6; }
+.sounds[aria-pressed="true"] .slash { stroke-dashoffset: 1; opacity: 0; }
+.sounds[aria-pressed="false"] .speaker { transform: translateX(3.9px) scale(1.12); }
+.sounds[aria-pressed="false"] .wave { opacity: 0; transform: scale(0.3); }
+@media (hover: hover) { .sounds:hover svg { opacity: 1; } }
+@media print { .sounds { display: none; } }
+
+/* 2. THE PAINTING: about two thirds of the column and in its middle, with white space all around. */
+.painting { display: block; width: min(80%, 23.5rem); height: auto; margin: 3.5rem auto 0; }
+
+/* THE SECTION DRAWING: labels, the picture with thin lines over it, then more labels.
+   The labels are text on the page, so they stay readable when the picture gets small. */
+.section-drawing { margin-top: 3rem; }
+.drawing { position: relative; }
+.drawing img { display: block; width: 100%; height: auto; }
+.drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--color-secondary); stroke-width: 1; }
+.drawing path { vector-effect: non-scaling-stroke; }
+.drawing g { fill: var(--color-heading); stroke: var(--color-background); }
+.drawing .on-dark { fill: var(--color-background); stroke: none; }
+.callouts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; text-align: center; font-size: var(--text-small); line-height: 1.4; }
+.callouts li { display: grid; justify-items: center; align-items: end; }
+.callouts a { padding: 0.375rem 0.5rem; color: var(--color-heading); text-decoration: none; }
+.callouts span { display: block; color: var(--color-secondary); font-size: var(--text-caption); text-decoration: underline; text-decoration-color: var(--color-underline); text-underline-offset: 0.3em; }
+@media (hover: hover) {
+  .callouts a:hover, .callouts a:hover span { color: var(--color-accent); }
+  .callouts a:hover span { text-decoration-color: currentColor; }
+}
+/* How many, and how long. How many it makes is the big one and takes the left half. The three times are a small table in the
+   right half, exactly as tall as the counter. On a phone the table goes under the counter. */
+.recipe .facts { gap: 0 var(--space-5); margin-top: 4rem; }
+.recipe .facts div:first-child { grid-row: span 3; }
+.recipe .facts div:not(:first-child) { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); align-items: baseline; grid-column: 2; }
+.recipe .facts div:not(:first-child) dd { font-size: var(--text-body); white-space: nowrap; }
+/* Allo, only its ten digits and the colon. Copyright 2026 Josh Puckett (allo.joshpuckett.me), portions copyright 2016 The Inter Project
+   Authors (github.com/rsms/inter), SIL Open Font License 1.1. */
+@font-face { font-family: Allo; src: url("allo-digits.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+.recipe [data-makes] { margin-top: 0.5rem; color: var(--color-heading); font-family: Allo, sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; }
+/* The counter. The number has a fixed width, so the buttons stay under your finger as it changes. */
+.counter { display: flex; align-items: center; gap: 0.5rem; }
+.counter output { width: 1.35em; text-align: center; }
+/* Rolling digits: digits.js puts each in a column of its own, and swaps the ones that change. The curve is Calligraph's spring. */
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.digits { position: relative; display: inline-flex; }
+.digits > span { position: relative; display: block; }
+.digits > .gone { position: absolute; top: 0; }
+.digit { display: block; }
+.digit.gone { position: absolute; top: 0; left: 50%; translate: -50%; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .digit { transition: transform 300ms cubic-bezier(0.35, 0.4, 0.3, 1), opacity 300ms cubic-bezier(0.35, 0.4, 0.3, 1), filter 300ms cubic-bezier(0.35, 0.4, 0.3, 1); }
+  .digit.gone { transform: translateY(calc(var(--way) * -0.45em)) scale(0.5); filter: blur(3px); }
+  @starting-style {
+    .rolling .digit { transform: translateY(calc(var(--way) * 0.45em)) scale(0.5); opacity: 0; filter: blur(3px); }
+  }
+}
+.counter button { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: var(--radius-nav); background: var(--color-surface); color: var(--color-heading); cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out); }
+.counter svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
+.counter button:not([aria-disabled="true"]):active { transform: scale(0.95); }
+.counter [aria-disabled="true"] { color: rgb(var(--ink) / 0.3); cursor: default; }
+@media (hover: hover) {
+  .counter button:not([aria-disabled="true"]):hover { background: var(--color-surface-hover); }
+}
+
+/* 3. INGREDIENTS: the amount and the name share columns, so amounts are easy to scan. */
+.recipe .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem var(--space-5); }
+/* The thin line shows how wide a group is, like in a table. */
+.recipe .groups h3 { margin: 0 0 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-rule); color: var(--color-secondary); font-size: var(--text-small); font-weight: 400; }
+.groups .wide { grid-column: 1 / -1; }
+.groups .tall { grid-row: span 2; } /* As tall as the two short groups beside it. */
+.ingredients { margin: 0; padding: 0; list-style: none; }
+.ingredients label { display: grid; grid-template-columns: calc(var(--box) + 0.125rem) var(--amount) minmax(0, 1fr); align-items: baseline; column-gap: 0.5rem; padding-block: 0.25rem; cursor: pointer; }
+/* The boxes are small versions of the counter's buttons: the same grey, the same round corners, and a thick, round tick like
+   its minus and plus. */
+.ingredients input { appearance: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: calc((1lh - 1.25rem) / 2) 0 0; align-self: start; border: 1.5px solid rgb(var(--ink) / 0.1); border-radius: 0.4375rem; background: var(--color-surface); font: inherit; cursor: pointer; transition: background-color var(--duration-fast) ease; }
+.ingredients input::before { content: ""; width: 0.8125rem; height: 0.8125rem; background: var(--color-heading); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5 4.75 9.25 10 3.25'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: scale(0.6); transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.ingredients input:checked::before { opacity: 1; transform: none; }
+.ingredients input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+@media (hover: hover) { .ingredients label:hover input { background: var(--color-surface-hover); } }
+@media print, (prefers-contrast: more) { .ingredients input { border-color: var(--color-secondary); } } /* Soft grey would be hard to see here. */
+@media (forced-colors: active) { .ingredients input::before { background: CanvasText; } }
+.facts b, .groups b, .uses b { color: var(--color-heading); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ingredients :is([lang], small) { color: var(--color-secondary); font-size: var(--text-small); white-space: nowrap; }
+.ingredients label:has(:checked) :is(b, small, span) { color: var(--color-secondary); text-decoration: line-through; text-decoration-color: rgb(var(--ink) / 0.4); }
+
+/* 4. STEPS: a step has a few parts. Their small headings have the same thin line as the ones above the ingredients. */
+.part { display: grid; gap: 1rem; }
+.part + .part { margin-top: 2.5rem; }
+.recipe .part h3 { margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-rule); color: var(--color-secondary); font-size: var(--text-small); font-weight: 400; }
+.recipe .part p + p { margin-top: 0.75rem; }
+/* The notes are handwritten in Caveat: short lines, a little off straight. tips.js makes the words drift, writes each note
+   as you reach it, and draws the arrow. Caveat's joined-up alternates are off, so every letter is the one the pen draws. */
+@font-face { font-family: Caveat; src: url("caveat.woff2") format("woff2"); font-display: swap; }
+.part { position: relative; }
+.recipe :is(.part, .treat) .why { position: relative; width: fit-content; max-width: 15.5rem; margin: 1.375rem 0 0.75rem 0.5rem; color: var(--color-secondary); font-family: Caveat, cursive; font-size: 1.4375rem; line-height: 1.12; font-variant-ligatures: none; text-wrap: balance; rotate: -3deg; }
+.recipe .part + .part .why { rotate: -1.75deg; }
+/* Short notes inside the amounts. They sit in the empty half of the box, in a loose column of up to three. */
+.uses { position: relative; }
+.uses:has(.why) { columns: auto; }
+.recipe .part .uses .why { position: absolute; left: min(58%, 15rem); width: max-content; max-width: 7rem; margin: 0; font-size: 1.3125rem; }
+.recipe .part .uses li:nth-child(1) .why { top: 0.25rem; rotate: -3deg; }
+.recipe .part .uses li:nth-child(2) .why { top: 2.125rem; rotate: -1.5deg; }
+.recipe .part .uses li:nth-child(3) .why { top: 5.375rem; max-width: none; rotate: -3.5deg; } /* One line, so it stays above the longer amounts. */
+.why span { display: inline-block; transform-origin: 0 70%; }
+.why.flat, .why.flat span { rotate: none !important; transform: none !important; } /* For a moment, while tips.js measures. */
+.arrow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: rgb(var(--ink)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.66; }
+@media not print { .unwritten { -webkit-text-fill-color: transparent; } }
+.uses { margin: 0; padding: 0.75rem var(--space-4); border-radius: var(--radius-card); background: var(--color-surface); list-style: none; font-size: var(--text-small); columns: 2 12rem; }
+/* Amounts and names in two columns, like the ingredients, so a long name wraps under itself. Times are wider than weights. */
+.uses li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 0.5rem; align-items: baseline; break-inside: avoid; }
+.uses b { white-space: nowrap; }
+.uses.sizes li { grid-template-columns: 5rem minmax(0, 1fr); } /* Room for "22 × 22 cm". */
+.weights li { grid-template-columns: 3rem minmax(0, 1fr); }
+@media (max-width: 23rem) { /* The smallest phones: smaller notes, further from the names, so the arrows still have room. */
+  .weights li { grid-template-columns: 2.875rem minmax(0, 1fr); column-gap: 0.375rem; }
+  .recipe .part .uses .why { left: 62%; font-size: 1.125rem; }
+  .recipe .part .uses li:nth-child(3) .why { top: 4.875rem; }
+}
+.recipe .shapes { margin-top: 1.5rem; }
+.shapes li { text-align: center; }
+.shapes img { display: block; width: 100%; height: auto; margin-bottom: 0.5rem; }
+.shapes li:not(.chosen) img { opacity: 0.5; }
+.range { white-space: nowrap; } /* Keeps "5–10 minutes" on one line. */
+/* With room beside the column, what a part needs moves into the margin, level with its text. */
+@media (min-width: 66rem) {
+  .part { grid-template-columns: 100% 12.25rem; gap: 2rem; }
+  /* Its line is level with the one under the heading, so the text and what it needs start at the same height. */
+  .uses { align-self: start; margin-top: 2rem; padding: 0.75rem 0 0; border-top: 1px solid var(--color-rule); border-radius: 0; background: none; columns: auto; }
+  .recipe .part .why { margin-inline: auto 1.5rem; } /* Closer to the margin it points at. */
+  /* The short notes move into the column, under the text, and point back at the margin. */
+  .recipe .part .uses .why { left: auto; right: calc(100% + 4.25rem); max-width: none; font-size: 1.4375rem; }
+  .recipe .part .uses li:nth-child(1) .why { top: 3.75rem; }
+  .recipe .part .uses li:nth-child(2) .why { top: 5.75rem; right: calc(100% + 5.5rem); }
+  .recipe .part .uses li:nth-child(3) .why { top: 7.75rem; right: calc(100% + 4.75rem); }
+  .uses li { text-wrap: balance; } /* An amount that wraps splits evenly, with no single word left over. */
+}
+.equipment { margin: 0; padding: 0; list-style: none; columns: 2 15rem; column-gap: var(--space-5); }
+
+/* 5. THE BAKING TIMER: timer.js builds it. The time, a button, and a row of ticks to slide along. */
+.timer { margin-top: var(--space-5); padding: var(--space-4) var(--space-4) 0.875rem; border-radius: var(--radius-card); background: var(--color-surface); }
+.timer:empty { display: none; }
+@media (min-width: 40rem) { .timer { width: calc(50% - var(--space-5) / 2); } } /* Half the column, like a group of ingredients. */
+.timer-top, .timer-buttons { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.time { margin-inline-start: -0.05em; color: var(--color-heading); font-family: Allo, sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1; }
+/* Every digit is as wide as the widest, so the time doesn't wobble as it counts down. */
+.time .digits > span { width: 0.62em; text-align: center; }
+.time .digits > .colon { width: 0.32em; }
+.timer button { min-width: 4rem; min-height: 2.75rem; padding-inline: 0.75rem; border: 0; border-radius: var(--radius-pill); background: var(--color-nav-current); color: var(--color-heading); font: inherit; font-size: var(--text-small); font-weight: 500; white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: transform var(--duration-fast) var(--ease-out); }
+.timer button:active { transform: scale(0.96); }
+.timer [hidden] { display: none; }
+/* The real slider is there for the keyboard and for screen readers. The ticks are what you see and touch. */
+.timer input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.timer input:focus-visible + .strip { outline: 2px solid var(--color-accent); outline-offset: 5px; border-radius: 2px; }
+.strip { position: relative; height: 1.75rem; margin-top: 1.125rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.strip:active { cursor: grabbing; }
+.timer:not([data-state="set"]) .strip { cursor: default; }
+.strip::after { content: ""; position: absolute; inset: -0.5rem -0.625rem; } /* 44px to touch, without looking bigger. */
+.strip i { position: absolute; bottom: 0; width: 1px; height: 8px; margin-left: -0.5px; background: var(--color-heading); opacity: 0.28; transform-origin: 50% 100%; }
+.strip .long { height: 13px; opacity: 0.55; }
+.timer p { margin-top: 0.625rem; color: var(--color-secondary); font-size: var(--text-small); }
+@media print { .timer { display: none; } }
+
+/* 6. THE LAST ONE: eat.js cuts the bites and drops the crumbs. The space under the food is where they land.
+   A square looks bigger than a circle that is just as wide, so the brownie is a little smaller than the cookie. */
+.treat { position: relative; }
+.recipe .treat .why { max-width: none; margin: 0 auto; translate: -2.5rem; transition: opacity 400ms ease; }
+.treat .arrow { transition: opacity 400ms ease; }
+.treat.bitten :is(.why, .arrow) { opacity: 0; }
+.plate { --wide: 15rem; --tall: var(--wide); position: relative; max-width: 24rem; height: calc(var(--tall) + 4.5rem); margin-inline: auto; }
+.plate[data-food="brownie"] { --wide: 13rem; }
+.plate[data-food="slice"] { --wide: 16rem; --tall: 10.75rem; }
+.plate img { position: absolute; top: 1rem; left: calc(50% - var(--wide) / 2); width: var(--wide); height: auto; }
+.food { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: var(--radius-card); background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.food:disabled { cursor: default; }
+.food canvas { display: block; width: 100%; height: 100%; }
+/* It appears in the space it leaves behind. */
+.eaten { position: absolute; inset: 1rem 0 3.5rem; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; }
+.eaten p { display: grid; gap: 0.25rem; justify-items: center; color: var(--color-secondary); font-size: var(--text-small); }
+.eaten b { color: var(--color-heading); font-family: Allo, sans-serif; font-size: 3rem; font-weight: 700; line-height: 1; }
+.eaten button { min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-heading); font: inherit; font-size: var(--text-small); font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out); }
+.eaten button:active { transform: scale(0.96); }
+.plate [hidden] { display: none; }
+@media (hover: hover) { .eaten button:hover { background: var(--color-surface-hover); } }
+@media (prefers-reduced-motion: no-preference) {
+  .eaten { transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+  @starting-style { .eaten { opacity: 0; transform: translateY(0.5rem); } }
+}
+@media print { .treat { display: none; } }
+
+/* 7. RESPONSIVE RULES */
+@media (max-width: 39.99rem) {
+  .recipe .facts, .recipe .groups { grid-template-columns: minmax(0, 1fr); }
+  .recipe .facts div:first-child { grid-row: auto; margin-bottom: 1.25rem; }
+  .recipe .facts div:not(:first-child) { grid-column: 1; }
+  .groups .tall { grid-row: auto; }
+}
+@media (max-width: 30rem) {
+  .recipe section { margin-top: 4rem; }
+  .shapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter button, .timer button, .sounds, .sounds path, .ingredients input::before { transition: none; }
+  .counter button:not([aria-disabled="true"]):active, .timer button:active, .sounds:active, .eaten button:active { transform: none; }
+}
+@media (pointer: coarse) {
+  .ingredients label { min-height: 44px; align-content: center; }
+  .callouts a { min-height: 44px; }
+}
+
+/* 8. THE LIST OF RECIPES: small paintings with a title under them, three in a row, or two on a phone. They stand on the same line. */
+.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3.5rem var(--space-5); margin: 3.5rem 0 0; padding: 0; list-style: none; }
+@media (max-width: 39.99rem) { .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.menu li { position: relative; }
+.menu img { display: block; width: min(100%, 12rem); height: auto; aspect-ratio: 3 / 2; object-fit: contain; object-position: 0 100%; transform-origin: 50% 100%; transition: transform var(--duration-slide) var(--ease-out); }
+.menu h2 { margin: 1.25rem 0 0; color: var(--color-heading); font-size: var(--text-body); font-weight: 450; line-height: 1.45; text-wrap: balance; }
+.menu a { text-decoration: none; }
+.menu a::after { content: ""; position: absolute; inset: -0.75rem; border-radius: var(--radius-card); } /* The painting is part of the link. */
+.menu a:focus-visible { outline: none; }
+.menu a:focus-visible::after { outline: 2px solid var(--color-accent); }
+.menu li:active img { transform: scale(0.98); }
+@media (hover: hover) { .menu li:hover img { transform: scale(1.04); } .menu li:hover:active img { transform: scale(1.01); } }
+@media (prefers-reduced-motion: reduce) { .menu li img { transform: none !important; transition: none; } }
+
+/* 9. NAVIGATION: the same sliding pill as the other pages. These links start with ../ so they need their own names. */
+.site-nav a[href="../index.html"] { view-transition-name: nav-work; }
+.site-nav a[href="./"] { view-transition-name: nav-recipes; }

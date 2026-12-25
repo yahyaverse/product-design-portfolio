@@ -1,5 +1,11 @@
 # Changelog
 
+## The cookie recipe, in my own words — 2026-12-25
+
+- Rewrote the steps the way I would explain them to a friend.
+- The cookies are smaller now, 70–80g each, so the same dough makes 18. They bake for 12–15 minutes.
+- Flaky sea salt is essential, not optional.
+
 ## A better timer, and cookies eaten — 2026-12-25
 
 - The baking timer now rings when your phone is locked or you are in another app, as long as the page stays open. It rings for a minute, or until you stop it.

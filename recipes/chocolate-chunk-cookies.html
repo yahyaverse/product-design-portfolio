@@ -46,10 +46,11 @@
       </ol>
     </nav>
 
-    <main class="page case recipe">
+    <!-- The column for the amounts is a little wider here than in the other recipes, so that "Essential" fits. -->
+    <main class="page case recipe" style="--amount: 3.625rem">
       <header id="overview">
         <h1>Chocolate chunk cookies</h1>
-        <p class="lede">Thick, golden cookies with gooey centres and crispy edges.</p>
+        <p class="lede">Better than your grandma makes.</p>
         <!-- THE PAINTING: phones get the small one unless their screen is very sharp. The paper is the page's own white. -->
         <img class="painting" style="view-transition-name: cookies" src="drawings/chocolate-chunk-cookies.webp" srcset="drawings/chocolate-chunk-cookies-small.webp 720w, drawings/chocolate-chunk-cookies.webp 1294w" sizes="(max-width: 32rem) calc(80vw - 2.4rem), 23.5rem" width="1294" height="850" fetchpriority="high" alt="A thick chocolate chunk cookie broken in half, golden on the outside, with melted chocolate in its soft centre.">
 
@@ -78,13 +79,13 @@
           </ul>
         </figure> -->
 
-        <!-- servings.js turns the 12 into a counter. Every amount with a data-amount follows it. It counts in twos, because then
+        <!-- servings.js turns the 18 into a counter. Every amount with a data-amount follows it. It counts in threes, because then
              the baking soda, baking powder and salt always land on a spoon you can measure. -->
         <dl class="facts">
-          <div><dt>Large cookies</dt><dd data-makes="12" data-what="cookies" data-least="4" data-most="24" data-by="2">12</dd></div>
+          <div><dt>Large cookies</dt><dd data-makes="18" data-what="cookies" data-least="6" data-most="36" data-by="3">18</dd></div>
           <div><dt>Prep</dt><dd><b>20 min</b></dd></div>
           <div><dt>Chill</dt><dd><b>2+ hours</b></dd></div>
-          <div><dt>Bake</dt><dd><b>13–17 min</b> a batch</dd></div>
+          <div><dt>Bake</dt><dd><b>12–15 min</b> a batch</dd></div>
         </dl>
       </header>
 
@@ -116,8 +117,8 @@
           <div class="wide">
             <h3 id="mix-ins">Mix-ins</h3>
             <ul class="ingredients" aria-labelledby="mix-ins">
-              <li><label><input type="checkbox"> <b data-amount="350" data-unit="g">350g</b> <span>chocolate chips or chunks</span></label></li>
-              <li><label><input type="checkbox"> <small>Optional</small> <span>flaky sea salt</span></label></li>
+              <li><label><input type="checkbox"> <b data-amount="350" data-unit="g">350g</b> <span>chocolate chunks</span></label></li>
+              <li><label><input type="checkbox"> <small>Essential</small> <span>flaky sea salt</span></label></li>
             </ul>
           </div>
         </div>
@@ -128,7 +129,7 @@
         <ul class="equipment">
           <li>Digital kitchen scale</li>
           <li>Mixing bowls</li>
-          <li>Silicone spatula</li>
+          <li>Spatula</li>
           <li>Whisk</li>
           <li>Baking tray</li>
           <li>Parchment paper</li>
@@ -144,10 +145,10 @@
         <div class="part">
           <div>
             <h3>Wet ingredients</h3>
-            <p>Cut the cold butter into small cubes and leave at room temperature for <span class="range">5–10 minutes</span>.</p>
-            <p>Using a spatula, mash the butter with both sugars until combined. Avoid whipping or incorporating too much air.</p>
+            <p>Cut the cold butter into small cubes and leave at room temperature for <span class="range">5–10 minutes</span>, so it softens.</p>
+            <p>Using a spatula, mash the butter with both sugars until combined. Don’t mix too much. We don’t want to add air into this, so the cookies stay gooey.</p>
             <p>Mix in the eggs one at a time, followed by the vanilla extract.</p>
-            <p class="why" data-about="cold-butter">Cold butter helps maintain a thick cookie shape.</p>
+            <p class="why" data-about="cold-butter">Cold butter helps maintain a FAT cookie shape.</p>
           </div>
           <ul class="uses" aria-label="Amounts">
             <li id="cold-butter"><b data-amount="225" data-unit="g">225g</b> cold unsalted butter</li>
@@ -160,7 +161,7 @@
         <div class="part">
           <div>
             <h3>Dry ingredients</h3>
-            <p>In a separate bowl, whisk together both flours, cornstarch, baking soda, baking powder and salt.</p>
+            <p>In another bowl, whisk together both flours, cornstarch, baking soda, baking powder and salt.</p>
           </div>
           <ul class="uses" aria-label="Amounts">
             <li><b data-amount="175" data-unit="g">175g</b> cake flour <span class="why">for tenderness</span></li>
@@ -174,10 +175,10 @@
         <div class="part">
           <div>
             <h3>Combine</h3>
-            <p>Fold the dry ingredients into the wet mixture. Add the chocolate chunks and mix until just combined. Avoid overmixing.</p>
+            <p>Fold the dry ingredients into the wet mixture. Add the chocolate chunks and mix until just combined, when the flour streaks disappear. Do not overmix. I repeat, do not overmix.</p>
           </div>
           <ul class="uses" aria-label="Amounts">
-            <li><b data-amount="350" data-unit="g">350g</b> chocolate chips or chunks</li>
+            <li><b data-amount="350" data-unit="g">350g</b> chocolate chunks</li>
           </ul>
         </div>
       </section>
@@ -187,7 +188,7 @@
         <div class="part">
           <div>
             <h3>Shape</h3>
-            <p>Divide the dough into <span class="range">110–115g</span> portions. Form tall, rough mounds and leave the surface uneven and craggy. Avoid rolling into smooth balls or flattening.</p>
+            <p>Divide the dough into <span class="range">70–80g</span> portions. Form tall, rough mounds with an uneven, craggy surface. Don’t roll them into smooth balls. Leave them looking <em>rustic</em>.</p>
             <p class="why" data-about="portions">Tall, rough mounds create the signature craggy exterior.</p>
             <!-- THE DOUGH SHAPES, off the page for now: to bring them back, move the closing arrow after the list to just before it.
             <ul class="set three shapes">
@@ -197,20 +198,19 @@
             </ul> -->
           </div>
           <ul class="uses" aria-label="Amounts">
-            <li id="portions"><b data-amount="12" data-unit="count">12</b> portions</li>
-            <li><b>110–115g</b> each</li>
+            <li id="portions"><b data-amount="18" data-unit="count">18</b> portions</li>
+            <li><b>70–80g</b> each</li>
           </ul>
         </div>
         <div class="part">
           <div>
             <h3>Chill</h3>
-            <p>Cover and refrigerate the dough.</p>
+            <p>Cover and refrigerate the dough for a minimum of <span class="range">2 hours</span>. I recommend overnight. I know you want to eat cookies right now, but it’s worth the wait, trust me.</p>
             <p class="why" data-about="overnight">Overnight chilling develops a richer flavour.</p>
           </div>
           <ul class="uses" aria-label="Times">
             <li><b>2 hours</b> minimum</li>
-            <li><b>4–6 hours</b> recommended</li>
-            <li id="overnight"><b>Overnight</b> best flavour</li>
+            <li id="overnight"><b>Overnight</b> recommended</li>
           </ul>
         </div>
       </section>
@@ -221,25 +221,27 @@
           <div>
             <h3>Bake</h3>
             <p>Preheat the oven to 180°C convection. Line a baking tray with parchment paper and use the middle rack.</p>
-            <p>Bake straight from the fridge, <span class="range">2–3 cookies</span> at a time, for <span class="range">13–17 minutes</span>. Remove when the edges are golden brown and the centres are soft but set.</p>
+            <p>Bake straight from the fridge, <span class="range">4–6 cookies</span> at a time, for <span class="range">12–15 minutes</span>. Remove when the edges are golden brown and the centres are soft but set.</p>
             <!-- timer.js fills this in. The numbers are the shortest and longest time, in minutes. -->
-            <div class="timer" data-from="13" data-to="17" data-what="cookies" data-zoom="1.38"></div>
+            <div class="timer" data-from="12" data-to="15" data-what="cookies" data-zoom="1.38"></div>
           </div>
           <ul class="uses" aria-label="Settings">
             <li><b>180°C</b> convection</li>
-            <li><b>13–17 min</b> a batch</li>
-            <li><b>2–3</b> cookies at a time</li>
+            <li><b>12–15 min</b> a batch</li>
+            <li><b>4–6</b> cookies at a time</li>
           </ul>
         </div>
         <div class="part">
           <div>
             <h3>Rest</h3>
-            <p>Leave the cookies on the baking tray for <span class="range">15–20 minutes</span> before transferring them to a cooling rack. Finish with optional flaky sea salt.</p>
+            <p>Smack the tray down once after removing it from the oven. Then leave the cookies on it for <span class="range">15–20 minutes</span> before transferring them to a cooling rack.</p>
+            <p>Do not rush this step. The cookies continue baking and the structure develops here.</p>
+            <p>Finish with flaky sea salt. It’s essential.</p>
             <p class="why" data-about="resting">Allow the cookies to rest so the centres can finish setting.</p>
           </div>
           <ul class="uses" aria-label="Time and finish">
             <li id="resting"><b>15–20 min</b> on the tray</li>
-            <li><b>Optional</b> flaky sea salt</li>
+            <li><b>Essential</b> flaky sea salt</li>
           </ul>
         </div>
       </section>

@@ -1,4 +1,4 @@
-// Kengo's sounds: his purr, his paw on a letter, and the keys and the ball of the opening. They are all made here from scratch, so there is no recording to load.
+// Kengo's sounds: his purr, his paw on a letter, the thump when you drop him, and the keys and the ball of the opening. They are all made here from scratch, so there is no recording to load.
 // Browsers only let a page make a sound once you have touched or clicked it, so until then it is silent.
 window.SOUND = (() => {
   const RATE = 22050;                      // how finely the purr is made
@@ -38,6 +38,8 @@ window.SOUND = (() => {
     layers: [{ note: 620, to: 1240, slide: .035, attack: .002, fade: .075, peak: .12 }, { note: 496, to: 310, slide: .018, attack: .001, fade: .03, peak: .14 }, { note: 310, to: 620, slide: .04, attack: .002, fade: .09, peak: .09 }] };
   const PAW = {          // his paw on a letter: the same typing, through cloth (from its "felt" pack)
     loud: 1.11, vary: [.06, .2], layers: [{ puff: 800, q: 1.2, attack: .002, fade: .022, peak: 1 }, { note: 368, to: 230, slide: .018, attack: .002, fade: .022, peak: .07 }, { note: 698.46, attack: .003, fade: .03, peak: .03 }] };
+  const THUMP = {          // you drop him and he lands, quietly, since he's a cat: a low note that falls, and a puff of noise. Both swell up for a moment instead of starting with a knock. The puff is what a phone plays, since its speaker can't go as low as the note. This one is our own
+    vary: [.04, .08], loud: [.134, .32], pitch: [1.12, .96], layers: [{ note: 205, to: 96, slide: .07, attack: .01, fade: .15, peak: .4 }, { puff: 330, q: 1.3, attack: .012, fade: .09, peak: 2.6 }] };          // how loud and how high, from the softest landing to the hardest
   let noise = null, struck = -1, room = null, out = null;
   const about = (share) => 1 + (Math.random() * 2 - 1) * share;
   function hiss() {          // a second of noise, made once
@@ -80,6 +82,7 @@ window.SOUND = (() => {
     ball() { strike(DROP.layers, DROP.up); },
     tap(hard = 1) { const [high, much] = PAW.vary; strike(PAW.layers, { pitch: about(high), hard: hard * about(much), loud: PAW.loud }); },
     land() { strike(DROP.layers, DROP.down); },
+    thump(much) { const [high, hard] = THUMP.vary, at = ([a, b]) => a + (b - a) * much; strike(THUMP.layers, { pitch: about(high) * at(THUMP.pitch), hard: about(hard), loud: at(THUMP.loud) }); },          // much: how hard he lands, from 0 to 1
     purr(want) { if (!on) want = 0; if (!hum || Math.abs(want - level) < .004 && (want || !level)) return; level = want; hum.gain.setTargetAtTime(want * want * PURR.loud, ctx.currentTime, .05); },
     rest(hidden) { if (!ctx) return; if (hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); },
   };

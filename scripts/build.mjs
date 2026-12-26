@@ -11,7 +11,7 @@ const outputDirectory = resolve(projectRoot, 'dist');
 // Hidden: building.html, black-cat.html and neocb.html. docs/hidden-homepage-parts.html explains how to bring them back.
 const websiteFiles = [
   'index.html', 'styles.css', 'assets',
-  'black-cat/cat-clips.js', 'black-cat/cat-play.js', 'black-cat/home-cat.js', // The cat on the homepage.
+  'black-cat/cat-first.js', 'black-cat/cat-more.js', 'black-cat/home-cat.js', // The cat on the homepage.
   'recipes', 'case-study.css',                       // The recipes are built on the case study styles.
 ];
 const notNeeded = ['recipes/draw', 'recipes/drawings/cookie-section.svg', 'recipes/drawings/dough-flat.svg', 'recipes/drawings/dough-rough.svg', 'recipes/drawings/dough-smooth.svg'];

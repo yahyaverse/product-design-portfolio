@@ -7,6 +7,7 @@
 // The HTML marks each ledge with data-ledge. The cat uses the heading just above that card, and it works out
 // where the card's text is, so its tail never hangs over the words. Change the words and it finds a new place.
 {
+  const MORE = new URL('cat-more.js', document.currentScript.src).href;
   const DATA = window.CAT_CLIPS, SCALE = DATA.scale, STRIDE = DATA.stride, NS = 'http://www.w3.org/2000/svg';
   const INK = '#0b0b0b', EYE = '#fff';
 
@@ -29,8 +30,8 @@
   let style = 'smooth';            // or 'drawn': walk and leap as 12 held drawings a second
 
   // ---- Unpack the outlines ----
-  const clips = {};
-  for (const [name, c] of Object.entries(DATA.clips)) {
+  // cat-first.js has what it needs to get up and stretch. The rest comes later, from cat-more.js (see "Fetch the rest").
+  const clips = {}, unpackAll = (some) => { for (const [name, c] of Object.entries(some)) {
     const unpack = (side, size) => side && { keys: side.keys, shapes: side.keys.map((_, k) => {
       const p = new Float32Array(size * 2);
       let x = side.first[2 * k], y = side.first[2 * k + 1], n = k * (size - 1) * 2;
@@ -44,7 +45,8 @@
     // Where his tail passes in front of him, the points of the outline change their order. Halfway between those two drawings makes no sense, so it goes straight from one to the other.
     const reorders = (side) => { if (side) side.cut = side.shapes.map((a, k) => { const b = side.shapes[k + 1]; return !!b && side.keys[k + 1] - side.keys[k] < 3 && a.some((v, i) => Math.abs(v - b[i]) > 80); }); return side; };
     clips[name] = { ...c, near: reorders(unpack(c.near, DATA.near)), far: reorders(unpack(c.far, DATA.far)), length: c.frames / 60 };
-  }
+  } };
+  unpackAll(DATA.clips);
   // Most drawings hold still for a moment at both ends. "wake" is when it starts to move and "rest" when it has all but arrived, so moves can overlap there.
   const WHOLE = /^(turn2?|leapup|leapdown|walk|steal)$/;      // these play from their first frame to their last
   const ends = (name) => {
@@ -193,7 +195,7 @@
   // ---- What each idea is made of. It starts out sitting, by the heading or by its bed, and ends sitting too. ----
   const either = (a, b) => (Math.random() < .5 ? a : b);
   const PLANS = {
-    arrive: (a) => { a.sit('rise', { speed: RISE }); a.sit('bow'); if (canSteal()) { lastTheft = clock; a.toWord(); a.knock(); a.toBed(); } },       // it shows what it can do straight away
+    arrive: (a) => { a.sit('rise', { speed: RISE }); a.sit('bow'); },
     stir: (a) => a.sleep('stir'),              // the only one it does asleep
     look: (a) => a.sit('look'),
     read: (a) => a.sit('read'),
@@ -208,7 +210,8 @@
 
   // ---- Knocking the letter off, like a glass off a table ----
   // It pushes the letter a little, looks at you, pushes some more while it keeps looking at you, and then swats it.
-  const KNOCK = (() => {
+  let KNOCK = null;
+  const workOutKnock = () => {
     // Each row: how many seconds, which drawings, and from which frame to which. For "push" it is how far the paw reaches, 0 to 1.
     const acts = [
       [.45, 'keen', 60, 60], [.35, 'keen', 60, 22],
@@ -262,7 +265,7 @@
       return { x: x - tip - v * (1 - Math.exp(-3 * a)) / 3, y: Math.min(fallen, l.floor), r: r - lean + rock - 96 * v / 8 * a, gone: fallen >= l.floor };
     };
     return { acts, during, pose, letter, length: end(acts.length - 1) };
-  })();
+  };
 
   // ---- Walking: dawdle, stop with a paw in the air, then hurry. A little different every time. ----
   // Returns one row per frame: [frame, strides walked, how low it creeps, how curious its eyes are, blink, look x, look y].
@@ -420,13 +423,14 @@
   // ---- Decide what to do next ----
   const DRAWN = new Set(['walk', 'leapup', 'leapdown']);
   const bed = () => { const [s] = script((a) => a.sleep('sleep')); s.bed = true; return s; };
-  let queue = [], step = null, t = 0, until = WAKE, clock = 0, ideas = 0, spell = 0, leaped = false, shown = -1, lastTheft = -Infinity, lastMood = '', pace = 'sometimes', asked = null, off = false, doing = 'sleep';
+  let queue = [], step = null, t = 0, until = WAKE, clock = 0, ideas = 0, spell = 0, ready = false, firstVisit = false, leaped = false, shown = -1, lastTheft = -Infinity, lastMood = '', pace = 'sometimes', asked = null, off = false, doing = 'sleep';
   const canSteal = () => ledges[here.row].strides > 1 && inside(ledges[here.row]);
-  const canHop = () => ledges.length > 1 && ledges.every(inside) && Math.abs(ledges[0].sit - ledges[1].sit) >= 40;
+  const canHop = () => ledges.length > 1 && !!clips.leapup && ledges.every(inside) && Math.abs(ledges[0].sit - ledges[1].sit) >= 40;
   const allowed = (m) => (m === 'hop' ? canHop() : m === 'stir' ? !here.up : /thief|knock|stroll/.test(m) ? canSteal() : true);
   const rest = () => { const [a, b] = PACE[pace]; until = a + Math.random() * (b - a); };
   function choose() {
     if (!ideas) return 'stretch';                // you just came back: it gets up and stretches
+    if (ideas === 1 && firstVisit && allowed('knock')) return 'knock';       // on your first visit, it shows what it can do straight away
     if (!leaped && canHop()) return 'hop';       // the first time it wakes by itself, it leaps
     const can = Object.keys(MOODS).filter((m) => m !== lastMood && allowed(m) && (!/thief|knock/.test(m) || clock - lastTheft > THIEF_REST));
     const lively = can.filter((m) => /thief|knock|stroll/.test(m)), ok = ideas === 1 && lively.length ? lively : can;      // and then it goes and does something
@@ -449,10 +453,11 @@
   function next() {
     if (step?.then) here = step.then;
     if (!queue.length) {
-      if (here.up) { if (!off && (asked || spell > 0)) start(asked || choose()); else queue = script(toSleep); }      // awake: something else, or back to bed
+      if (here.up && !ready) queue = script((a) => a.sit('sit'));       // the rest of its drawings aren't here yet, so it sits and looks at you
+      else if (here.up) { if (!off && (asked || spell > 0)) start(asked || choose()); else queue = script(toSleep); }      // awake: something else, or back to bed
       else {
         if (doing !== 'sleep') { rest(); if (doing === 'stir') until = 2; doing = 'sleep'; }        // once it has stirred, it soon gets up
-        if (!off && (asked || until <= 0)) start(asked || choose());
+        if (!off && (asked || until <= 0) && (ready || !ideas)) start((ready && asked) || choose());
       }
     }
     const was = step; step = queue.shift() || bed(); t = 0; if (was) join(was, step);
@@ -466,6 +471,19 @@
     if (style === 'drawn' && DRAWN.has(step.clip) && drawing === shown) return;      // hold this drawing a little longer
     shown = drawing; draw(step, t, dt);
     if (off && step.bed) run();        // sent to bed, and now it is asleep
+  }
+
+  // ---- Fetch the rest of its drawings, once the page itself has loaded ----
+  let fetching = false;
+  function fetchMore() {
+    if (fetching) return; fetching = true;
+    const go = () => {
+      const file = document.createElement('script'); file.src = MORE;
+      file.onload = () => { unpackAll(DATA.more); KNOCK = workOutKnock(); ready = true; };
+      file.onerror = () => { fetching = false; file.remove(); setTimeout(fetchMore, 5000); };      // the connection dropped: try again in a bit
+      document.head.append(file);
+    };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
 
   // ---- Run only while the cat is on screen and the tab is open ----
@@ -485,7 +503,7 @@
   const button = document.getElementById('sleep'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Asked to sleep: it finishes this one move, puts the letter back if it has it, goes to bed and lies down.
   const setOff = (v) => {
-    off = v; asked = null;
+    off = v; asked = null; if (!off) fetchMore(); else if (!ready) still();
     if (button) button.textContent = off ? 'Wake the cat' : 'Let the cat sleep';
     if (off && !step.bed) {
       const all = [step, ...queue], sit = all.findIndex((s) => s.sits), lie = all.findIndex((s) => /doze|stretch|stir|sleep/.test(s.clip));
@@ -499,12 +517,12 @@
   if (button) { button.hidden = false; button.addEventListener('click', toggle); }
   reduce.addEventListener('change', () => { if (reduce.matches) still(); setOff(reduce.matches); });
 
-  const arrive = () => { here = { row: 0, at: 'bed', dir: 1, out: false, up: false }; leaped = false; ideas = 1; start('arrive'); step = queue.shift(); t = 0; forget(); keep(session, 'cat-is-here', 'yes'); };
+  const arrive = () => { here = { row: 0, at: 'bed', dir: 1, out: false, up: false }; leaped = false; firstVisit = true; ideas = 0; start('arrive'); step = queue.shift(); t = 0; forget(); keep(session, 'cat-is-here', 'yes'); };
   measure();
   const saved = button && keep(local, 'cat-sleeps');       // without the button there is no way to wake it, so ignore an old choice
-  if (saved ? saved === 'yes' : reduce.matches) { still(); setOff(true); }
-  else if (keep(session, 'cat-is-here')) { still(); run(); }          // back from another page: it is already here, asleep
-  else { arrive(); draw(step, 0); run(); }
+  if (saved ? saved === 'yes' : reduce.matches) { still(); setOff(true); }          // it only sleeps, so it doesn't need the rest
+  else if (keep(session, 'cat-is-here')) { still(); fetchMore(); run(); }          // back from another page: it is already here, asleep
+  else { arrive(); draw(step, 0); fetchMore(); run(); }
 
   const place = () => { measure(); draw(step, t); };
   new ResizeObserver(place).observe(page, { box: 'border-box' });

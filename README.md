@@ -81,13 +81,13 @@ All paths are relative, so the site can also live under a subdirectory.
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
 | Change Kengo's card on the homepage | The "Recently making" section in `index.html`, and his face in `assets/kengo.svg` |
 | Rename or describe a recipe on the homepage | A `.card` in the `.project-list` in `index.html` |
-| Add a recipe | Copy a page in `recipes/`, then add it to `recipes/index.html` and `index.html` |
+| Add a recipe | Copy a page in `recipes/`, then add it to `recipes/index.html` and `index.html`. Its painting needs a small copy for each: `-medium.webp`, 480px wide, and `-tiny.webp`, 288px wide |
 | Change the baking timer | The settings at the top of `recipes/timer.js`, and section 5 of `recipes/recipe.css` |
 | Change the bell | `recipes/draw/bell.py`, then run it |
 | Bring back a hidden part or page | Follow the notes in `docs/hidden-homepage-parts.html` |
 | Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
-| Give the homepage cat a move from kengo.ca | The list at the top of `black-cat/borrow.mjs`, then run `node black-cat/borrow.mjs` |
-| Move the homepage cat to other cards | `data-ledge` in `index.html` |
+| Give the homepage cat a move from kengo.ca | The lists at the top of `black-cat/borrow.mjs`, then run `node black-cat/borrow.mjs` |
+| Move the homepage cat to other cards | `data-ledge` in `index.html`. To leap between two cards, he also needs the two moves named in `black-cat/borrow.mjs` |
 | Tune the GitHub chart | The settings at the top of `activity/activity.js`, and section 9 of `styles.css` |
 | Update the GitHub numbers | Run `npm run activity` |
 | Edit the black cat case study | The words in `black-cat.html`, the figures in `black-cat/figures.js` |

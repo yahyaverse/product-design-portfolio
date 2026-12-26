@@ -11,10 +11,11 @@
   const ZOOM = 1.5;
   // You stand 3.72 m from the hoop and can walk a little way round it, and get lower or higher.
   const LOOK = { pan: .62, low: .35, high: 1.5, usual: .8, quick: 1.2 }; // pan: how far round, in radians; quick: how fast the street follows a finger
-  // After every ball that goes in you walk to a new spot. They start easy and become hard over this many shots in a row.
-  // round is as LOOK.pan; near and far are how much further from the hoop than the first spot, in metres.
+  // After every ball that goes in you walk to a new spot: always a step further back, until you have taken them all, and
+  // further round the hoop as you go. A miss takes you back to the start.
   const WALK = {
-    easy: { round: .40, near: -.30, far: .50 }, hard: { round: .62, near: 1.70, far: 2.80 }, shots: 10,
+    step: .50, steps: 10, loose: .15, // in metres; loose is how much a spot can be off, so they are never quite the same
+    round: [.40, .62],                // at the first spots and the last, as LOOK.pan
     wait: .5, sorry: .8, // time to see the ball go in, or miss, before you leave
     dribble: 1.9,
   };
@@ -26,6 +27,8 @@
     side: [.09, .20], // the same for each 10 degrees off to the side
     high: 2.28,      // how high a good throw goes
     higher: .30,     // and how much higher for each metre you stand further back
+    // The game helps your aim. How much being off counts: at first, and more after each shot in a row, up to this many.
+    strict: 1.2, stricter: .5, until: 20,
   };
   const POLE_Z = Street.POLE.z;
   const DRAWINGS = 12; // new drawings a second. The ball flies smoothly, but it is only redrawn this often, as in the films.
@@ -171,7 +174,7 @@
   const sayCurry = () => shout(line('CURRY', .195, .130, .038, .0140, .260), line('WHO?', .195, .130, .038, .0140), 2, .20);
   // Not every time, or it stops being special: at five in a row, ten in a row and so on, and for some of the clean shots
   // from far away.
-  const special = (clean) => row % 5 === 0 || (clean && back > WALK.hard.near && Math.random() < .25);
+  const special = (clean) => row % 5 === 0 || (clean && back > 2.2 && Math.random() < .25);
   // Short lines bursting away from a point.
   function sparks(at, from, to, n, reach, gap, options) {
     const lines = [];
@@ -286,7 +289,7 @@
       b.w = cross([0, 1, 0], b.v).map((k) => k / BALL);
       if (!b.landed) {
         b.landed = .001;
-        if (!b.scored) { if (row) { wiped = .001; row = 0; } Scores.missed(); if (back > WALK.easy.far + .01 && !due) due = WALK.sorry; said.textContent = b.airball ? 'Holy airball!' : 'Missed.'; }
+        if (!b.scored) { if (row) { wiped = .001; row = 0; } Scores.missed(); if (made && !due) due = WALK.sorry; said.textContent = b.airball ? 'Holy airball!' : 'Missed.'; }
       }
     }
     if (b.landed) { b.landed += dt; if (b.landed > 1.15) b.gone = Math.min(1, b.gone + dt / .4); }
@@ -366,17 +369,17 @@
     if (was[0] !== pan || was[1] !== lift) { stand(); stale = true; }
   }
 
-  // ---- A new spot after every ball that goes in: some way round the hoop from here, and clearly closer or further back.
-  // The longer the row of shots, the further back. After a miss the row starts again, so from far away you go back to the
-  // easy spots; if you are still at one of those you stay, and try again.
-  // here counts the spots, so two balls thrown from the same one only send you on once. You keep facing the hoop on the
-  // way, and dribble. If you take hold of the street meanwhile, you stop going round it.
-  let walk = null, due = 0, here = 0;
+  // ---- A new spot after every ball that goes in: some way round the hoop from here, and a step further back.
+  // After a miss the row starts again, so you go back to the start; if you are still there you stay, and try again.
+  // made is how many you had scored when you came to this spot. here counts the spots, so two balls thrown from the same one
+  // only send you on once. You keep facing the hoop on the way, and dribble. If you take hold of the street meanwhile, you
+  // stop going round it.
+  let walk = null, due = 0, here = 0, made = 0;
   function newSpot() {
-    const hard = clamp((row - 1) / (WALK.shots - 1), 0, 1), [round, near, far] = ['round', 'near', 'far'].map((k) => WALK.easy[k] + (WALK.hard[k] - WALK.easy[k]) * hard);
-    let to, tries = 0;
-    do to = [(Math.random() * 2 - 1) * round, near + Math.random() * (far - near)];
-    while ((Math.abs(to[0] - pan) < round * .65 || Math.abs(to[1] - back) < (far - near) * .38) && ++tries < 99);
+    made = row;
+    const n = Math.min(row, WALK.steps), round = WALK.round[0] + (WALK.round[1] - WALK.round[0]) * n / WALK.steps;
+    const to = [0, n * WALK.step + (Math.random() * 2 - 1) * WALK.loose]; let tries = 0;
+    do to[0] = (Math.random() * 2 - 1) * round; while (Math.abs(to[0] - pan) < round * .65 && ++tries < 99);
     const way = Math.hypot((to[0] - pan) * (back - RIM.z), to[1] - back);
     walk = { from: [pan, back], to, gone: 0, time: calm.matches ? 0 : clamp(.55 + way * .17, .8, 1.3), round: true };
     here++; drift = [0, 0];
@@ -407,12 +410,14 @@
   }
   // across is how far the finger went on the screen. Aiming is judged from where the flick began, so a long one and a
   // short one in the same direction land in the same place.
-  // From further back a good throw is a little quicker and higher, and being off matters more.
+  // From further back a good throw is a little quicker and higher. The more you have made, the less the game helps; but it
+  // never puts the ball further to the side than you really threw it.
   function toss(speed, across) {
     const b = hand, now = onScreen(beside(b.p)), start = { x: now.x - across[0], y: now.y - across[1] }, there = onScreen([0, RIM.y, RIM.z]);
-    const hoop = RIM.z - back, longer = (SPOT[2] - hoop) / (SPOT[2] - RIM.z), strict = longer ** .7;
+    const hoop = RIM.z - back, longer = (SPOT[2] - hoop) / (SPOT[2] - RIM.z), strict = SWIPE.strict + SWIPE.stricter * Math.min(made, SWIPE.until);
     const off = clamp(Math.log2(speed / (SWIPE.good * longer ** .25)), -2, 1.5), wrong = clamp((Math.atan2(across[0], -across[1]) - Math.atan2(there.x - start.x, start.y - there.y)) * 18 / Math.PI, -6, 6);
-    const to = [(SWIPE.side[0] * wrong + SWIPE.side[1] * wrong ** 3) * strict, RIM.y, hoop - (SWIPE.far[0] * off + SWIPE.far[1] * off ** 3) * strict];
+    const aside = (SWIPE.side[0] * wrong + SWIPE.side[1] * wrong ** 3) * strict, most = (b.p[2] - hoop) * Math.tan(Math.min(1.2, Math.abs(wrong) * Math.PI / 18));
+    const to = [clamp(aside, -most, most), RIM.y, hoop - (SWIPE.far[0] * off + SWIPE.far[1] * off ** 3) * strict];
     to[0] = clamp(to[0], -5, 5); to[2] = clamp(to[2], hoop - 3, b.p[2] - .3);
     const top = Math.max(b.p[1] + .35, SWIPE.high + SWIPE.higher * back + .25 * off);
     const up = Math.sqrt(2 * GRAVITY * (top - b.p[1])), time = up / GRAVITY + Math.sqrt(2 * Math.max(0, top - RIM.y) / GRAVITY);

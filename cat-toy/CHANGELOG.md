@@ -2,6 +2,10 @@
 
 What changed on [kengo.ca](https://kengo.ca), newest first. Written for visitors, so entries can go on the site as they are.
 
+## Easier to hear — 2026-12-26
+
+- The thump when Kengo lands is a little louder.
+
 ## A soft landing, and more mischief — 2026-12-25
 
 - Drop Kengo and he lands with a soft thump and a little dust. The higher the drop, the more there is of both.

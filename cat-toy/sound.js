@@ -39,7 +39,7 @@ window.SOUND = (() => {
   const PAW = {          // his paw on a letter: the same typing, through cloth (from its "felt" pack)
     loud: 1.11, vary: [.06, .2], layers: [{ puff: 800, q: 1.2, attack: .002, fade: .022, peak: 1 }, { note: 368, to: 230, slide: .018, attack: .002, fade: .022, peak: .07 }, { note: 698.46, attack: .003, fade: .03, peak: .03 }] };
   const THUMP = {          // he lands, because you dropped him or from a jump of his own. Quietly, since he's a cat: a low note that falls, and a puff of noise. Both swell up for a moment instead of starting with a knock. The puff is what a phone plays, since its speaker can't go as low as the note. This one is our own
-    vary: [.04, .08], loud: [.134, .32], pitch: [1.12, .96], layers: [{ note: 205, to: 96, slide: .07, attack: .01, fade: .15, peak: .4 }, { puff: 330, q: 1.3, attack: .012, fade: .09, peak: 2.6 }] };          // how loud and how high, from the softest landing to the hardest
+    vary: [.04, .08], loud: [.19, .45], pitch: [1.12, .96], layers: [{ note: 205, to: 96, slide: .07, attack: .01, fade: .15, peak: .4 }, { puff: 330, q: 1.3, attack: .012, fade: .09, peak: 2.6 }] };          // how loud and how high, from the softest landing to the hardest
   let noise = null, struck = -1, room = null, out = null;
   const about = (share) => 1 + (Math.random() * 2 - 1) * share;
   function hiss() {          // a second of noise, made once

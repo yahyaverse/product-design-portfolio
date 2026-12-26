@@ -248,6 +248,8 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 - **The clip** ([kengo-ruido.mp4](clips/kengo-ruido.mp4), 16 seconds): the opening, then a letter is held in front of him, he bats it five times, pounces on it when it's let go, and walks off with it. It's the real page, filmed frame by frame, with its own sounds.
 - Three things differ from a visit: the mouse pointer is drawn in, the first handwritten note is left out, and everything is 5 decibels louder.
 - Several takes were tried. This one was chosen because it ends with him taking the letter.
+- **Remade** (2026-12-26): "remake kengo-ruido but with the dust marks when he lands". Now dust puffs up when he lands his pounce, first by his front paws and then by his back ones. The rest of the clip and its sound are the same.
+- **And once more, with the smaller dust:** that second version had more dust than the site, where only drops made any. Once his own jumps made dust on kengo.ca too (see section 18), the clip was filmed again from the live site, so it shows what a visitor sees.
 
 **A video for X (2026-12-26):** Yahya asked for "another video of the website intro more like" one by Teki (@tekigg), who showed a new portfolio site. What that video does: the page sits in a rounded frame on a soft grey backdrop, the opening plays untouched, then come close-ups of one thing at a time, and between them the whole frame whips off to the left while the next one whips in. It ends by pulling back to the full page.
 
@@ -326,7 +328,7 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 
 - It's the same thump, and only how hard he comes down makes it louder. A leap at a letter in the words is in the middle of the range, and a low pounce is near the quiet end.
 - When he pounces and catches the letter, you hear the tap of his paw and the thump together.
-- The dust is still only for when you drop him. Only the sound was asked for.
+- The dust was still only for when you drop him, because only the sound was asked for. That changed later (below).
 - The preview got a "Make him jump" button, because left alone he only jumps about twice in five minutes.
 - **Live** since December 25, 2026 ("Update kengo.ca").
 
@@ -336,6 +338,13 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 - The preview compares three: **Now**, **A bit louder** (3 decibels up) and **Louder** (5 up). Claude suggests A bit louder. The top one is close to "Softer", which was passed over earlier for being less quiet.
 - Only the loudness changes, for drops and for his own jumps alike.
 - **Settled:** "A bit louder". **Live** since December 26, 2026.
+
+**Dust for his own jumps too:** after the clip for ruido's maker was remade with dust under his pounce, Yahya wanted to see the same on kengo.ca.
+
+- Every landing now kicks up dust, whether you dropped him or he jumped. When he pounces, his front paws land first, so their dust comes first too.
+- **How much, to choose from:** "Like the clip", where it's never less than a middling amount, so that it shows, or "Smaller", where only how hard he lands counts, as when you drop him. The difference shows most when he pounces.
+- **The dust now goes behind the letters** lying on the ground. Before, it was painted over them, which left grey dots on a black letter.
+- **Settled:** "Smaller", so it's the same rule for every landing. **Live** since December 26, 2026.
 
 ## How we worked
 

@@ -803,8 +803,9 @@
   function touchDown() {
     const F = fall, hit = F.vy + F.g * F.time, over = F.kind === 'over', [mx] = middle(drawing(over ? 'pinned' : 'land', 0).p), x = F.x + (F.top ? F.vx * F.top + F.after * (F.time - F.top) : F.vx * F.time) - dir * (mx - 126) * S;
     X = F.kind === 'drop' ? x : clamp(x, ...reachable(dir)); const hard = clamp(.3 + hit / S / 1700, .35, 1), much = clamp((hard - .4) / .6, 0, 1); let dropped;
-    SOUND.thump(much); if (over) return landed();          // the same thump for his own jumps as when you drop him: only how hard he comes down makes it louder
-    if (F.kind === 'drop') { dropped = much; DUST.kick(...soles(), S, much, F.vx); }          // the dust is only for when you drop him
+    SOUND.thump(much); if (F.kind === 'drop') dropped = much;          // the same thump for his own jumps as when you drop him: only how hard he comes down makes it louder
+    const [left, right] = soles(), nose = over ? 34 * S : 0, back = over ? .085 : 0;          // pouncing, his front paws reach further and land first, and the back ones a moment later
+    DUST.kick(left - (dir > 0 ? nose : 0), right + (dir > 0 ? 0 : nose), S, much, F.vx, dir > 0 ? [0, back] : [back, 0]); if (over) return landed();
     begin(plan((a) => a.play('land', { dropped, hard, vx: (F.top ? F.after : F.vx) * .5, leapt: F.kind === 'up', speed: F.kind === 'up' ? 1.35 : 1 })), .07);
     F.vx = 0; return free(0);
   }
@@ -1066,11 +1067,16 @@
     const { x, y, a, b, down } = cursor, snap = (v) => (down ? v : Math.round(v * dpr) / dpr), l = snap(x - a), t = snap(y - b), w = snap(2 * a), h = snap(y + b) - t, c = Math.min(w, h) / 2 * down;
     ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(l + c, t); ctx.arcTo(l + w, t, l + w, t + h, c); ctx.arcTo(l + w, t + h, l, t + h, c); ctx.arcTo(l, t + h, l, t, c); ctx.arcTo(l, t, l + w, t, c); ctx.closePath(); ctx.fill();
   }
+  // The dust is painted twice: first behind everything, and then over the white edge around him, but not over the letters that lie there.
+  function paintDust() {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); for (const o of T.all) if (o.state === 'loose') { ctx.save(); ctx.clip('evenodd'); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(o.x - o.far, o.y - o.far, 2 * o.far, 2 * o.far); }
+    ctx.clip('evenodd'); DUST.paint(ctx, line, NIGHT.dust); for (const o of T.all) if (o.state === 'loose') ctx.restore(); ctx.restore();
+  }
   let fade = null;                           // reduced motion: it fades to where it lands instead of falling
   function paint(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (NIGHT.dark) { ctx.fillStyle = NIGHT.sky; ctx.fillRect(0, 0, W, H); NIGHT.paintSky(ctx); }
-    letOut(dt); paintWords(dt, false); HINT.paint(ctx, NIGHT.note); paintWords(dt, true); HEARTS.paint(ctx, S, W, [shown[PTS], shown[PTS + 1], state === 'free' ? pet.hum : 0]); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
-    DUST.paint(ctx, line, NIGHT.dust); ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
+    letOut(dt); if (DUST.any) DUST.paint(ctx, line, NIGHT.dust); paintWords(dt, false); HINT.paint(ctx, NIGHT.note); paintWords(dt, true); HEARTS.paint(ctx, S, W, [shown[PTS], shown[PTS + 1], state === 'free' ? pet.hum : 0]); if (state !== 'word' && !fade && bud.t >= 1) paintEdge(shown);
+    if (DUST.any) paintDust(); ctx.fillStyle = NIGHT.ground; ctx.fillRect(0, line, W, H - line);          // the ground covers whatever edges stick out below the line
     if (fade) { fade.t += dt / .2; if (fade.t >= 1) fade = null; }
     if (fade) { ctx.globalAlpha = 1 - fade.t; paintCat(fade.p); ctx.globalAlpha = fade.t; }
     if (state === 'word' && !written() && cursor.down < 1) paintCaret(); else paintCat(shown);

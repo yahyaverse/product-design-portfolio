@@ -2,6 +2,11 @@
 
 What changed on [kengo.ca](https://kengo.ca), newest first. Written for visitors, so entries can go on the site as they are.
 
+## Dust when he jumps — 2026-12-26
+
+- Kengo kicks up a little dust when he lands from his own jumps too, not only when you drop him.
+- The dust goes behind the letters on the ground, instead of over them.
+
 ## Easier to hear — 2026-12-26
 
 - The thump when Kengo lands is a little louder.

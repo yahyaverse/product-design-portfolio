@@ -1,4 +1,4 @@
-// A little dust, kicked up on both sides when you drop Kengo and he lands.
+// A little dust, kicked up on both sides when Kengo lands: when you drop him, and from his own jumps too.
 // This file is only the dust. When he lands, and how hard, is in cat.js ("In the air").
 window.DUST = (() => {
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, out = (u) => 1 - (1 - clamp(u, 0, 1)) ** 3;
@@ -10,12 +10,12 @@ window.DUST = (() => {
   const SKID = { every: 26, size: 5, life: .38 };          // thrown sideways, he slides a little, and leaves one small puff behind each time he has gone this far
   let puffs = [], slid = 0;
 
-  // He lands: from and to are the left and right ends of his paws, much is how hard it was, from 0 to 1, and push how fast he is still going sideways.
-  function kick(from, to, S, much, push) {
+  // He lands: from and to are the left and right ends of his paws, much is how hard it was, from 0 to 1, push how fast he is still going sideways, and late how long the dust waits on each side.
+  function kick(from, to, S, much, push, late = [0, 0]) {
     slid = 0; const big = lerp(.55, 1, much), far = lerp(.5, 1, much) * S, vary = () => lerp(.88, 1.12, Math.random());
     for (const side of [-1, 1]) {
       const x = (side < 0 ? from : to) - side * 6 * S, ahead = clamp(1 + side * push / S / 900, .55, 1.45);          // thrown sideways, more of it goes the way he is going
-      for (const [across, up, size, late, life] of PUFFS) puffs.push({ t: -late, life: life * lerp(.8, 1, much), x, across: side * across * far * ahead * vary(), up: up * far * vary(), r: size * big * S * vary() });
+      for (const [across, up, size, wait, life] of PUFFS) puffs.push({ t: -wait - late[side < 0 ? 0 : 1], life: life * lerp(.8, 1, much), x, across: side * across * far * ahead * vary(), up: up * far * vary(), r: size * big * S * vary() });
     }
   }
   function slide(x, S, by, much) {
@@ -27,5 +27,5 @@ window.DUST = (() => {
     if (!puffs.length) return; ctx.fillStyle = color;
     for (const p of puffs) { if (p.t < 0) continue; const u = p.t / p.life, go = out(u / .85), r = p.r * lerp(.4, 1, out(u / .35)) * (1 - clamp((u - .4) / .6, 0, 1) ** 2); ctx.beginPath(); ctx.arc(p.x + p.across * go, line - r * .55 - p.up * go, r, 0, TAU); ctx.fill(); }
   }
-  return { kick, slide, tick, paint };
+  return { kick, slide, tick, paint, get any() { return puffs.length > 0; } };
 })();

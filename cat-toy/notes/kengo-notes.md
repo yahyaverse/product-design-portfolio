@@ -24,7 +24,7 @@ What the rounds had in common:
 
 | Question | Where it stands |
 |---|---|
-| Can you hear the thump on a real phone? | Settled: the softest one, with puffs. By measurement it's about as loud as one typed key on a phone's speaker. Live since December 25, 2026. Nobody has said yet. |
+| Can you hear the thump on a real phone? | Settled: the softest one, with puffs, made a little louder on December 26, 2026. By measurement, small landings are now slightly louder than one typed key on a phone's speaker, and a big drop is louder than the ball. Nobody has said yet. |
 | Is he mischievous enough now, or too much? | Live since December 25, 2026. Nobody has said yet. |
 | Does the head-only share picture read as a cat? | Live since December 25, 2026. Not seen in a real message yet. |
 | Do the sounds work well on a real phone? | Live since December 25, 2026. Checked in browser tests and by measuring, not by ear on a phone. |
@@ -243,6 +243,12 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 
 **The start, settled:** by itself. Claude suggested waiting for a tap, so friends would hear the typing on their first visit. The page still opens the way it always has: on a first visit the opening is silent unless you touch the page while he types, and then the rest of it has sound. The tap version, with its handwritten "tap to meet me", is still playable in version 18.
 
+**Telling ruido's maker:** Ana, who makes ruido, posted about people using it, and Yahya wants to reply so she knows Kengo does. Asked: "do you think we need to improve or change anything?" Nothing on the site has to change first. The catch is that on a first visit the browser mutes the opening, which is where most of ruido's sounds are, so a link alone could seem silent. Suggested: reply with a short clip that has sound. Her Showcase page asks for clips too. The reply is drafted, not sent.
+
+- **The clip** ([kengo-ruido.mp4](clips/kengo-ruido.mp4), 16 seconds): the opening, then a letter is held in front of him, he bats it five times, pounces on it when it's let go, and walks off with it. It's the real page, filmed frame by frame, with its own sounds.
+- Three things differ from a visit: the mouse pointer is drawn in, the first handwritten note is left out, and everything is 5 decibels louder.
+- Several takes were tried. This one was chosen because it ends with him taking the letter.
+
 ### 15. The share picture
 
 **Asked:** "do we have an opengraph image? can we make one that is something like this? with his head peeking out over the ledge?" It came with a screenshot of him rising out of his puddle.
@@ -316,6 +322,13 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 - The dust is still only for when you drop him. Only the sound was asked for.
 - The preview got a "Make him jump" button, because left alone he only jumps about twice in five minutes.
 - **Live** since December 25, 2026 ("Update kengo.ca").
+
+**A little louder:** "can we make the thumps a little bit louder".
+
+- Measured for a phone's speaker, his small landings were only about as loud as one typed key, so they were easy to miss.
+- The preview compares three: **Now**, **A bit louder** (3 decibels up) and **Louder** (5 up). Claude suggests A bit louder. The top one is close to "Softer", which was passed over earlier for being less quiet.
+- Only the loudness changes, for drops and for his own jumps alike.
+- **Settled:** "A bit louder". **Live** since December 26, 2026.
 
 ## How we worked
 

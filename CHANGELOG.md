@@ -1,5 +1,13 @@
 # Changelog
 
+## Kengo on the homepage — 2026-12-26
+
+- Added a card for Kengo, the black cat, that opens kengo.ca.
+- The cat on the homepage is awake most of the time, and does several things before he naps. He stretches more, goes for walks, and pushes the last letter of the heading off the card while looking at you.
+- He gets up and stretches soon after the page opens.
+- While he's awake, his eyes follow your cursor, or your finger on a phone.
+- He moves the way he does on kengo.ca: his feet stay where he puts them when he turns, and one move runs into the next.
+
 ## The cookie recipe, in my own words — 2026-12-25
 
 - Rewrote the steps the way I would explain them to a friend.

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Basketball toss</title>
+  <!-- A browser takes http and https for two different sites, and would count the same person twice. -->
+  <script>if (location.protocol === 'http:' && location.hostname === 'hoops.yahyazephyr.com') location.replace('https:' + location.href.slice(5));</script>
+  <meta name="claude:search" content="A small basketball game on Shibuya Crossing in Tokyo at night. Swipe a painted 3D ball up to toss it into the hoop, and drag higher up the screen, or use the arrow keys, to walk round the hoop and look at the street from other sides. The buildings are real map data, painted like a comic with neon signs, haze and a wet road, and a cat on the big video screen reacts to every shot. Each basket moves you to a new spot. Shots in a row are sprayed on the backboard. It makes a swish, a clang and a bounce, with a button to turn the sound off. Works on phones and computers.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0b22">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Swipe the ball into the net, on Shibuya Crossing.">
+  <!-- What friends see when you send them the link. -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hoops.yahyazephyr.com/">
+  <meta property="og:title" content="Basketball toss">
+  <meta property="og:description" content="Swipe the ball into the net, on Shibuya Crossing.">
+  <meta property="og:image" content="https://hoops.yahyazephyr.com/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A painted basketball in the air above a hoop, at Shibuya Crossing at night.">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { color-scheme: dark; }
+    /* Cal Sans by Cal.com, https://cal.com/font. Free to use, see fonts/cal-sans-OFL.txt. It changes its own shapes and spacing with the size. */
+    @font-face { font-family: "Cal Sans"; src: url(fonts/cal-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+    /* Sedgwick Ave Display, a graffiti writer's hand, for the name on the sticker. From Google Fonts, see fonts/sedgwick-OFL.txt. */
+    @font-face { font-family: "Sedgwick Ave Display"; src: url(fonts/sedgwick-vietnamese.woff2) format("woff2"); font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: "Sedgwick Ave Display"; src: url(fonts/sedgwick-latin-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: "Sedgwick Ave Display"; src: url(fonts/sedgwick-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    html, body { height: 100%; margin: 0; background: #0d0b22; }
+    /* The bars of Safari on an iPhone take the colour of these strips, and edges.js gives them the colours of the sky and the road. */
+    .edge { display: none; }
+    @supports (-webkit-touch-callout: none) {
+      html { background: var(--sky, #0d0b22); } body { background: var(--road, #0d0b22); }
+      .edge { display: block; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; }
+      .edge.up { top: -7px; background: var(--sky, #0d0b22); } .edge.down { bottom: -7px; background: var(--road, #0d0b22); }
+    }
+    /* The page never scrolls, zooms or selects: every touch belongs to the ball. */
+    body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    canvas.held { cursor: grabbing; }
+    /* The buttons in the corners. Their glass is drawn in the picture of the street, see glass.js; only the signs on them are here. Each is bigger than its glass, so it's easy to hit. */
+    #sound { top: calc(env(safe-area-inset-top, 0px) + 6px); right: calc(env(safe-area-inset-right, 0px) + 6px); }
+    #cup { top: calc(env(safe-area-inset-top, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 6px); }
+    #talk { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); right: calc(env(safe-area-inset-right, 0px) + 6px); }
+    .dab { position: absolute; width: 48px; height: 48px; display: grid; place-items: center; margin: 0; padding: 4px; box-sizing: border-box; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease .12s, transform .2s cubic-bezier(.23, 1, .32, 1); }
+    [hidden] { display: none !important; }
+    .dab:active { transform: scale(1.1); transition-duration: .1s; }
+    /* While a window is open, they step aside. */
+    body:has(dialog[open]) .dab { opacity: 0; pointer-events: none; transition-duration: .12s; transition-delay: 0s; }
+    .dab:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    .dab svg { width: 24px; height: 24px; overflow: visible; filter: drop-shadow(0 0 3px rgba(8, 7, 30, .45)); }
+    /* With the sound off, the waves go back into the speaker and a line is drawn through it. */
+    #sound .wave { transform-origin: 11px 12px; transition: opacity .2s ease-out .05s, transform .3s cubic-bezier(.23, 1, .32, 1) .05s; }
+    #sound .wave + .wave { transition-delay: .11s; }
+    #sound .line { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .25s cubic-bezier(.23, 1, .32, 1), opacity .1s ease-out; }
+    #sound[aria-pressed="true"] .line { stroke-dashoffset: 1; opacity: 0; }
+    #sound[aria-pressed="false"] .wave { opacity: 0; transform: scale(.3); transition-duration: .15s; transition-delay: 0s; }
+    @media (hover: hover) and (pointer: fine) { .dab:hover { transform: scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .dab, .dab * { transition: opacity .2s ease; } .dab:hover, .dab:active { transform: none; } }
+    #sorry { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 16px/1.5 system-ui, sans-serif; color: #fff6e4; }
+    #said, .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* ---- The windows: your name, the leaderboard and feedback. They are sheets of glass, drawn in the picture of the
+       street like the buttons, so here they have no background. --top and --bottom: what a phone's keyboard covers. */
+    dialog { box-sizing: border-box; position: fixed; inset: var(--top, 0px) 0 var(--bottom, 0px); margin: auto; border: 0; width: min(376px, 100vw - 24px); max-width: none; max-height: calc(100dvh - var(--top, 0px) - var(--bottom, 0px) - 16px); padding: 28px 28px 22px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 36px; background: none; color: #fff; font: 500 17px/1.4 "Cal Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; opacity: 0; transition: opacity .1s ease-out, overlay .1s allow-discrete, display .1s allow-discrete; }
+    /* The words come when the glass has nearly got there, and go first. */
+    dialog[open] { opacity: 1; transition: opacity .22s ease-out .1s, overlay .22s allow-discrete, display .22s allow-discrete; }
+    @starting-style { dialog[open] { opacity: 0; } }
+    dialog::backdrop { background: none; } dialog::-webkit-scrollbar { display: none; }
+    dialog :is(p, h2) { margin: 0; word-spacing: .05em; } dialog button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    dialog h2 { padding-right: 44px; font-size: 32px; line-height: 1.1; font-weight: 600; font-variation-settings: "GEOM" 50; }
+    dialog .under { color: rgba(255, 255, 255, .84); font-size: 15px; }
+    dialog input, dialog textarea { box-sizing: border-box; margin: 0; border: 0; font: inherit; color: #fff; user-select: text; -webkit-user-select: text; }
+    dialog [tabindex="-1"] { outline: 0; }
+    .wrong { color: #ffe08a; font-size: 15px; font-weight: 600; }
+    /* The big button is solid, so it is the clearest thing on the glass. The small one is only words. */
+    .go { display: block; width: 100%; height: 50px; padding: 0 24px; border: 0; border-radius: 25px; background: rgba(255, 255, 255, .95); color: #14112b; font-weight: 600 !important; font-variation-settings: "GEOM" 50; cursor: pointer; transition: transform .16s ease-out, background-color .2s ease, opacity .2s ease; }
+    .plain { min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: rgba(255, 255, 255, .9); font-size: 16px !important; cursor: pointer; transition: opacity .16s ease-out, background-color .2s ease; }
+    .go:active { transform: scale(.97); } .go:disabled { opacity: .6; } .plain:active { opacity: .6; }
+    :is(.go, .plain, .shut):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .go:hover { background: #fff; } .plain:hover { background: rgba(255, 255, 255, .1); } .shut:hover::before { background: rgba(255, 255, 255, .26); } }
+    .shut { position: absolute; top: 21px; right: 20px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; transition: transform .16s ease-out; }
+    .shut::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: rgba(255, 255, 255, .17); transition: background-color .2s ease; }
+    .shut svg { position: relative; width: 14px; height: 14px; } .shut:active { transform: scale(.92); }
+
+    /* Your name goes on a name sticker, the same as Kengo's on the board, stuck on the glass. */
+    #hello { width: min(360px, 100vw - 24px, 78dvh); padding: 22px 22px 10px; overflow: hidden auto; }
+    #hello form { display: grid; justify-items: center; gap: 14px; text-align: center; }
+    .tag { position: relative; width: 100%; aspect-ratio: 960 / 577; transform: rotate(-2deg); container-type: inline-size; }
+    .tag::before { content: ""; position: absolute; inset: 0; background: url(stickers/hello.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 5px 9px rgba(8, 7, 30, .4)); }
+    /* One line in the middle, in a textarea because an ordinary field cuts off the tail of this font's y. */
+    .tag textarea { position: absolute; left: 4%; top: 33%; width: 92%; height: 53%; background: none; text-align: center; padding: 0 6px; resize: none; overflow: hidden; white-space: nowrap; font: 400 clamp(38px, 14vmin, 58px)/1.75 "Sedgwick Ave Display", "Cal Sans", system-ui, sans-serif; color: #2a1a8c; line-height: 31.8cqw; caret-color: #e2204a; outline: 0; border-radius: 10px; }
+    .tag textarea::selection { background: #ffd633; color: #2a1a8c; }
+    .tag textarea::placeholder { color: rgba(42, 26, 140, .52); opacity: 1; }
+    .tag textarea:focus-visible { box-shadow: inset 0 0 0 2px rgba(42, 26, 140, .35); }
+    #hello p { text-wrap: balance; } #hello .plain { margin-top: -8px; } #hello:has(.plain[hidden]) { padding-bottom: 22px; }
+
+    #board h2 + .under { margin-top: 4px; }
+    #board ol { list-style: none; margin: 18px -14px 0; padding: 0; }
+    #board li { position: relative; display: grid; grid-template-columns: minmax(20px, auto) 1fr auto; column-gap: 12px; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 20px; }
+    /* A light line between two rows, as wide as the words. Your own row has its own shape, so none touch it. */
+    #board li + li::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: rgba(255, 255, 255, .2); } #board li.you::before, #board .you + li::before { display: none; }
+    #board .place { color: rgba(255, 255, 255, .8); font-size: 15px; } #board .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #board :is(.place, .best) { font-variant-numeric: tabular-nums; } #board .best { font-size: 20px; font-weight: 600; }
+    /* You: a second, brighter layer in the same glass. */
+    #board .you { background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .1); font-weight: 600; } #board .you .place { color: #fff; }
+    #board .own { margin-top: 8px; }
+    #board .none { margin: 18px 0; } #board .mine { margin: 12px 0 6px; font-size: 15px; color: rgba(255, 255, 255, .84); }
+    #board .plain { display: block; margin: 10px 0 -6px -12px; }
+
+    #feedback textarea { display: block; width: 100%; height: min(136px, 30dvh); margin: 18px 0 0; padding: 13px 15px; resize: none; border-radius: 20px; background: rgba(10, 8, 34, .24); box-shadow: inset 0 1px 3px rgba(8, 7, 30, .3), inset 0 0 0 1px rgba(255, 255, 255, .16); outline: 0; transition: background-color .2s ease, box-shadow .2s ease; }
+    #feedback textarea::placeholder { color: rgba(255, 255, 255, .82); opacity: 1; }
+    #feedback textarea:focus { background: rgba(10, 8, 34, .3); box-shadow: inset 0 1px 3px rgba(8, 7, 30, .28), inset 0 0 0 1.5px rgba(255, 255, 255, .62); }
+    #feedback .wrong { margin-top: 12px; } #feedback .go { margin: 16px 0 6px; }
+    /* Who made the maps the street is built on. Their licences ask that people can find this. */
+    #maps { margin: 12px 0 -4px; color: rgba(255, 255, 255, .74); font-size: 12px; line-height: 16px; text-align: center; text-wrap: balance; }
+    #maps a { color: inherit; text-decoration: none; } #maps a:hover { text-decoration: underline; } #maps a:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+    #feedback .thanks { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 44px 8px 0; font-size: 22px; font-weight: 600; font-variation-settings: "GEOM" 50; }
+    .thanks svg { width: 30px; height: 30px; flex: none; } #feedback:has(.thanks:not([hidden])) h2 { display: none; }
+    /* Little height: closer rows, and on a phone on its side the words go beside the rows. */
+    @media (max-height: 600px) { #board li { min-height: 46px; } #board ol { margin-top: 14px; } }
+    @media (max-height: 480px) and (min-width: 600px) { #hello { width: min(620px, 100vw - 24px); padding: 22px 24px; } #hello form { grid-template: 1fr auto auto auto 1fr / 1.1fr 1fr; gap: 0 24px; } .tag { grid-row: 1 / -1; } #hello form > :not(.tag) { grid-column: 2; } #hello .wrong { grid-row: 2; margin-bottom: 12px; } #hello .go { grid-row: 3; } #hello .plain { grid-row: 4; margin-top: 6px; } #board { width: min(640px, 100vw - 24px); padding: 24px 80px 24px 28px; } #board[open] { display: grid; grid-template: auto auto 1fr auto / 196px 1fr; column-gap: 32px; } #board h2 { padding: 4px 0 0; } #board ol, #board .none { grid-area: 1 / 2 / -1 / 3; margin-top: 0; } #board .none { align-self: center; } #board .plain { grid-row: 4; justify-self: start; margin-bottom: -8px; } #board li { min-height: 44px; } #feedback { width: min(520px, 100vw - 24px); } #feedback textarea { height: min(96px, 26dvh); } }
+    @media (prefers-reduced-motion: reduce) { dialog, dialog[open] { transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete; } .go:active, .shut:active { transform: none; } }
+    @media (prefers-contrast: more) { dialog { outline: 2px solid #fff; outline-offset: -2px; } dialog .under, #board .place { color: #fff; } }
+  </style>
+</head>
+<body>
+  <canvas id="court" role="img" aria-label="A basketball and a hoop in the middle of Shibuya Crossing at night, painted like a comic. Swipe the ball up to toss it into the net. Each basket moves you to a new spot. Drag above the ball, or use the arrow keys, to look around."></canvas>
+  <div class="edge up" aria-hidden="true"></div>
+  <div class="edge down" aria-hidden="true"></div>
+  <button id="sound" class="dab" type="button" aria-label="Sound" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.2v13.6L6.6 15H4.2a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2.4z"/><path class="wave" d="M14.6 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M17.4 6.4a8 8 0 0 1 0 11.2"/><path class="line" pathLength="1" d="M4 20.5 20.5 4"/></svg>
+  </button>
+  <button id="cup" class="dab" type="button" aria-label="Leaderboard" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 4h9.6v5.4a4.8 4.8 0 0 1-9.6 0z"/><path d="M7.2 5.8H4.1v1.4a3.4 3.4 0 0 0 3.4 3.4"/><path d="M16.8 5.8h3.1v1.4a3.4 3.4 0 0 1-3.4 3.4"/><path d="M12 14.2v3.6"/><path d="M8.2 20h7.6a3.8 2.6 0 0 0-7.6 0z"/></svg>
+  </button>
+  <button id="talk" class="dab" type="button" aria-label="Give feedback" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 4.4h10.8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5.2L7.6 20v-3.6h-1a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z"/><path d="M8 8.9h8"/><path d="M8 12.1h5"/></svg>
+  </button>
+  <p id="said" aria-live="polite"></p>
+
+  <dialog id="hello" aria-labelledby="hello-title">
+    <form novalidate>
+      <div class="tag">
+        <h2 id="hello-title" class="quiet">Hello, my name is</h2>
+        <textarea rows="1" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"></textarea>
+      </div>
+      <p class="wrong" role="alert" hidden>Write a name first, or play without one.</p>
+      <button class="go">Play</button>
+      <button class="plain" type="button">Play without a name</button>
+    </form>
+  </dialog>
+
+  <dialog id="board" data-from="cup" aria-labelledby="board-title">
+    <h2 id="board-title" tabindex="-1" autofocus>Top streaks</h2>
+    <p class="under">The most shots in a row</p>
+    <ol></ol>
+    <p class="none">Nobody is on the board yet. Make a shot and be the first.</p>
+    <p class="mine"></p>
+    <button class="plain" type="button">Change your name</button>
+    <button class="shut" type="button" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  </dialog>
+
+  <dialog id="feedback" data-from="talk" aria-labelledby="feedback-title">
+    <h2 id="feedback-title">Feedback</h2>
+    <form novalidate>
+      <textarea maxlength="1000" placeholder="What do you like? What feels off? Do you have any suggestions or ideas?" aria-label="Your feedback"></textarea>
+      <p class="wrong" role="alert" hidden></p>
+      <button class="go">Send</button>
+      <p id="maps">Maps: <a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">PLATEAU (MLIT)</a>, <a href="https://www.gsi.go.jp/" target="_blank" rel="noopener">GSI</a>, ©&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    </form>
+    <p class="thanks" role="status" tabindex="-1" hidden><svg viewBox="0 0 30 30" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M8.6 15.6l4.3 4.3 8.5-9.4" stroke="#14112b" stroke-width="2.6"/></svg>Thanks, it’s sent.</p>
+    <button class="shut" type="button" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  </dialog>
+
+  <p id="sorry" hidden>This game needs WebGL 2, which this browser doesn't have or has turned off.</p>
+  <script src="look.js"></script>
+  <script src="paint.js"></script>
+  <script src="sound.js"></script>
+  <script src="street.js"></script>
+  <script src="glass.js"></script>
+  <script src="edges.js"></script>
+  <script src="scores.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

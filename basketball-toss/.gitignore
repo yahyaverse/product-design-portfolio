@@ -1,0 +1,5 @@
+.site/
+.wrangler/
+.DS_Store
+# The same pictures as design/backboard-stickers/, 34 MB more.
+design/backboard-stickers.zip

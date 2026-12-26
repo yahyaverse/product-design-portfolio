@@ -1,0 +1,18 @@
+// The game's own site, on Cloudflare, with a leaderboard, a count of players and feedback. README.md says how to use it.
+{
+  "name": "basketball-toss",
+  "compatibility_date": "2026-12-01",
+  // Only these files go online. They are copied into .site first; design/ stays here.
+  "build": { "command": "rm -rf .site && mkdir .site && cp -R index.html icon.svg preview.jpg look.js paint.js sound.js street.js glass.js edges.js scores.js game.js fonts scene stickers .site/ && find .site -name .DS_Store -delete" },
+  "assets": { "directory": ".site", "binding": "ASSETS" },
+  // Everything that isn't one of those files comes here.
+  "main": "worker.js",
+  "d1_databases": [{ "binding": "DB", "database_name": "basketball-toss", "database_id": "7eed01c4-7315-4544-8485-cd23d878b97f", "migrations_dir": "migrations" }],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "8794", "simple": { "limit": 40, "period": 60 } },
+    { "name": "TALK", "namespace_id": "8795", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "routes": [{ "pattern": "hoops.yahyazephyr.com", "custom_domain": true }], // the only address
+  "workers_dev": false,
+  "preview_urls": false
+}

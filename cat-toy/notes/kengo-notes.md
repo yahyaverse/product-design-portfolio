@@ -249,6 +249,13 @@ In each, the space (or the new line on phones) is a lower key, the dot pops up i
 - Three things differ from a visit: the mouse pointer is drawn in, the first handwritten note is left out, and everything is 5 decibels louder.
 - Several takes were tried. This one was chosen because it ends with him taking the letter.
 
+**A video for X (2026-12-26):** Yahya asked for "another video of the website intro more like" one by Teki (@tekigg), who showed a new portfolio site. What that video does: the page sits in a rounded frame on a soft grey backdrop, the opening plays untouched, then come close-ups of one thing at a time, and between them the whole frame whips off to the left while the next one whips in. It ends by pulling back to the full page.
+
+- **Ours** ([kengo-intro.mp4](clips/kengo-intro.mp4), 28 seconds): the opening, moving in on him as he rises; batting a letter; picked up, swung and dropped; petting; then back out to the full page, a click on the moon, and he goes to sleep.
+- Only the style is borrowed. It's the real page, filmed frame by frame, with its own sounds and no music.
+- What differs from a visit: the mouse pointer is drawn in, the handwritten notes are left out, the camera moves in and out, everything is 5 decibels louder, and the shots are separate takes.
+- Tuned while filming: he was first held up in front of the word, which hid both, so he's now held beside it.
+
 ### 15. The share picture
 
 **Asked:** "do we have an opengraph image? can we make one that is something like this? with his head peeking out over the ledge?" It came with a screenshot of him rising out of his puddle.

@@ -193,6 +193,9 @@ body:has(.home) { overflow-x: clip; }         /* A stretch near the edge of a ph
 .home .letter { display: inline-block; white-space: pre; transform-origin: 50% 56%; }
 /* A stolen letter gets a thin white edge so it can still be read on top of the cat. */
 .home .loose { position: relative; z-index: 2; text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff; }
+/* Knocked off the card, it is gone until the cat has turned its back. Then it fades in again. */
+.home .letter { transition: opacity 400ms var(--ease-out); }
+.home .gone { opacity: 0; transition: none; }
 .home footer { align-items: baseline; }
 /* For the "Let the cat sleep" button. It is off the page for now: see the end of black-cat/home-cat.js. */
 footer button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-underline); text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out); }

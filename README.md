@@ -79,12 +79,14 @@ All paths are relative, so the site can also live under a subdirectory.
 | Change my name, introduction, or links | `index.html` |
 | Change width, spacing, or colors | The `:root` variables in `styles.css` |
 | Add a page to the navigation | The `.site-nav` links in every HTML file |
+| Change Kengo's card on the homepage | The "Recently making" section in `index.html`, and his face in `assets/kengo.svg` |
 | Rename or describe a recipe on the homepage | A `.card` in the `.project-list` in `index.html` |
 | Add a recipe | Copy a page in `recipes/`, then add it to `recipes/index.html` and `index.html` |
 | Change the baking timer | The settings at the top of `recipes/timer.js`, and section 5 of `recipes/recipe.css` |
 | Change the bell | `recipes/draw/bell.py`, then run it |
 | Bring back a hidden part or page | Follow the notes in `docs/hidden-homepage-parts.html` |
 | Tune the homepage cat | The settings at the top of `black-cat/home-cat.js` |
+| Give the homepage cat a move from kengo.ca | The list at the top of `black-cat/borrow.mjs`, then run `node black-cat/borrow.mjs` |
 | Move the homepage cat to other cards | `data-ledge` in `index.html` |
 | Tune the GitHub chart | The settings at the top of `activity/activity.js`, and section 9 of `styles.css` |
 | Update the GitHub numbers | Run `npm run activity` |

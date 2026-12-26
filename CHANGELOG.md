@@ -1,5 +1,10 @@
 # Changelog
 
+## A faster homepage — 2026-12-26
+
+- The homepage downloads less than half as much, so the pictures and the cat show up sooner, most of all on a slow phone.
+- The recipe list has smaller pictures too.
+
 ## Kengo on the homepage — 2026-12-26
 
 - Added a card for Kengo, the black cat, that opens kengo.ca.
